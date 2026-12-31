@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<meta name="theme-color" content="#4a9ff5">
+<meta name="apple-mobile-web-app-title" content="히어로 클래시">
+<title>히어로 클래시</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#16233f;color:#1c1440;font:14px/1.35 Pretendard,Jua,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+#app{position:fixed;inset:0;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.screen.on{display:flex;flex-direction:column}
+.hidden{display:none!important}
+
+/* ================= BATTLE ================= */
+#battle{background:radial-gradient(circle at 50% 28%,#31497e,#111c36 75%);overflow:hidden}
+#stageWrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#stageFit{position:relative;flex:none}
+#cv{display:block;width:100%;height:100%;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.5);touch-action:none}
+#hudTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;padding:5px 8px 0;pointer-events:none;gap:6px}
+.hud-side{flex:1;display:flex;align-items:center;gap:2px}
+.hud-side.left{justify-content:flex-start}
+.hud-side.right{justify-content:flex-end}
+.crowns{display:flex;gap:1px}
+.cw{font-style:normal;font-size:18px;line-height:1;filter:grayscale(1) brightness(.55) opacity(.45);transition:filter .3s,transform .3s}
+.cw.on{filter:none;transform:scale(1.12)}
+#timerBox{background:rgba(16,12,40,.82);border:2px solid rgba(255,255,255,.25);border-radius:11px;padding:1px 9px 2px;text-align:center;color:#fff;min-width:82px}
+#timer{font:700 19px/1 Jua,sans-serif;letter-spacing:.5px}
+#timerSub{font:600 9px/1.25 Jua,sans-serif;color:#c9d6ff;white-space:nowrap}
+#timerBox.dbl{border-color:#f0abfc;box-shadow:0 0 12px rgba(232,121,249,.55)}
+#timerBox.dbl #timerSub{color:#f5b8ff}
+#timerBox.ot{border-color:#ff7b7b;box-shadow:0 0 12px rgba(255,90,90,.55)}
+#timerBox.ot #timerSub{color:#ffb3b3}
+#banner{position:absolute;left:50%;top:21%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font:900 27px/1.1 "Black Han Sans",Jua,sans-serif;color:#fff;text-align:center;white-space:nowrap;z-index:6;text-shadow:0 2px 0 #1c1440,0 0 12px rgba(0,0,0,.5)}
+#banner.show{animation:bannerPop 1.55s ease-out forwards}
+#banner.double{font-size:24px;color:#f7d4ff}
+#banner.overtime{font-size:23px;color:#ffd0d0}
+#banner.mini{font-size:18px}
+@keyframes bannerPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1)}}
+#btnQuit{position:absolute;right:6px;top:34px;width:32px;height:32px;border-radius:50%;background:rgba(16,12,40,.62);color:#fff;font-size:14px;line-height:32px;text-align:center;z-index:5;opacity:.8}
+#bottomBar{flex:none;background:linear-gradient(#231a4d,#161033);padding:6px 8px calc(7px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;width:100%;max-width:480px;margin:0 auto;border-top:2px solid rgba(255,255,255,.12)}
+#elixirRow{display:flex;align-items:center;gap:6px}
+.elix-label{font-size:15px;line-height:1}
+#elixirBar{position:relative;flex:1;height:16px;border-radius:999px;background:#120c2e;border:2px solid #0a0718;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+#elixirFill{height:100%;width:50%;border-radius:999px;background:linear-gradient(90deg,#c026d3,#e879f9 60%,#f5d0fe)}
+#elixirFill.dbl{background:linear-gradient(90deg,#f59e0b,#f0abfc 50%,#a855f7);animation:elixGlow .55s ease-in-out infinite alternate}
+@keyframes elixGlow{from{filter:brightness(1)}to{filter:brightness(1.3)}}
+#elixirTicks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.5) calc(10% - 2px) 10%)}
+#elixirNum{width:30px;height:24px;border-radius:8px;background:radial-gradient(circle at 35% 25%,#f0abfc,#7e22ce 75%);border:2px solid #2e1065;color:#fff;font:700 16px/20px Jua,sans-serif;text-align:center;box-shadow:0 2px 0 #1e0b45}
+#handRow{display:flex;gap:5px;align-items:flex-end;min-width:0}
+#handCards{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+.hcard{position:relative;aspect-ratio:0.8;border-radius:10px;border:3px solid var(--rar,#9fb3c8);background:linear-gradient(165deg,#fffef9 0%,#e8eef8 55%,#cdd9ea 100%);overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;transition:transform .12s ease,box-shadow .12s ease,filter .12s;padding:0;min-width:0;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:none}
+.hcard-art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:3px 2px 0}
+.hcard-art svg{width:100%;height:100%;display:block}
+.hcard-cost{position:absolute;top:1px;left:1px;width:21px;height:23px;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;background:radial-gradient(circle at 35% 28%,#f5c2ff,#8b2be2 72%);color:#fff;font:700 13px/19px Jua,sans-serif;text-align:center;border:2px solid #3b0f78;box-shadow:0 1px 0 #24084d}
+.hcard-name{font:700 10.5px/1.15 Jua,sans-serif;text-align:center;color:#1c1440;background:rgba(255,255,255,.88);padding:1px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcard.sel{transform:translateY(-14px) scale(1.05);box-shadow:0 0 0 3px #ffe066,0 8px 16px rgba(0,0,0,.45);z-index:3}
+.hcard.poor{filter:grayscale(.75) brightness(.72)}
+#nextBox{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.next-label{font:700 9.5px/1 Jua,sans-serif;color:#b9c4ee}
+#nextCard{width:40px;height:50px;border-radius:8px;border:2px solid var(--rar,#9fb3c8);background:linear-gradient(165deg,#fffef9,#dbe4f2);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:2px;opacity:.94}
+#nextCard .hcard-art{width:100%;height:100%;padding:0}
+
+/* ================= LOBBY / DECK ================= */
+#lobby,#deck{background:radial-gradient(circle at 50% 0%,rgba(255,243,176,.95) 0 6%,rgba(255,243,176,0) 32%),linear-gradient(#4fb0ff,#8ed4ff 34%,#e6f5ff 72%,#f9fdff)}
+.lobby-wrap{width:100%;max-width:520px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.logo{text-align:center;padding:6px 0 2px}
+.logo-en{display:block;font-family:"Black Han Sans",Jua,sans-serif;font-size:44px;line-height:1;letter-spacing:1px;color:#ffd23f;-webkit-text-stroke:2px #1c1440;text-shadow:0 4px 0 #1c1440,0 8px 14px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.logo-ko{display:inline-block;margin-top:7px;font:700 15px/1 Jua,sans-serif;color:#fff;background:#1c1440;padding:5px 14px;border-radius:999px;letter-spacing:2px}
+.arena-card{display:flex;align-items:center;gap:12px;background:#fffdf6;border:3px solid #1c1440;border-radius:18px;padding:10px 12px;box-shadow:0 5px 0 #1c1440}
+.arena-icon{width:50px;height:50px;flex:none;border-radius:14px;background:linear-gradient(#ffe27a,#ffb020);border:2px solid #1c1440;display:flex;align-items:center;justify-content:center;font-size:26px}
+.arena-info{flex:1;min-width:0}
+.arena-name{font:700 17px/1.1 Jua,sans-serif}
+.trophy-row{display:flex;align-items:baseline;gap:5px;margin-top:3px;font:700 14px/1 Jua,sans-serif;color:#7a4b00}
+.trophy-row b{font-size:20px;color:#1c1440}
+.trophy-sub{margin-left:auto;font:600 11px/1 Jua,sans-serif;color:#8a7aa8;white-space:nowrap}
+.trophy-bar{height:9px;margin-top:5px;border-radius:999px;background:#e2ddf2;border:1.5px solid #1c1440;overflow:hidden}
+#trophyFill{height:100%;width:0;background:linear-gradient(90deg,#ffb020,#ffe066);border-radius:999px;transition:width .4s}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stat{background:rgba(255,253,246,.94);border:2.5px solid #1c1440;border-radius:13px;padding:5px 2px;text-align:center;box-shadow:0 3px 0 #1c1440}
+.stat b{display:block;font:700 15px/1.15 Jua,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font:600 9.5px/1.2 Jua,sans-serif;color:#6b6288;white-space:nowrap}
+.chest-row{display:flex;align-items:center;gap:8px;background:linear-gradient(#fff6d6,#ffe7a6);border:2.5px solid #1c1440;border-radius:13px;padding:6px 10px;font:700 12.5px/1.2 Jua,sans-serif;box-shadow:0 3px 0 #1c1440}
+.chest-bar{flex:1;height:10px;border-radius:999px;background:#e9d49a;border:1.5px solid #1c1440;overflow:hidden}
+#chestFill{height:100%;width:0;background:linear-gradient(90deg,#ff8a1f,#ffd23f)}
+.deck-preview{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:rgba(28,20,64,.08);border:2.5px dashed rgba(28,20,64,.35);border-radius:14px;padding:7px}
+.dp-card{position:relative;aspect-ratio:.8;border-radius:7px;border:2px solid var(--rar);background:linear-gradient(165deg,#fffef9,#dbe4f2);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:1px}
+.dp-card svg{width:100%;height:100%}
+.dp-cost{position:absolute;left:1px;bottom:1px;background:rgba(20,10,50,.85);color:#fff;font:700 8.5px/1 Jua,sans-serif;padding:1px 3px;border-radius:5px}
+.diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.diff-row button{height:46px;border-radius:12px;border:2.5px solid #1c1440;background:rgba(255,253,246,.92);font:700 13.5px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;transition:transform .08s}
+.diff-row button.on{background:linear-gradient(#ffe066,#ffb020);color:#1c1440}
+.diff-row button:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+.btn-battle{height:62px;border-radius:18px;border:3px solid #1c1440;background:linear-gradient(#ffcf3f,#ff8a1f 70%,#e8620c);color:#fff;font:900 24px/1 "Black Han Sans",Jua,sans-serif;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:0 6px 0 #1c1440,inset 0 2px 0 rgba(255,255,255,.55);transition:transform .08s}
+.btn-battle:active{transform:translateY(3px);box-shadow:0 3px 0 #1c1440}
+.lobby-btns{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:6px}
+.lobby-btns button{height:44px;border-radius:12px;border:2.5px solid #1c1440;background:#fffdf6;font:700 13.5px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440}
+.lobby-btns button:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+.tip{text-align:center;font:600 11.5px/1.45 Jua,sans-serif;color:#3d4f78;padding:0 6px}
+
+/* ================= DECK BUILDER ================= */
+.deck-wrap{width:100%;max-width:560px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px}
+.top-head{display:flex;align-items:center;gap:8px}
+.top-head h2{flex:1;margin:0;font:700 20px/1 Jua,sans-serif;text-align:center}
+#deckBack{width:46px;height:46px;border-radius:12px;border:2.5px solid #1c1440;background:#fffdf6;font-size:18px;box-shadow:0 3px 0 #1c1440}
+.btn-save{height:46px;padding:0 16px;border-radius:12px;border:2.5px solid #1c1440;background:linear-gradient(#8ee06a,#3fae3a);color:#fff;font:700 15px/1 Jua,sans-serif;text-shadow:0 1px 0 rgba(0,0,0,.3);box-shadow:0 3px 0 #1c1440}
+.btn-save:disabled{background:#b9c2d0;color:#eef1f6;text-shadow:none}
+.deck-slots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:rgba(28,20,64,.1);border:2.5px solid #1c1440;border-radius:14px;padding:6px}
+.slot{position:relative;aspect-ratio:.8;border-radius:7px;border:2px dashed rgba(28,20,64,.4);display:flex;align-items:center;justify-content:center;font:700 12px Jua,sans-serif;color:rgba(28,20,64,.45);cursor:pointer;overflow:hidden;padding:0;background:rgba(255,255,255,.55)}
+.slot.filled{border:2px solid var(--rar);background:linear-gradient(165deg,#fffef9,#dbe4f2)}
+.slot svg{width:100%;height:100%}
+.deck-hint{font:600 12px/1.45 Jua,sans-serif;text-align:center;color:#2d3d66;min-height:18px}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gcard{position:relative;border-radius:12px;border:3px solid var(--rar);background:linear-gradient(165deg,#fffef9,#e4ecf8 60%,#cdd9ea);padding:4px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 rgba(28,20,64,.55);transition:transform .08s;text-align:center;min-width:0;overflow:hidden}
+.gcard:active{transform:scale(.97)}
+.gcard-art{width:100%;aspect-ratio:1.15;display:flex;align-items:center;justify-content:center}
+.gcard-art svg{width:100%;height:100%}
+.gcard-cost{position:absolute;top:2px;left:2px;width:22px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f5c2ff,#8b2be2 72%);border:2px solid #3b0f78;color:#fff;font:700 13px/20px Jua,sans-serif;text-align:center}
+.gcard-name{font:700 12px/1.1 Jua,sans-serif}
+.gcard-role{font:600 9.5px/1.15 Jua,sans-serif;color:#46547c}
+.gcard-own{font:700 9.5px/1 Jua,sans-serif;color:#7a4b00}
+.gcard .in-flag{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#22c55e;border:2px solid #14532d;color:#fff;font:700 11px/16px Jua,sans-serif;display:none}
+.gcard.in .in-flag{display:block}
+.gcard.in{background:linear-gradient(165deg,#fffbe0,#ffe680 65%,#ffc93c)}
+
+/* ================= RESULT ================= */
+#result{background:rgba(12,10,35,.78);justify-content:center;align-items:center;z-index:20;overflow-y:auto}
+.result-wrap{width:100%;max-width:420px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.res-banner{font-family:"Black Han Sans",Jua,sans-serif;font-size:54px;line-height:1;color:#ffd23f;-webkit-text-stroke:2px #1c1440;text-shadow:0 5px 0 #1c1440;animation:resPop .5s cubic-bezier(.2,1.6,.4,1)}
+.res-banner.lose{color:#9fb0d0}
+.res-banner.draw{color:#c9d6ff}
+.res-sub{font:700 14px/1 Jua,sans-serif;color:#e6ecff}
+@keyframes resPop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-2deg);opacity:1}}
+.res-crowns{display:flex;justify-content:center;align-items:center;gap:16px}
+.res-side{display:flex;flex-direction:column;align-items:center;gap:3px;font:700 12px/1 Jua,sans-serif;color:#e6ecff}
+.res-side .cw{font-size:26px}
+.res-vs{font:700 13px/1 Jua,sans-serif;color:#9fb0d0}
+.res-trophy{font:700 22px/1 Jua,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 18px}
+.res-trophy.up{color:#ffe066}.res-trophy.down{color:#ff9aa5}
+.res-chest{width:100%;background:#fffdf6;border:3px solid #1c1440;border-radius:18px;padding:10px 12px;box-shadow:0 5px 0 #1c1440;color:#1c1440}
+.chest-title{font:700 14px/1 Jua,sans-serif;margin-bottom:6px}
+.reward-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.reward{display:flex;align-items:center;gap:4px;background:#fff;border:2px solid #1c1440;border-radius:11px;padding:4px 9px;font:700 14px/1 Jua,sans-serif}
+.rc{width:34px;height:42px;border-radius:6px;border:2px solid var(--rar);background:linear-gradient(165deg,#fffef9,#dbe4f2);overflow:hidden;padding:1px;display:flex;align-items:center;justify-content:center}
+.rc svg{width:100%;height:100%}
+.res-btns{width:100%;display:flex;flex-direction:column;gap:8px}
+.btn-secondary{height:50px;border-radius:14px;border:3px solid #1c1440;background:#fffdf6;color:#1c1440;font:700 17px/1 Jua,sans-serif;box-shadow:0 4px 0 #1c1440}
+#result .btn-battle{height:56px;font-size:21px}
+
+#toast{position:fixed;left:50%;bottom:calc(152px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:rgba(16,12,40,.92);color:#fff;font:700 13px/1.2 Jua,sans-serif;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ================= ONLINE 1:1 PvP ================= */
+.online-panel{background:linear-gradient(160deg,#2b1e6b,#3b2a8f 55%,#26205e);border:3px solid #1c1440;border-radius:18px;padding:10px 11px 11px;box-shadow:0 5px 0 #1c1440;color:#fff;display:flex;flex-direction:column;gap:7px}
+.op-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.op-title{font:700 15.5px/1 Jua,sans-serif;color:#ffe066;letter-spacing:.3px}
+.op-live{font:700 11px/1 Jua,sans-serif;background:rgba(0,0,0,.32);border:1.5px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 8px;white-space:nowrap;color:#d9ffe0}
+.op-live b{color:#7dff9a}
+.op-net{font:600 10.5px/1.2 Jua,sans-serif;color:#c9d2ff;text-align:left}
+.op-net[data-st="on"]{color:#8ff3a8}
+.op-net[data-st="off"]{color:#ff9aa5}
+.op-nick-row{display:flex;align-items:center;gap:6px}
+.op-nick-row label{font:700 11px/1 Jua,sans-serif;color:#cfd6ff;flex:none}
+#hcNick{flex:1;min-width:0;height:40px;border-radius:11px;border:2px solid #1c1440;background:#fffdf6;color:#1c1440;font:700 14px/1 Jua,sans-serif;padding:0 10px;outline:none}
+.op-quick{height:52px;border-radius:14px;border:2.5px solid #1c1440;background:linear-gradient(#ff5f8f,#d9267a 70%,#a8135c);color:#fff;font:900 19px/1 "Black Han Sans",Jua,sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:0 4px 0 #1c1440,inset 0 2px 0 rgba(255,255,255,.4);transition:transform .08s}
+.op-quick:active{transform:translateY(2px);box-shadow:0 2px 0 #1c1440}
+.op-quick.waiting{background:linear-gradient(#8b7bff,#5b46c9);animation:opPulse .9s ease-in-out infinite alternate}
+.op-quick:disabled{filter:grayscale(.6) brightness(.8)}
+@keyframes opPulse{from{filter:brightness(.95)}to{filter:brightness(1.2)}}
+.op-quick-status{display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px/1.2 Jua,sans-serif;color:#ffe9a8;background:rgba(0,0,0,.25);border-radius:10px;padding:7px 8px}
+.op-friend{display:flex;gap:6px;align-items:stretch}
+.op-friend button{min-height:44px;border-radius:12px;border:2px solid #1c1440;font:700 12.5px/1 Jua,sans-serif;padding:0 10px;box-shadow:0 3px 0 #1c1440;white-space:nowrap}
+#hcMakeBtn{flex:1.15;background:linear-gradient(#7ef0a0,#38b866);color:#0d2e1a;text-shadow:none}
+.op-join{flex:1;display:flex;gap:4px;min-width:0}
+#hcCodeInput{flex:1;min-width:0;width:64px;height:44px;border-radius:11px;border:2px solid #1c1440;background:#fffdf6;color:#1c1440;font:900 17px/1 "Black Han Sans",Jua,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:2px;padding:0 4px;outline:none}
+#hcJoinBtn{min-width:48px;min-height:44px;border-radius:11px;border:2px solid #1c1440;background:#ffe066;color:#1c1440;font:700 13px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;padding:0 8px}
+.op-friend button:active,#hcJoinBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+.op-room{background:rgba(0,0,0,.28);border:2px dashed rgba(255,255,255,.35);border-radius:13px;padding:8px 9px;display:flex;flex-direction:column;gap:6px}
+.op-room-code{font:700 12.5px/1 Jua,sans-serif;color:#cfd6ff;text-align:center}
+.op-room-code b{display:inline-block;margin-left:6px;font:900 24px/1 "Black Han Sans",Jua,sans-serif;letter-spacing:4px;color:#ffe066;text-shadow:0 2px 0 #1c1440;vertical-align:middle}
+.op-room-status{font:700 12px/1.3 Jua,sans-serif;color:#e9edff;text-align:center}
+.op-room-actions{display:flex;gap:6px}
+.op-room-actions button{flex:1;min-height:44px;border-radius:11px;border:2px solid #1c1440;font:700 12.5px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;padding:0 6px}
+#hcCopyBtn{background:linear-gradient(#8fd4ff,#3e9ae8);color:#08213d}
+#hcLeaveBtn{background:#fffdf6;color:#1c1440;flex:.7}
+.op-visits{font:600 10.5px/1.2 Jua,sans-serif;color:#b9c4ee;text-align:center}
+#app [hidden]{display:none!important}
+
+/* countdown + battle online UI */
+#hcCountdown{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(10,8,32,.72);backdrop-filter:blur(2px);pointer-events:auto}
+#hcCountdown.on{display:flex}
+#hcCountNum{font-family:"Black Han Sans",Jua,sans-serif;font-size:110px;line-height:1;color:#ffd23f;-webkit-text-stroke:3px #1c1440;text-shadow:0 8px 0 #1c1440}
+#hcCountNum.pop{animation:countPop .55s cubic-bezier(.2,1.7,.4,1)}
+@keyframes countPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+#hcCountSub{font:700 17px/1.2 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #1c1440;text-align:center;padding:0 14px}
+#hcEmotes{position:absolute;left:4px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px;z-index:8}
+.hc-emote{width:38px;height:38px;border-radius:50%;background:rgba(16,12,40,.66);border:2px solid rgba(255,255,255,.32);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.4);transition:transform .08s}
+.hc-emote:active{transform:scale(.9)}
+.hc-bubble{position:absolute;z-index:9;min-width:52px;height:52px;padding:0 10px;border-radius:18px;background:#fffdf6;border:3px solid #1c1440;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;opacity:0;transform:scale(.4);pointer-events:none;box-shadow:0 4px 0 #1c1440}
+.hc-bubble::after{content:"";position:absolute;left:50%;margin-left:-8px;bottom:-12px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid #1c1440}
+.hc-bubble.show{animation:bubblePop 2.2s ease-out forwards}
+@keyframes bubblePop{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.12)}18%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(.9)}}
+#hcBubbleOpp{left:50%;top:11%;margin-left:-26px}
+#hcBubbleOpp.show{animation:bubblePopOpp 2.2s ease-out forwards}
+@keyframes bubblePopOpp{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.12)}18%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(.9)}}
+#hcBubbleOpp::after{display:none}
+#hcBubbleMe{left:18%;bottom:13%}
+
+@media (min-width:700px){
+  .card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .logo-en{font-size:52px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ BATTLE ============ -->
+  <div id="battle" class="screen">
+    <div id="stageWrap">
+      <div id="stageFit">
+        <canvas id="cv"></canvas>
+        <div id="hudTop">
+          <div class="hud-side left"><span id="crEnemy" class="crowns"></span></div>
+          <div id="timerBox"><div id="timer">3:00</div><div id="timerSub">일반 엘릭서</div></div>
+          <div class="hud-side right"><span id="crMe" class="crowns"></span></div>
+        </div>
+        <div id="banner"></div>
+        <button id="btnQuit" aria-label="항복">🏳️</button>
+        <div id="hcEmotes"></div>
+        <div id="hcBubbleOpp" class="hc-bubble"></div>
+        <div id="hcBubbleMe" class="hc-bubble"></div>
+      </div>
+    </div>
+    <div id="bottomBar">
+      <div id="elixirRow">
+        <span class="elix-label">⚡</span>
+        <div id="elixirBar"><div id="elixirFill"></div><div id="elixirTicks"></div></div>
+        <div id="elixirNum">5</div>
+      </div>
+      <div id="handRow">
+        <div id="handCards"></div>
+        <div id="nextBox"><div class="next-label">다음</div><div id="nextCard"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LOBBY ============ -->
+  <div id="lobby" class="screen on">
+    <div class="lobby-wrap">
+      <div class="logo">
+        <span class="logo-en">HERO CLASH</span>
+        <span class="logo-ko">히어로 클래시</span>
+      </div>
+      <div class="arena-card">
+        <div class="arena-icon" id="arenaIcon">🌿</div>
+        <div class="arena-info">
+          <div class="arena-name" id="arenaName">초원 투기장</div>
+          <div class="trophy-row"><span>🏆</span><b id="trophyNum">0</b><span class="trophy-sub" id="trophyNext">다음 아레나까지 100</span></div>
+          <div class="trophy-bar"><div id="trophyFill"></div></div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><b id="statWins">0</b><span>승리</span></div>
+        <div class="stat"><b id="statLoss">0</b><span>패배</span></div>
+        <div class="stat"><b id="statStreak">0</b><span>연승</span></div>
+        <div class="stat"><b id="statGold">0</b><span>🪙 골드</span></div>
+        <div class="stat"><b id="statGems">0</b><span>💎 보석</span></div>
+      </div>
+      <div class="chest-row">🎁 승리 상자 <div class="chest-bar"><div id="chestFill"></div></div> <b id="chestNum">0</b>/5</div>
+      <!-- ============ ONLINE 1:1 PvP ============ -->
+      <div class="online-panel" id="hcOnlinePanel">
+        <div class="op-head">
+          <span class="op-title">🌐 실시간 1:1 대전</span>
+          <span class="op-live" id="hcOnlineBadge">🟢 현재 접속 <b id="hcOnlineNum">1</b>명</span>
+        </div>
+        <div class="op-net" id="hcNetStatus" data-st="wait">⏳ 온라인 연결 중…</div>
+        <div class="op-nick-row">
+          <label for="hcNick">닉네임</label>
+          <input id="hcNick" maxlength="12" placeholder="플레이어" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="op-quick" id="hcQuickBtn" type="button">⚔️ 빠른 매칭</button>
+        <div class="op-quick-status" id="hcQuickStatus" hidden><span id="hcQuickStatusText">상대를 찾는 중…</span></div>
+        <div class="op-friend" id="hcFriendRow">
+          <button id="hcMakeBtn" type="button">🔑 친구 방 만들기</button>
+          <div class="op-join">
+            <input id="hcCodeInput" maxlength="4" placeholder="방 코드" autocapitalize="characters" autocomplete="off" spellcheck="false">
+            <button id="hcJoinBtn" type="button">입장</button>
+          </div>
+        </div>
+        <div class="op-room" id="hcRoomBox" hidden>
+          <div class="op-room-code">방 코드 <b id="hcRoomCode">----</b></div>
+          <div class="op-room-status" id="hcRoomStatus">상대 입장 대기 중…</div>
+          <div class="op-room-actions">
+            <button id="hcCopyBtn" type="button">🔗 링크 복사</button>
+            <button id="hcLeaveBtn" type="button">나가기</button>
+          </div>
+        </div>
+        <div class="op-visits" id="hcVisits" hidden><span id="hcVisitsText"></span></div>
+      </div>
+      <div class="deck-preview" id="deckPreview"></div>
+      <div class="diff-row" id="diffRow">
+        <button data-diff="easy">😊 쉬움</button>
+        <button data-diff="normal" class="on">😎 보통</button>
+        <button data-diff="hard">😈 어려움</button>
+      </div>
+      <button class="btn-battle" id="btnBattle">⚔️ 전투 시작</button>
+      <div class="lobby-btns">
+        <button id="btnDeck">🃏 덱 편성</button>
+        <button id="btnMute">🔊 소리</button>
+        <button id="btnReset">🔄 초기화</button>
+      </div>
+      <div class="tip" id="lobbyTip">카드를 골라 아군 진영에 터치! 3분 안에 타워를 더 많이 부수면 승리. 마지막 1분은 2× 더블 엘릭서!</div>
+    </div>
+  </div>
+
+  <!-- ============ DECK ============ -->
+  <div id="deck" class="screen">
+    <div class="deck-wrap">
+      <div class="top-head">
+        <button id="deckBack" aria-label="뒤로">←</button>
+        <h2>덱 편성</h2>
+        <button id="deckSave" class="btn-save" disabled>저장</button>
+      </div>
+      <div class="deck-slots" id="deckSlots"></div>
+      <div class="deck-hint" id="deckHint">8장을 골라 덱을 만드세요.</div>
+      <div class="card-grid" id="cardGrid"></div>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="result" class="screen">
+    <div class="result-wrap">
+      <div class="res-banner" id="resBanner">승리!</div>
+      <div class="res-sub" id="resSub"></div>
+      <div class="res-crowns">
+        <div class="res-side"><span class="crowns" id="resCrMine"></span><span>나</span></div>
+        <span class="res-vs">VS</span>
+        <div class="res-side"><span class="crowns" id="resCrEnemy"></span><span>상대</span></div>
+      </div>
+      <div class="res-trophy" id="resTrophy">+26 🏆</div>
+      <div class="res-chest">
+        <div class="chest-title" id="chestTitle">🎁 승리 상자</div>
+        <div class="reward-row" id="rewardRow"></div>
+      </div>
+      <div class="res-btns">
+        <button id="btnAgain" class="btn-battle">⚔️ 다시 전투</button>
+        <button id="btnLobby" class="btn-secondary">🏠 로비로</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="hcCountdown">
+    <div id="hcCountNum">3</div>
+    <div id="hcCountSub"></div>
+  </div>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+   HERO CLASH — 데이터 (카드 · 초상화 · 등급 · 아레나)
+   ===================================================================== */
+const RARITY = {
+  common: { c:'#8fa6bd', name:'일반' },
+  rare:   { c:'#2f9bff', name:'레어' },
+  epic:   { c:'#b45cff', name:'에픽' },
+  legend: { c:'#ffb300', name:'전설' }
+};
+
+const CARDS = {
+  iron: {
+    id:'iron', name:'아이언 아머', role:'비행·레이저', rarity:'legend', type:'troop', cost:4,
+    count:1, hp:950, dmg:95, hitSpeed:0.9, speed:1.9, range:5.1, radius:0.55, flying:true, targets:'any', atk:'beam',
+    desc:'하늘을 나는 강철 슈트. 레이저 빔으로 지상·공중 모두를 태운다.'
+  },
+  thunder: {
+    id:'thunder', name:'썬더 해머', role:'근접·번개 스턴', rarity:'legend', type:'troop', cost:5,
+    count:1, hp:1750, dmg:180, hitSpeed:1.4, speed:1.55, range:1.5, radius:0.72, targets:'ground', atk:'melee', special:'thunder',
+    desc:'천둥 망치를 휘둘러 주변 적을 감전시키고 기절시킨다.'
+  },
+  titan: {
+    id:'titan', name:'그린 타이탄', role:'초고체력 탱커', rarity:'legend', type:'troop', cost:6,
+    count:1, hp:3300, dmg:230, hitSpeed:1.5, speed:1.05, range:1.6, radius:0.95, targets:'ground', atk:'melee',
+    desc:'분노의 초록 거인. 엄청난 체력으로 앞장서서 길을 연다.'
+  },
+  spider: {
+    id:'spider', name:'스파이더 웹', role:'원거리·이속 감속', rarity:'rare', type:'troop', cost:3,
+    count:1, hp:520, dmg:48, hitSpeed:0.75, speed:2.3, range:5.0, radius:0.42, targets:'any', atk:'proj', proj:'web', projSpeed:14, slow:1.3,
+    desc:'끈끈한 거미줄을 쏘아 적의 발을 묶는다. 빠른 연사가 강점.'
+  },
+  star: {
+    id:'star', name:'스타 실드', role:'반사 탱커', rarity:'epic', type:'troop', cost:4,
+    count:1, hp:1550, dmg:85, hitSpeed:1.1, speed:1.5, range:1.5, radius:0.68, targets:'ground', atk:'melee', special:'reflect',
+    desc:'별 방패로 적의 공격을 튕겨내 일부 피해를 되돌려 준다.'
+  },
+  panther: {
+    id:'panther', name:'팬서 클로', role:'고속 암살자', rarity:'rare', type:'troop', cost:3,
+    count:1, hp:640, dmg:130, hitSpeed:0.85, speed:3.15, range:1.35, radius:0.42, targets:'ground', atk:'melee', special:'ambush',
+    desc:'그림자처럼 달려들어 첫 일격에 2배 피해를 준다.'
+  },
+  portal: {
+    id:'portal', name:'닥터 포탈', role:'광역 마법사', rarity:'epic', type:'troop', cost:5,
+    count:1, hp:780, dmg:150, hitSpeed:1.6, speed:1.6, range:5.2, radius:0.5, targets:'any', atk:'proj', proj:'orb', projSpeed:9, splash:1.9,
+    desc:'차원의 구체를 던져 폭발 반경 안의 모든 적을 삼킨다.'
+  },
+  rocket: {
+    id:'rocket', name:'로켓 블래스터', role:'원거리 폭격', rarity:'common', type:'troop', cost:3,
+    count:1, hp:450, dmg:82, hitSpeed:1.3, speed:2.0, range:6.0, radius:0.45, targets:'any', atk:'proj', proj:'rocket', projSpeed:8.5, splash:1.25,
+    desc:'장거리에서 소형 로켓을 퍼부어 여러 적을 한 번에 노린다.'
+  },
+  ant: {
+    id:'ant', name:'앤트 미니언', role:'3마리 떼거리', rarity:'common', type:'troop', cost:3,
+    count:3, hp:190, dmg:42, hitSpeed:0.6, speed:2.95, range:1.15, radius:0.3, targets:'ground', atk:'melee',
+    desc:'작지만 사나운 개미 삼인방. 떼로 몰려가 빠르게 갉아먹는다.'
+  },
+  falcon: {
+    id:'falcon', name:'윙 팔콘', role:'저코스트 비행', rarity:'common', type:'troop', cost:2,
+    count:1, hp:300, dmg:34, hitSpeed:0.55, speed:3.3, range:1.25, radius:0.34, flying:true, targets:'any', atk:'melee',
+    desc:'하늘을 가르는 날개 전사. 저렴한 비용으로 공중을 장악한다.'
+  },
+  shield: {
+    id:'shield', name:'쉴드 가드', role:'방패 근접', rarity:'common', type:'troop', cost:2,
+    count:1, hp:650, dmg:70, hitSpeed:1.0, speed:1.95, range:1.25, radius:0.48, targets:'ground', atk:'melee', shield:150,
+    desc:'보호막 150을 두른 저코스트 경비병. 초반 방어에 든든하다.'
+  },
+  arc: {
+    id:'arc', name:'아크 제너레이터', role:'건물·전기 방전', rarity:'rare', type:'troop', cost:4,
+    count:1, hp:900, dmg:55, hitSpeed:1.0, speed:0, range:5.0, radius:0.7, targets:'any', atk:'zap', isBuilding:true, life:35,
+    desc:'35초 동안 유지되는 발전 건물. 가까운 적 둘에게 번개를 내리친다.'
+  },
+  repulsor: {
+    id:'repulsor', name:'리펄서 빔', role:'직선 광역 스펠', rarity:'epic', type:'spell', cost:4,
+    count:1, dmg:330, towerDmg:118, width:1.4, delay:0.45,
+    desc:'선택한 세로 줄 전체에 강력한 빔을 쏘아 올린다. 타워에도 피해.'
+  },
+  meteor: {
+    id:'meteor', name:'메테오 스트라이크', role:'원형 폭격 스펠', rarity:'epic', type:'spell', cost:5,
+    count:1, dmg:540, towerDmg:190, radius:3.0, delay:1.05,
+    desc:'하늘에서 거대한 운석이 떨어져 넓은 원형 범위를 초토화한다.'
+  }
+};
+const CARD_IDS = Object.keys(CARDS);
+
+const DEFAULT_DECK = ['iron','thunder','spider','star','rocket','ant','falcon','portal'];
+
+const AI_DECKS = {
+  easy:   ['ant','shield','falcon','spider','rocket','star','thunder','arc'],
+  normal: ['titan','spider','rocket','ant','falcon','shield','portal','meteor'],
+  hard:   ['iron','thunder','titan','spider','star','portal','rocket','falcon']
+};
+const AI_CFG = {
+  easy:   { minT:2.4, maxT:3.8, smart:0.25 },
+  normal: { minT:1.1, maxT:2.0, smart:0.6 },
+  hard:   { minT:0.6, maxT:1.2, smart:0.92 }
+};
+const DIFF_NAME = { easy:'쉬움', normal:'보통', hard:'어려움' };
+
+const ARENAS = [
+  { min:0,    name:'초원 투기장',   icon:'🌿' },
+  { min:100,  name:'강가 다리',     icon:'🌉' },
+  { min:300,  name:'크리스탈 요새', icon:'💎' },
+  { min:600,  name:'마그마 아레나', icon:'🔥' },
+  { min:1000, name:'챔피언 리그',   icon:'👑' }
+];
+
+const PALETTES = [
+  { g1:'#74cf52', g2:'#62b845', riv1:'#2ea8e8', riv2:'#6fd6ff', frame:'#3d7a2c', tuft:'rgba(20,70,10,.16)' },
+  { g1:'#63c98a', g2:'#4fb578', riv1:'#1f9be0', riv2:'#5cc8ff', frame:'#2d7a55', tuft:'rgba(10,70,40,.16)' },
+  { g1:'#6fc7b5', g2:'#58b3a2', riv1:'#6a5cf0', riv2:'#9a8dff', frame:'#2f7d72', tuft:'rgba(10,60,55,.16)' },
+  { g1:'#c98f4a', g2:'#b57c3b', riv1:'#ff7a2f', riv2:'#ffc14d', frame:'#7d4f1f', tuft:'rgba(70,35,5,.18)' },
+  { g1:'#4f8fd6', g2:'#3f7ac0', riv1:'#ffd23f', riv2:'#fff09a', frame:'#2a4f80', tuft:'rgba(10,30,80,.18)' }
+];
+
+/* ---------------- 히어로 초상화 (자체 제작 SVG) ---------------- */
+const PORTRAIT = {
+iron: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="54" r="34" fill="#ffd23f" opacity=".18"/>
+<path d="M16 72 Q18 58 30 56 L70 56 Q82 58 84 72 L86 92 Q50 100 14 92 Z" fill="#c62828"/>
+<path d="M16 72 Q18 58 30 56 L34 60 L30 92 L14 92 Z" fill="#8e1b1b" opacity=".6"/>
+<circle cx="50" cy="80" r="8" fill="#e3f9ff" stroke="#ffffff" stroke-width="2"/>
+<circle cx="50" cy="80" r="4" fill="#7ef9ff"/>
+<path d="M28 38 Q28 15 50 12 Q72 15 72 38 L72 52 Q72 62 60 64 L40 64 Q28 62 28 52 Z" fill="#e53935"/>
+<path d="M31 36 Q32 18 48 15 L48 38 Z" fill="#ff8078" opacity=".7"/>
+<path d="M36 36 L64 36 L61 54 Q50 61 39 54 Z" fill="#ffc107"/>
+<rect x="48.5" y="36" width="3" height="21" fill="#b8860b"/>
+<path d="M38 41 L46 44 L46 49 L38 46 Z" fill="#7ef9ff"/>
+<path d="M62 41 L54 44 L54 49 L62 46 Z" fill="#7ef9ff"/>
+<path d="M44 12 L50 4 L56 12 Z" fill="#ffc107"/>
+<rect x="23" y="40" width="6" height="12" rx="2" fill="#ffc107"/>
+<rect x="71" y="40" width="6" height="12" rx="2" fill="#ffc107"/>
+</svg>`,
+thunder: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M28 6 L46 6 L36 34 L52 34 L26 82 L34 50 L18 50 Z" fill="#ffe066" opacity=".9"/>
+<path d="M12 76 Q16 50 34 54 L38 92 Q22 92 12 76 Z" fill="#c62828"/>
+<circle cx="42" cy="46" r="17" fill="#90a4ae"/>
+<path d="M26 36 L8 22 L22 30 L18 16 L30 30 Z" fill="#eceff1"/>
+<path d="M58 36 L76 22 L62 30 L66 16 L54 30 Z" fill="#eceff1"/>
+<path d="M33 44 Q42 52 51 44 L51 52 Q42 60 33 52 Z" fill="#ffccbc"/>
+<circle cx="36" cy="44" r="2.2" fill="#1b2a41"/>
+<circle cx="48" cy="44" r="2.2" fill="#1b2a41"/>
+<path d="M32 54 Q42 72 52 54 Q42 62 32 54 Z" fill="#ffca28"/>
+<g transform="rotate(18 68 62)">
+<rect x="65" y="46" width="6" height="40" rx="2" fill="#8d5524"/>
+<rect x="52" y="30" width="32" height="20" rx="4" fill="#b0bec5"/>
+<rect x="52" y="30" width="32" height="6" rx="3" fill="#eceff1"/>
+<rect x="60" y="30" width="4" height="20" fill="#78909c"/>
+<rect x="72" y="30" width="4" height="20" fill="#78909c"/>
+</g>
+<path d="M86 20 L78 30 L86 30 L78 40" stroke="#ffe066" stroke-width="3" fill="none" stroke-linejoin="round"/>
+</svg>`,
+titan: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<ellipse cx="50" cy="86" rx="38" ry="16" fill="#2e7d32"/>
+<path d="M14 96 Q14 76 32 72 L68 72 Q86 76 86 96 Z" fill="#7e57c2"/>
+<circle cx="50" cy="44" r="26" fill="#66bb6a"/>
+<path d="M24 34 Q30 10 50 10 Q70 10 76 34 Q64 22 50 22 Q36 22 24 34 Z" fill="#2e7d32"/>
+<path d="M30 44 L44 48 L44 52 L31 50 Z" fill="#1b3a1e"/>
+<path d="M70 44 L56 48 L56 52 L69 50 Z" fill="#1b3a1e"/>
+<circle cx="37" cy="50" r="2.4" fill="#e8f5e9"/>
+<circle cx="63" cy="50" r="2.4" fill="#e8f5e9"/>
+<path d="M34 60 Q50 56 66 60 Q50 67 34 60 Z" fill="#1b3a1e"/>
+<rect x="38" y="60" width="6" height="4" fill="#fff"/>
+<rect x="47" y="59" width="6" height="4" fill="#fff"/>
+<rect x="56" y="60" width="6" height="4" fill="#fff"/>
+<path d="M78 30 l4 -6 l2 6 l6 0 l-5 4 l2 6 l-5 -4 l-5 4 l2 -6 l-5 -4 Z" fill="#c8e6c9" opacity=".85"/>
+</svg>`,
+spider: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M18 96 Q20 76 34 72 L66 72 Q80 76 82 96 Z" fill="#1e60c4"/>
+<path d="M18 96 Q20 76 34 72 L40 78 L36 96 Z" fill="#1548a0"/>
+<ellipse cx="50" cy="44" rx="26" ry="28" fill="#e53935"/>
+<path d="M50 16 L50 44 M26 34 L50 44 L74 34 M24 52 L50 44 L76 52 M32 66 L50 44 L68 66" stroke="#8e1717" stroke-width="1.6" fill="none"/>
+<path d="M30 40 Q39 32 47 43 Q43 54 32 51 Q28 47 30 40 Z" fill="#fff" stroke="#141414" stroke-width="3"/>
+<path d="M70 40 Q61 32 53 43 Q57 54 68 51 Q72 47 70 40 Z" fill="#fff" stroke="#141414" stroke-width="3"/>
+<circle cx="50" cy="74" r="6" fill="#e53935"/>
+<path d="M44 74 L50 68 L56 74 L50 80 Z" fill="#141414" opacity=".3"/>
+</svg>`,
+star: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="22" r="12" fill="#1e60c4"/>
+<path d="M32 20 L36 12 L40 20 Z M68 20 L64 12 L60 20 Z" fill="#fff"/>
+<path d="M18 86 Q18 66 34 62 L66 62 Q82 66 82 86 L84 96 L16 96 Z" fill="#1e60c4"/>
+<path d="M50 66 L50 84 M36 76 L64 76" stroke="#fff" stroke-width="3" opacity=".8"/>
+<circle cx="50" cy="56" r="30" fill="#d32f2f"/>
+<circle cx="50" cy="56" r="24" fill="#ffffff"/>
+<circle cx="50" cy="56" r="17" fill="#d32f2f"/>
+<circle cx="50" cy="56" r="11" fill="#1e60c4"/>
+<path d="M50 47 L52.8 53.4 L59.8 54 L54.5 58.6 L56.1 65.4 L50 61.8 L43.9 65.4 L45.5 58.6 L40.2 54 L47.2 53.4 Z" fill="#fff"/>
+</svg>`,
+panther: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M16 96 Q16 70 34 64 L66 64 Q84 70 84 96 Z" fill="#22222c"/>
+<path d="M30 24 L42 12 L44 32 Z M70 24 L58 12 L56 32 Z" fill="#1a1a22"/>
+<ellipse cx="50" cy="44" rx="23" ry="25" fill="#1a1a22"/>
+<path d="M33 40 L44 45 L44 50 L34 47 Z" fill="#b388ff"/>
+<path d="M67 40 L56 45 L56 50 L66 47 Z" fill="#b388ff"/>
+<path d="M50 50 L50 60 M43 62 Q50 67 57 62" stroke="#4c4c5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<g fill="#c77dff">
+<path d="M32 72 L36 80 L40 72 Z"/><path d="M42 74 L46 82 L50 74 Z"/><path d="M52 74 L56 82 L60 74 Z"/><path d="M62 72 L66 80 L70 72 Z"/>
+</g>
+<path d="M26 40 Q24 26 34 18" stroke="#b388ff" stroke-width="1.6" fill="none" opacity=".55"/>
+</svg>`,
+portal: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="72" cy="30" r="17" fill="#ff8c00" opacity=".18"/>
+<circle cx="72" cy="30" r="17" fill="none" stroke="#ff8c00" stroke-width="4"/>
+<circle cx="72" cy="30" r="9" fill="none" stroke="#ffc266" stroke-width="2"/>
+<path d="M14 96 L20 66 L34 56 L36 96 Z" fill="#1a3a8f"/>
+<path d="M86 96 L80 66 L66 56 L64 96 Z" fill="#1a3a8f"/>
+<path d="M34 96 Q34 76 42 70 L58 70 Q66 76 66 96 Z" fill="#23479e"/>
+<path d="M40 84 L60 84 L62 92 L38 92 Z" fill="#ff8c00"/>
+<ellipse cx="48" cy="44" rx="15" ry="18" fill="#ffcc9c"/>
+<path d="M33 40 Q33 22 48 22 Q63 22 63 40 Q56 32 48 32 Q40 32 33 40 Z" fill="#26262e"/>
+<rect x="33" y="39" width="4" height="12" rx="2" fill="#9e9e9e"/>
+<rect x="59" y="39" width="4" height="12" rx="2" fill="#9e9e9e"/>
+<circle cx="42" cy="45" r="2.2" fill="#1b2a41"/>
+<circle cx="54" cy="45" r="2.2" fill="#1b2a41"/>
+<path d="M42 58 Q48 69 54 58 Q48 62 42 58 Z" fill="#26262e"/>
+<circle cx="78" cy="58" r="5" fill="none" stroke="#ff8c00" stroke-width="2.5"/>
+<circle cx="20" cy="40" r="4" fill="none" stroke="#ff8c00" stroke-width="2"/>
+</svg>`,
+rocket: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M30 34 L20 24 L34 28 Z M58 28 L68 18 L72 32 Z" fill="#5d4037"/>
+<ellipse cx="46" cy="46" rx="20" ry="18" fill="#8d6e63"/>
+<ellipse cx="46" cy="54" rx="12" ry="9" fill="#d7ccc8"/>
+<path d="M28 42 Q38 36 46 42 Q54 36 64 42 L64 48 Q54 42 46 48 Q38 42 28 48 Z" fill="#3e2723"/>
+<circle cx="38" cy="44" r="3" fill="#fff"/><circle cx="38.6" cy="44.4" r="1.5" fill="#111"/>
+<circle cx="54" cy="44" r="3" fill="#fff"/><circle cx="54.6" cy="44.4" r="1.5" fill="#111"/>
+<ellipse cx="46" cy="55" rx="4" ry="3" fill="#3e2723"/>
+<path d="M20 84 Q20 68 34 64 L58 64 Q70 68 72 84 L72 96 L18 96 Z" fill="#5d4037"/>
+<circle cx="36" cy="32" r="6" fill="#ffd54f" stroke="#b71c1c" stroke-width="2.5"/>
+<circle cx="52" cy="30" r="6" fill="#ffd54f" stroke="#b71c1c" stroke-width="2.5"/>
+<g transform="rotate(-8 70 62)">
+<rect x="52" y="54" width="44" height="16" rx="6" fill="#607d8b"/>
+<rect x="90" y="52" width="9" height="20" rx="3" fill="#37474f"/>
+<rect x="60" y="54" width="5" height="16" fill="#455a64"/>
+<circle cx="80" cy="62" r="4" fill="#ff7043"/>
+</g>
+</svg>`,
+ant: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<g>
+<path d="M22 60 L14 44" stroke="#b71c1c" stroke-width="2.5" stroke-linecap="round"/><circle cx="14" cy="43" r="3" fill="#ffca28"/>
+<circle cx="26" cy="72" r="13" fill="#e53935"/>
+<rect x="17" y="68" width="18" height="7" rx="3" fill="#cfd8dc"/>
+<circle cx="22" cy="70" r="1.8" fill="#1b2a41"/><circle cx="30" cy="70" r="1.8" fill="#1b2a41"/>
+</g>
+<g>
+<path d="M80 58 L88 42" stroke="#b71c1c" stroke-width="2.5" stroke-linecap="round"/><circle cx="88" cy="41" r="3" fill="#ffca28"/>
+<circle cx="76" cy="72" r="13" fill="#e53935"/>
+<rect x="67" y="68" width="18" height="7" rx="3" fill="#cfd8dc"/>
+<circle cx="72" cy="70" r="1.8" fill="#1b2a41"/><circle cx="80" cy="70" r="1.8" fill="#1b2a41"/>
+</g>
+<g>
+<path d="M42 36 L32 18" stroke="#b71c1c" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="16" r="3.5" fill="#ffca28"/>
+<path d="M58 36 L68 18" stroke="#b71c1c" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="16" r="3.5" fill="#ffca28"/>
+<circle cx="50" cy="54" r="19" fill="#e53935"/>
+<path d="M50 35 Q44 24 50 22 Q56 24 50 35 Z" fill="#b71c1c"/>
+<rect x="37" y="48" width="26" height="9" rx="4" fill="#cfd8dc"/>
+<circle cx="43" cy="51" r="2.6" fill="#1b2a41"/><circle cx="57" cy="51" r="2.6" fill="#1b2a41"/>
+<ellipse cx="50" cy="63" rx="7" ry="4" fill="#b71c1c" opacity=".5"/>
+</g>
+</svg>`,
+falcon: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M48 50 L4 26 Q10 50 28 60 L6 72 Q34 76 50 60 Z" fill="#c62828"/>
+<path d="M52 50 L96 26 Q90 50 72 60 L94 72 Q66 76 50 60 Z" fill="#c62828"/>
+<path d="M46 46 L12 30 M46 52 L14 56 M14 66 L34 62 M54 46 L88 30 M54 52 L86 56 M86 66 L66 62" stroke="#7f1d1d" stroke-width="1.6" fill="none"/>
+<circle cx="50" cy="38" r="13" fill="#4e342e"/>
+<circle cx="44" cy="36" r="5.5" fill="#ffd54f" stroke="#b71c1c" stroke-width="2"/>
+<circle cx="56" cy="36" r="5.5" fill="#ffd54f" stroke="#b71c1c" stroke-width="2"/>
+<circle cx="44" cy="36" r="2" fill="#111"/><circle cx="56" cy="36" r="2" fill="#111"/>
+<path d="M50 42 L46 48 L54 48 Z" fill="#ffb300"/>
+<path d="M40 50 L60 50 L57 84 L43 84 Z" fill="#37474f"/>
+<path d="M44 54 L56 54 L55 74 L45 74 Z" fill="#eceff1"/>
+<path d="M38 52 Q50 60 62 52 L62 58 Q50 66 38 58 Z" fill="#d32f2f"/>
+<path d="M43 84 L38 96 M57 84 L62 96" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/>
+</svg>`,
+shield: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M44 96 Q44 66 56 60 L70 60 Q82 66 82 84 L82 96 Z" fill="#37474f"/>
+<rect x="54" y="78" width="22" height="5" fill="#ffc107"/>
+<circle cx="62" cy="40" r="16" fill="#b0bec5"/>
+<rect x="50" y="34" width="26" height="9" rx="4" fill="#263238"/>
+<circle cx="56" cy="38.5" r="2" fill="#7ef9ff"/><circle cx="67" cy="38.5" r="2" fill="#7ef9ff"/>
+<path d="M62 22 Q56 12 62 10 Q68 12 62 22 Z" fill="#90a4ae"/>
+<path d="M10 36 L44 32 L44 70 Q30 84 12 88 Z" fill="#1e60c4" stroke="#cfd8dc" stroke-width="4"/>
+<path d="M27 46 L30 54 L38 54 L31.5 59 L34 67 L27 62 L20 67 L22.5 59 L16 54 L24 54 Z" fill="#fff"/>
+</svg>`,
+arc: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M30 22 L42 28 L36 36 L46 32 M70 22 L58 28 L64 36 L54 32" stroke="#ffe066" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="50" cy="20" r="9" fill="#e1f5fe" stroke="#4fc3f7" stroke-width="3"/>
+<rect x="44" y="28" width="12" height="36" fill="#90a4ae"/>
+<ellipse cx="50" cy="34" rx="13" ry="4.5" fill="#78909c" stroke="#cfd8dc" stroke-width="1.5"/>
+<ellipse cx="50" cy="44" rx="16" ry="5" fill="#78909c" stroke="#cfd8dc" stroke-width="1.5"/>
+<ellipse cx="50" cy="54" rx="19" ry="5.5" fill="#78909c" stroke="#cfd8dc" stroke-width="1.5"/>
+<rect x="22" y="64" width="56" height="28" rx="7" fill="#455a64"/>
+<rect x="22" y="64" width="56" height="8" rx="4" fill="#607d8b"/>
+<circle cx="34" cy="80" r="4" fill="#4ade80"/>
+<circle cx="50" cy="80" r="4" fill="#7ef9ff"/>
+<circle cx="66" cy="80" r="4" fill="#ffd23f"/>
+<path d="M8 46 L20 40 L14 50 L26 46 M92 46 L80 40 L86 50 L74 46" stroke="#ffe066" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>`,
+repulsor: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M38 46 L98 26 L98 86 L38 66 Z" fill="#7ef9ff" opacity=".8"/>
+<path d="M38 52 L98 42 L98 72 L38 60 Z" fill="#ffffff" opacity=".9"/>
+<path d="M22 42 Q22 32 34 32 L48 32 Q58 32 58 44 L58 70 Q58 82 46 82 L34 82 Q22 82 22 70 Z" fill="#c62828"/>
+<rect x="22" y="52" width="12" height="10" rx="3" fill="#ffc107"/>
+<rect x="22" y="66" width="12" height="10" rx="3" fill="#ffc107"/>
+<circle cx="44" cy="56" r="10" fill="#e3f9ff" stroke="#7ef9ff" stroke-width="3"/>
+<circle cx="44" cy="56" r="5" fill="#ffffff"/>
+<path d="M60 60 L70 56 M64 70 L74 68 M62 50 L70 44" stroke="#7ef9ff" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="30" y="30" width="20" height="6" rx="3" fill="#ffc107"/>
+</svg>`,
+meteor: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M78 6 L96 24 L64 62 L44 42 Z" fill="#ff9800" opacity=".7"/>
+<path d="M84 14 L94 24 L66 54 L56 44 Z" fill="#ffe066" opacity=".9"/>
+<circle cx="40" cy="64" r="22" fill="#6d4c41"/>
+<path d="M40 42 Q56 44 60 58 Q62 72 50 80" stroke="#ff7043" stroke-width="3" fill="none"/>
+<path d="M28 56 Q40 50 50 58 Q56 68 48 78 Q34 82 26 70 Q22 62 28 56 Z" fill="#ff8a65" opacity=".55"/>
+<circle cx="34" cy="58" r="5" fill="#4e342e"/>
+<circle cx="48" cy="68" r="4" fill="#4e342e"/>
+<circle cx="36" cy="74" r="3.5" fill="#4e342e"/>
+<path d="M16 84 Q40 96 64 86" stroke="#ff9800" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+</svg>`
+};
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   HERO CLASH — 게임 엔진 (전투 규칙 · 유닛 AI · 상대 AI · 진행/보상)
+   ===================================================================== */
+const FW = 18, FH = 32, RIVER_Y = 16, RIVER_HW = 1.0;
+const BRIDGE_X = [4.3, 13.7], BRIDGE_HW = 1.35, KX = 9;
+
+const TOWER_DEF = {
+  king:     { hp:2600, dmg:92, hitSpeed:1.0, range:5.6, radius:1.35 },
+  princess: { hp:1500, dmg:64, hitSpeed:0.8, range:5.6, radius:1.05 }
+};
+const TOWER_POS = [
+  { side:0, kind:'princess', lane:0,  x:4.3,  y:22.4 },
+  { side:0, kind:'princess', lane:1,  x:13.7, y:22.4 },
+  { side:0, kind:'king',     lane:-1, x:9.0,  y:26.4 },
+  { side:1, kind:'princess', lane:0,  x:4.3,  y:9.6 },
+  { side:1, kind:'princess', lane:1,  x:13.7, y:9.6 },
+  { side:1, kind:'king',     lane:-1, x:9.0,  y:5.6 }
+];
+
+const G = {
+  t: 0, lastT: 0, screen: 'lobby',
+  active: false, ended: false, paused: false, timeScale: 1,
+  level: 'normal', time: 180, overtime: false, double: false, doubleShown: false,
+  elixir: [5, 5], crowns: [0, 0], shake: 0,
+  units: [], towers: [], projectiles: [], particles: [], popups: [], beams: [], rings: [], zaps: [], warn: [], decals: [],
+  uid: 1, player: null, enemy: null, pal: PALETTES[0],
+  selected: -1, preview: null, drag: null, dragStart: null,
+  aiTimer: 2, aiState: {}, stats: { played: 0 }, result: null, resultTimer: null, wakeTimer: 0,
+  turrets: {}
+};
+
+/* ---------------- helpers ---------------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const rint = (a, b) => Math.floor(rand(a, b + 1));
+const dist2 = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function targetOk(t) { if (!t) return false; return ('alive' in t) ? t.alive : !t.dead; }
+function towerOf(side, kind, lane) {
+  for (const t of G.towers) if (t.side === side && t.kind === kind && (lane === undefined || t.lane === lane)) return t;
+  return null;
+}
+function onBridge(x) { return Math.abs(x - BRIDGE_X[0]) <= BRIDGE_HW - 0.12 || Math.abs(x - BRIDGE_X[1]) <= BRIDGE_HW - 0.12; }
+
+/* ---------------- arena setup / battle start ---------------- */
+function makeTowers() {
+  return TOWER_POS.map((p, i) => {
+    const d = TOWER_DEF[p.kind];
+    return {
+      id: i + 1, side: p.side, kind: p.kind, lane: p.lane, x: p.x, y: p.y,
+      hp: d.hp, maxHp: d.hp, dmg: d.dmg, hitSpeed: d.hitSpeed, range: d.range, radius: d.radius,
+      alive: true, active: p.kind !== 'king', atkCd: 0.5, think: 0, target: null, flash: 0, recoil: 0
+    };
+  });
+}
+
+function startBattle(level) {
+  level = level || SAVE.prog.difficulty || 'normal';
+  if (!AI_DECKS[level]) level = 'normal';
+  G.level = level;
+  G.active = true; G.ended = false; G.paused = false; G.timeScale = 1;
+  G.time = 180; G.overtime = false; G.double = false; G.doubleShown = false;
+  G.elixir = [5, 5]; G.crowns = [0, 0]; G.shake = 0;
+  G.units = []; G.towers = makeTowers(); G.projectiles = []; G.particles = []; G.popups = [];
+  G.beams = []; G.rings = []; G.zaps = []; G.warn = []; G.decals = [];
+  G.uid = 1; G.selected = -1; G.preview = null; G.drag = null; G.dragStart = null;
+  G.result = null; G.aiState = {}; G.stats = { played: 0 };
+  G.online = false; G.onlineSkipAI = false; G.onlineGuest = false;
+  if (G.resultTimer) { clearTimeout(G.resultTimer); G.resultTimer = null; }
+  const arenaIdx = arenaInfo(SAVE.prog.trophies).idx;
+  G.pal = PALETTES[arenaIdx];
+  G.tufts = makeTufts();
+
+  const mkSide = (side, deck) => {
+    const q = shuffle(deck);
+    return { side, deck: deck.slice(), queue: q, nextPtr: 4, hand: q.slice(0, 4), next: q[4 % 8] };
+  };
+  G.player = mkSide(0, SAVE.deck);
+  G.enemy = mkSide(1, AI_DECKS[level]);
+  G.aiTimer = level === 'easy' ? 2.2 : (level === 'normal' ? 1.4 : 0.7);
+
+  G._hudT = ''; G._hudDbl = ''; G._hudCr = ''; G._hudEdbl = null; G._hudE = -1;
+  G.screen = 'battle';
+  showScreen('battle');
+  renderHand();
+  updateHUD();
+  fitCanvas();
+  requestAnimationFrame(() => { if (G.screen === 'battle') fitCanvas(); });
+  showBanner('⚔️ 전투 시작!', 'mini');
+  playSound('start');
+}
+
+function makeTufts() {
+  const arr = []; let s = 1234567;
+  const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  for (let i = 0; i < 90; i++) {
+    const x = 0.5 + rnd() * (FW - 1), y = 0.5 + rnd() * (FH - 1);
+    if (Math.abs(y - RIVER_Y) < RIVER_HW + 0.3) continue;
+    arr.push({ x, y, s: 0.7 + rnd() * 0.6, k: rnd() < 0.3 ? 1 : 0 });
+  }
+  return arr;
+}
+
+/* ---------------- placing ---------------- */
+function canPlace(card, x, y, side) {
+  if (x < 0.7 || x > FW - 0.7 || y < 0.7 || y > FH - 0.7) return false;
+  if (card.type === 'spell') return true;
+  if (side === 0) {
+    if (y >= 17.45) return true;
+    if (x < KX) { const tw = towerOf(1, 'princess', 0); if (tw && !tw.alive && y >= 8.0 && y < RIVER_Y) return true; }
+    else { const tw = towerOf(1, 'princess', 1); if (tw && !tw.alive && y >= 8.0 && y < RIVER_Y) return true; }
+    return false;
+  } else {
+    if (y <= 14.55) return true;
+    if (x < KX) { const tw = towerOf(0, 'princess', 0); if (tw && !tw.alive && y <= 24.0 && y > RIVER_Y) return true; }
+    else { const tw = towerOf(0, 'princess', 1); if (tw && !tw.alive && y <= 24.0 && y > RIVER_Y) return true; }
+    return false;
+  }
+}
+function fixPos(x, y, side) {
+  x = clamp(x, 1.0, FW - 1.0);
+  if (side === 1) y = clamp(y, 1.2, 14.3); else y = clamp(y, 17.7, FH - 1.2);
+  return { x, y };
+}
+
+function playCard(side, slot, x, y) {
+  const p = side === 0 ? G.player : G.enemy;
+  if (!p) return false;
+  const id = p.hand[slot]; if (!id) return false;
+  const card = CARDS[id];
+  if (G.elixir[side] + 1e-6 < card.cost) return false;
+  if (!canPlace(card, x, y, side)) return false;
+  G.elixir[side] = Math.max(0, G.elixir[side] - card.cost);
+  p.hand[slot] = p.queue[p.nextPtr % 8];
+  p.nextPtr++;
+  p.next = p.queue[p.nextPtr % 8];
+  spawnCard(side, card, x, y);
+  if (side === 0) { G.stats.played++; renderHand(); }
+  return true;
+}
+
+function spawnCard(side, card, x, y) {
+  if (card.type === 'spell') { castSpell(side, card, x, y); return; }
+  const n = card.count || 1;
+  const offs = n === 1 ? [[0, 0]] : [[0, -0.8], [-0.75, 0.55], [0.75, 0.55]];
+  for (let i = 0; i < n; i++) {
+    let px = clamp(x + offs[i][0], 0.95, FW - 0.95);
+    let py = clamp(y + offs[i][1], 0.95, FH - 0.95);
+    if (card.type !== 'spell') { if (side === 0) py = Math.max(py, 17.5); else py = Math.min(py, 14.5); }
+    spawnUnit(side, card, px, py);
+  }
+}
+
+function spawnUnit(side, def, x, y) {
+  const u = {
+    id: G.uid++, side, def, x, y, hp: def.hp, maxHp: def.hp, radius: def.radius,
+    deploy: def.isBuilding ? 0.7 : 1.0, atkCd: rand(0.1, 0.35), atkAnim: 0, think: 0, target: null, dead: false,
+    stun: 0, slowT: 0, flash: 0, firstHit: true, shield: def.shield || 0,
+    life: def.isBuilding ? def.life : 0, bob: rand(0, 6.28), spawnT: 0
+  };
+  G.units.push(u);
+  G.rings.push({ x, y, r: (def.radius || 0.4) * 0.9, grow: 2.0, life: 0.45, max: 0.45, color: side === 0 ? '#7ec8ff' : '#ff9aa5' });
+  playSound('deploy');
+  return u;
+}
+
+function castSpell(side, card, x, y) {
+  if (card.id === 'meteor') {
+    G.warn.push({ kind:'meteor', x, y, r: card.radius, t: card.delay + 0.55, total: card.delay + 0.55, side, dmg: card.dmg, towerDmg: card.towerDmg, done:false });
+    playSound('whistle');
+  } else {
+    G.warn.push({ kind:'repulsor', x, y, r: card.width, t: card.delay + 0.18, total: card.delay + 0.18, side, dmg: card.dmg, towerDmg: card.towerDmg, done:false });
+    playSound('charge');
+  }
+}
+
+/* ---------------- damage / death ---------------- */
+function addPop(x, y, text, color, size) {
+  if (G.popups.length > 70) G.popups.shift();
+  G.popups.push({ x, y, text, color: color || '#ffffff', size: size || 1, life: 0.72, max: 0.72, vy: -1.35 });
+}
+
+function damageUnit(u, amt, src, opts) {
+  if (u.dead) return;
+  opts = opts || {};
+  if (amt > 0) {
+    if (u.shield > 0) {
+      const a = Math.min(u.shield, amt); u.shield -= a; amt -= a;
+      addPop(u.x, u.y - 1.1, '🛡 ' + Math.round(a), '#8ff3ff', 0.8);
+      if (amt <= 0) { u.flash = Math.max(u.flash, 0.08); return; }
+    }
+    if (u.def.special === 'reflect' && src && !src.dead && !opts.noReflect) {
+      const back = amt * 0.35;
+      addPop(u.x + 0.4, u.y - 1.5, '반사!', '#ffe066', 0.75);
+      damageUnit(src, back, null, { noReflect: true });
+    }
+    u.hp -= amt;
+    u.flash = 0.14;
+    addPop(u.x + rand(-0.25, 0.25), u.y - 0.9 - u.radius, '-' + Math.round(amt), u.side === 0 ? '#ff8b95' : '#fff3a6', 0.92);
+    addSparks(u.x, u.y - 0.3, 2, u.side === 0 ? '#ffb0b8' : '#fff3a6');
+    throttleSound('hit', 70);
+    if (u.hp <= 0) { killUnit(u, true); return; }
+  }
+  if (opts.slow) u.slowT = Math.max(u.slowT, opts.slow);
+  if (opts.stun) u.stun = Math.max(u.stun, opts.stun);
+}
+
+function killUnit(u, byDamage, expired) {
+  if (u.dead) return;
+  u.dead = true;
+  const c = u.side === 0 ? '#8fc7ff' : '#ff9aa5';
+  addSparks(u.x, u.y - 0.2, 8, c);
+  G.particles.push({ x:u.x, y:u.y-0.2, vx:0, vy:0, life:0.3, max:0.3, size:u.radius*2.2, color:'rgba(255,255,255,.7)', shape:'ring' });
+  playSound(expired ? 'poof' : 'die');
+}
+
+function damageTower(tw, amt) {
+  if (!tw.alive || amt <= 0) return;
+  tw.hp -= amt;
+  tw.flash = 0.13;
+  addPop(tw.x + rand(-0.4, 0.4), tw.y - (tw.kind === 'king' ? 2.4 : 1.9), '-' + Math.round(amt), tw.side === 1 ? '#fff3a6' : '#ff8b95', 1.0);
+  if (tw.kind === 'king' && !tw.active) {
+    tw.active = true;
+    showBanner('👑 킹 타워 활성화!', 'mini');
+    G.rings.push({ x: tw.x, y: tw.y, r: 1, grow: 4, life: 0.5, max: 0.5, color: tw.side === 0 ? '#7ec8ff' : '#ff9aa5' });
+  }
+  if (amt > 90) G.shake = Math.max(G.shake, Math.min(0.3, amt / 900));
+  if (tw.hp <= 0) destroyTower(tw);
+}
+
+function destroyTower(tw) {
+  if (!tw.alive) return;
+  tw.alive = false; tw.hp = 0;
+  const other = 1 - tw.side;
+  addExplosion(tw.x, tw.y - 0.6, Math.max(1.2, tw.radius * 1.3), '#ffb347', 22);
+  G.particles.push({ x:tw.x, y:tw.y, vx:0, vy:0, life:0.55, max:0.55, size:tw.radius*2.4, color:'rgba(255,255,255,.85)', shape:'ring' });
+  G.shake = Math.max(G.shake, 0.75);
+  playSound('towerDown');
+  if (tw.kind === 'princess') {
+    G.crowns[other] += 1;
+    const king = towerOf(tw.side, 'king');
+    if (king && king.alive && !king.active) king.active = true;
+    showBanner(other === 0 ? '👑 적 타워 파괴! +1 크라운' : '💥 아군 타워 파괴!', 'mini');
+    if (G.overtime) { endBattle(other, 'overtime'); return; }
+  } else {
+    G.crowns[other] = 3;
+    showBanner(other === 0 ? '🏆 킹 타워 격파!' : '💀 킹 타워 함락…', 'mini');
+    endBattle(other, 'king');
+    return;
+  }
+  G.wakeTowers = true;
+}
+
+/* ---------------- FX spawners ---------------- */
+function addSparks(x, y, n, color) {
+  if (G.particles.length > 260) return;
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, 6.283), sp = rand(1.2, 4.2);
+    G.particles.push({ x, y: y + rand(-0.2, 0.2), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: rand(0.2, 0.42), max: 0.42, size: rand(0.07, 0.14), color, shape:'dot', drag: 3 });
+  }
+}
+function addExplosion(x, y, r, color, n) {
+  G.rings.push({ x, y, r: r * 0.25, grow: r * 2.2, life: 0.4, max: 0.4, color: color || '#ffd23f' });
+  addSparks(x, y, n || 12, color || '#ffd23f');
+  G.particles.push({ x, y, vx:0, vy:-0.3, life:0.55, max:0.55, size:r*1.1, color:'rgba(255,255,255,.55)', shape:'ring' });
+}
+function addBeam(x1, y1, x2, y2, life, color, w) {
+  G.beams.push({ x1, y1, x2, y2, life, max: life, color: color || '#7ef9ff', w: w || 0.2, kind:'line' });
+}
+function addZap(x1, y1, x2, y2, life) {
+  const pts = [[x1, y1]];
+  const seg = 6;
+  for (let i = 1; i < seg; i++) {
+    const t = i / seg;
+    pts.push([x1 + (x2 - x1) * t + rand(-0.35, 0.35), y1 + (y2 - y1) * t + rand(-0.35, 0.35)]);
+  }
+  pts.push([x2, y2]);
+  G.zaps.push({ pts, life, max: life, color:'#fff59a' });
+}
+
+/* ---------------- update: game ---------------- */
+function updateGame(dt) {
+  if (G.ended) { updateFx(dt); return; }
+  // timer
+  G.time -= dt;
+  if (!G.doubleShown && G.time <= 60) {
+    G.double = true; G.doubleShown = true;
+    showBanner('⚡ 2× 더블 엘릭서!', 'double');
+    playSound('double');
+  }
+  if (G.time <= 0) {
+    handleTimerEnd();
+    if (G.ended) { updateFx(dt); return; }
+  }
+  // elixir
+  const rate = (G.double || G.overtime) ? 2 / 2.8 : 1 / 2.8;
+  for (let s = 0; s < 2; s++) {
+    const before = Math.floor(G.elixir[s]);
+    if (G.elixir[s] < 10) G.elixir[s] = Math.min(10, G.elixir[s] + dt * rate);
+    if (s === 0 && Math.floor(G.elixir[0]) > before && Math.floor(G.elixir[0]) === 10) playSound('elixirFull');
+  }
+  if (!G.onlineSkipAI) updateAI(dt);
+  for (const tw of G.towers) updateTower(tw, dt);
+  for (const u of G.units) updateUnit(u, dt);
+  separateUnits();
+  if (G.units.some(u => u.dead)) G.units = G.units.filter(u => !u.dead);
+  updateProjectiles(dt);
+  updateWarn(dt);
+  updateFx(dt);
+}
+
+function handleTimerEnd() {
+  if (!G.overtime) {
+    if (G.crowns[0] === G.crowns[1]) {
+      G.overtime = true; G.time = 60; G.double = true;
+      showBanner('🔥 서든 데스 연장전!', 'overtime');
+      playSound('double');
+      return;
+    }
+    endBattle(G.crowns[0] > G.crowns[1] ? 0 : 1, 'time');
+    return;
+  }
+  if (G.crowns[0] !== G.crowns[1]) { endBattle(G.crowns[0] > G.crowns[1] ? 0 : 1, 'overtime'); return; }
+  const weak = (side) => {
+    const arr = G.towers.filter(t => t.side === side && t.alive);
+    if (!arr.length) return -1;
+    return Math.min.apply(null, arr.map(t => t.hp / t.maxHp));
+  };
+  const a = weak(0), b = weak(1);
+  if (a > b + 0.001) endBattle(0, 'overtime');
+  else if (b > a + 0.001) endBattle(1, 'overtime');
+  else endBattle(-1, 'draw');
+}
+
+function updateFx(dt) {
+  for (const p of G.particles) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g === undefined ? 2.5 : p.g) * dt;
+    if (p.drag) { p.vx *= Math.max(0, 1 - p.drag * dt); }
+  }
+  if (G.particles.length && G.particles.some(p => p.life <= 0)) G.particles = G.particles.filter(p => p.life > 0);
+  for (const p of G.popups) { p.life -= dt; p.y += p.vy * dt; p.vy *= 0.97; }
+  if (G.popups.length && G.popups.some(p => p.life <= 0)) G.popups = G.popups.filter(p => p.life > 0);
+  for (const b of G.beams) b.life -= dt;
+  if (G.beams.length && G.beams.some(b => b.life <= 0)) G.beams = G.beams.filter(b => b.life > 0);
+  for (const z of G.zaps) z.life -= dt;
+  if (G.zaps.length && G.zaps.some(z => z.life <= 0)) G.zaps = G.zaps.filter(z => z.life > 0);
+  for (const r of G.rings) { r.life -= dt; r.r += r.grow * dt; }
+  if (G.rings.length && G.rings.some(r => r.life <= 0)) G.rings = G.rings.filter(r => r.life > 0);
+  for (const d of G.decals) d.life -= dt;
+  if (G.decals.length && G.decals.some(d => d.life <= 0)) G.decals = G.decals.filter(d => d.life > 0);
+  if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 1.9);
+}
+
+function updateWarn(dt) {
+  for (const w of G.warn) {
+    if (w.done) continue;
+    w.t -= dt;
+    if (w.t <= 0) { w.done = true; triggerSpell(w); }
+  }
+  if (G.warn.length && G.warn.some(w => w.done)) G.warn = G.warn.filter(w => !w.done);
+}
+
+function triggerSpell(w) {
+  const enemy = 1 - w.side;
+  if (w.kind === 'meteor') {
+    for (const u of G.units) {
+      if (!u.dead && u.side === enemy && dist2(u.x, u.y, w.x, w.y) <= w.r + u.radius * 0.4) damageUnit(u, w.dmg, null, {});
+    }
+    for (const tw of G.towers) {
+      if (tw.alive && tw.side === enemy && dist2(tw.x, tw.y, w.x, w.y) <= w.r + tw.radius * 0.4) damageTower(tw, w.towerDmg);
+    }
+    addExplosion(w.x, w.y, w.r, '#ff8a1f', 26);
+    G.decals.push({ x: w.x, y: w.y, r: w.r * 0.85, life: 6, max: 6 });
+    G.shake = Math.max(G.shake, 0.6);
+    playSound('meteor');
+  } else if (w.kind === 'repulsor') {
+    const bw = w.r;
+    for (const u of G.units) {
+      if (!u.dead && u.side === enemy && Math.abs(u.x - w.x) <= bw + u.radius * 0.4) damageUnit(u, w.dmg, null, {});
+    }
+    for (const tw of G.towers) {
+      if (tw.alive && tw.side === enemy && Math.abs(tw.x - w.x) <= bw + tw.radius * 0.5) damageTower(tw, w.towerDmg);
+    }
+    G.beams.push({ x1: w.x, y1: FH, x2: w.x, y2: 0, life: 0.5, max: 0.5, color:'#8ff3ff', w: bw * 1.9, kind:'pillar' });
+    for (let i = 0; i < 14; i++) addSparks(w.x + rand(-bw, bw), rand(2, FH - 2), 2, '#8ff3ff');
+    G.shake = Math.max(G.shake, 0.32);
+    playSound('beamBig');
+  }
+}
+
+/* ---------------- towers ---------------- */
+function updateTower(tw, dt) {
+  if (!tw.alive) return;
+  if (tw.flash > 0) tw.flash -= dt;
+  if (tw.recoil > 0) tw.recoil -= dt;
+  if (!tw.active) return;
+  tw.atkCd -= dt;
+  tw.think -= dt;
+  let tg = tw.target;
+  const bad = !tg || tg.dead || ('alive' in tg) || dist2(tg.x, tg.y, tw.x, tw.y) - tg.radius > tw.range + 0.7;
+  if (tw.think <= 0 || bad) {
+    tw.think = 0.15;
+    let best = null, bd = Infinity;
+    for (const u of G.units) {
+      if (u.dead || u.side === tw.side) continue;
+      const d = dist2(u.x, u.y, tw.x, tw.y) - u.radius;
+      if (d <= tw.range && d < bd) { bd = d; best = u; }
+    }
+    tw.target = best;
+  }
+  if (tw.target && tw.atkCd <= 0) {
+    const d = dist2(tw.target.x, tw.target.y, tw.x, tw.y) - tw.target.radius;
+    if (d <= tw.range) {
+      tw.atkCd = tw.hitSpeed; tw.recoil = 0.18; tw.flash = 0.06;
+      G.projectiles.push({
+        x: tw.x, y: tw.y - (tw.kind === 'king' ? 2.0 : 1.35), tx: tw.target.x, ty: tw.target.y - 0.2,
+        target: tw.target, speed: 15, dmg: tw.dmg, side: tw.side, splash: 0, slow: 0, stun: 0,
+        kind: tw.kind === 'king' ? 'bolt' : 'arrow', owner: null
+      });
+      throttleSound('shoot', 90);
+    }
+  }
+}
+
+/* ---------------- units ---------------- */
+function acquireTarget(u) {
+  const canAir = u.def.targets === 'any';
+  const aggro = u.def.isBuilding ? u.def.range + 0.25 : Math.max(5.5, u.def.range + 1.8);
+  let best = null, bd = Infinity;
+  for (const e of G.units) {
+    if (e.dead || e.side === u.side) continue;
+    if (e.def.flying && !canAir) continue;
+    const d = dist2(e.x, e.y, u.x, u.y) - e.radius;
+    if (d <= aggro && d < bd) { bd = d; best = e; }
+  }
+  if (best) return best;
+  if (u.def.isBuilding) return null;
+  const et = G.towers.filter(t => t.alive && t.side !== u.side);
+  if (!et.length) return null;
+  const pr = et.filter(t => t.kind === 'princess');
+  if (pr.length) {
+    pr.sort((a, b) => (Math.abs(a.x - u.x) + Math.abs(a.y - u.y) * 0.25) - (Math.abs(b.x - u.x) + Math.abs(b.y - u.y) * 0.25));
+    return pr[0];
+  }
+  return et.find(t => t.kind === 'king') || et[0];
+}
+
+function isTargetValid(u) {
+  const tg = u.target;
+  if (!targetOk(tg)) return false;
+  if (u.def.isBuilding) {
+    if ('alive' in tg) return false;
+    return dist2(tg.x, tg.y, u.x, u.y) - tg.radius <= u.def.range + 0.3;
+  }
+  return true;
+}
+
+function pickBridge(u, tg) {
+  const sc0 = Math.abs(u.x - BRIDGE_X[0]) + Math.abs(tg.x - BRIDGE_X[0]) * 0.7;
+  const sc1 = Math.abs(u.x - BRIDGE_X[1]) + Math.abs(tg.x - BRIDGE_X[1]) * 0.7;
+  if (Math.abs(sc0 - sc1) < 0.25) return BRIDGE_X[u.x < KX ? 0 : 1];
+  return sc0 <= sc1 ? BRIDGE_X[0] : BRIDGE_X[1];
+}
+
+function moveUnit(u, tg, step) {
+  let tx = tg.x, ty = tg.y;
+  if (!u.def.flying) {
+    const sideU = u.y < RIVER_Y ? -1 : 1;
+    const sideT = ty < RIVER_Y ? -1 : 1;
+    if (sideU !== sideT) {
+      const bx = pickBridge(u, tg);
+      // nearEdge = same side as the unit, farEdge = opposite side across the bridge
+      const nearEdge = RIVER_Y + sideU * (RIVER_HW + 0.55);
+      const farEdge = RIVER_Y - sideU * (RIVER_HW + 0.65);
+      const inRiver = Math.abs(u.y - RIVER_Y) <= RIVER_HW + 0.2;
+      if (inRiver && onBridge(u.x)) { tx = bx; ty = farEdge; }
+      else if (Math.abs(u.x - bx) > BRIDGE_HW - 0.55) { tx = bx; ty = nearEdge; }
+      else { tx = bx; ty = farEdge; }
+    }
+  }
+  const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy);
+  if (d < 1e-5) return;
+  const mv = Math.min(step, d);
+  u.x = clamp(u.x + dx / d * mv, 0.7, FW - 0.7);
+  u.y = clamp(u.y + dy / d * mv, 0.7, FH - 0.7);
+}
+
+function updateUnit(u, dt) {
+  if (u.dead) return;
+  if (u.flash > 0) u.flash = Math.max(0, u.flash - dt);
+  if (u.atkAnim > 0) u.atkAnim = Math.max(0, u.atkAnim - dt);
+  if (u.spawnT < 0.5) u.spawnT += dt;
+  if (u.deploy > 0) { u.deploy -= dt; return; }
+  if (u.slowT > 0) u.slowT -= dt;
+  if (u.stun > 0) { u.stun -= dt; return; }
+  if (u.def.isBuilding) {
+    u.life -= dt;
+    if (u.life <= 0) { killUnit(u, false, true); return; }
+  }
+  u.think -= dt;
+  if (u.think <= 0 || !isTargetValid(u)) {
+    u.target = acquireTarget(u);
+    u.think = 0.28 + Math.random() * 0.14;
+  }
+  const tg = u.target;
+  if (!tg) return;
+  const reach = u.def.range + (tg.radius || 0) + u.radius * 0.4;
+  const d = dist2(u.x, u.y, tg.x, tg.y);
+  if (d <= reach) {
+    u.atkCd -= dt;
+    if (u.atkCd <= 0) {
+      doAttack(u, tg);
+      u.atkCd = u.def.hitSpeed;
+      u.atkAnim = 0.3;
+    }
+  } else if (u.def.speed > 0) {
+    const sp = u.def.speed * (u.slowT > 0 ? 0.6 : 1) * dt;
+    moveUnit(u, tg, sp);
+  }
+}
+
+function doAttack(u, tg) {
+  const d = u.def;
+  const isTower = ('alive' in tg);
+  if (d.atk === 'melee') {
+    let dmg = d.dmg;
+    if (d.special === 'ambush' && u.firstHit) {
+      dmg *= 2; u.firstHit = false;
+      addPop(tg.x, tg.y - 1.2, '암살!', '#ff9de2', 0.85);
+    }
+    if (d.special === 'thunder') {
+      addZap(u.x, u.y - 0.7, tg.x, tg.y - 0.3, 0.24);
+      for (let i = 0; i < 2; i++) addZap(u.x, u.y - 0.7, tg.x + rand(-1.2, 1.2), tg.y + rand(-1.2, 1.2), 0.2);
+      playSound('lightning');
+      for (const e of G.units) {
+        if (e.dead || e.side === u.side) continue;
+        if (e !== tg && dist2(e.x, e.y, tg.x, tg.y) <= 1.9) damageUnit(e, 70, u, { stun: 0.55 });
+      }
+      G.shake = Math.max(G.shake, 0.12);
+    }
+    if (isTower) damageTower(tg, dmg);
+    else {
+      damageUnit(tg, dmg, u, {});
+      if (d.special === 'thunder') damageUnit(tg, 0, u, { stun: 0.55 });
+    }
+    if (d.special !== 'thunder') addSparks(tg.x, tg.y - 0.2, 3, '#ffe17a');
+  } else if (d.atk === 'beam') {
+    addBeam(u.x, u.y - 0.35, tg.x, tg.y - 0.2, 0.2, '#7ef9ff', 0.2);
+    addSparks(tg.x, tg.y - 0.2, 3, '#9ff7ff');
+    if (isTower) damageTower(tg, d.dmg); else damageUnit(tg, d.dmg, u, {});
+    throttleSound('beam', 110);
+  } else if (d.atk === 'zap') {
+    const targets = G.units.filter(e => !e.dead && e.side !== u.side && dist2(e.x, e.y, u.x, u.y) - e.radius <= d.range)
+      .sort((a, b) => dist2(a.x, a.y, u.x, u.y) - dist2(b.x, b.y, u.x, u.y)).slice(0, 2);
+    if (targets.length) {
+      for (const e of targets) {
+        addZap(u.x, u.y - 1.1, e.x, e.y - 0.2, 0.2);
+        damageUnit(e, e === tg ? d.dmg : d.dmg * 0.7, u, { stun: 0.12 });
+      }
+      playSound('zap');
+    }
+  } else {
+    G.projectiles.push({
+      x: u.x, y: u.y - 0.5, tx: tg.x, ty: tg.y - 0.2, target: tg, speed: d.projSpeed || 10,
+      dmg: d.dmg, side: u.side, splash: d.splash || 0, slow: d.slow || 0, stun: d.stun || 0,
+      kind: d.proj || 'orb', owner: u
+    });
+    throttleSound(d.proj === 'rocket' ? 'launch' : (d.proj === 'web' ? 'web' : 'cast2'), 110);
+  }
+}
+
+function separateUnits() {
+  const us = G.units;
+  for (let i = 0; i < us.length; i++) {
+    const a = us[i];
+    if (a.dead || a.deploy > 0 || a.def.isBuilding) continue;
+    for (let j = i + 1; j < us.length; j++) {
+      const b = us[j];
+      if (b.dead || b.deploy > 0 || b.def.isBuilding) continue;
+      if (a.def.flying !== b.def.flying) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, minD = (a.radius + b.radius) * 0.92;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > 1e-6 && d2 < minD * minD) {
+        const dl = Math.sqrt(d2), push = (minD - dl) * 0.5;
+        const nx = dx / dl, ny = dy / dl;
+        nudge(a, -nx * push, -ny * push);
+        nudge(b, nx * push, ny * push);
+      }
+    }
+  }
+}
+function nudge(u, dx, dy) {
+  const nx = clamp(u.x + dx, 0.7, FW - 0.7), ny = clamp(u.y + dy, 0.7, FH - 0.7);
+  if (!u.def.flying) {
+    const wasIn = Math.abs(u.y - RIVER_Y) <= RIVER_HW + 0.1;
+    const willIn = Math.abs(ny - RIVER_Y) <= RIVER_HW + 0.12;
+    if (willIn && !onBridge(nx)) return;
+    if (wasIn && !onBridge(nx)) { u.y = ny; return; }
+  }
+  u.x = nx; u.y = ny;
+}
+
+/* ---------------- projectiles ---------------- */
+function updateProjectiles(dt) {
+  if (!G.projectiles.length) return;
+  for (const p of G.projectiles) {
+    if (p.hit) continue;
+    if (targetOk(p.target)) { p.tx = p.target.x; p.ty = p.target.y - 0.2; }
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+    const mv = p.speed * dt;
+    if (d <= mv + 0.04) { p.x = p.tx; p.y = p.ty; p.hit = true; projHit(p); }
+    else { p.x += dx / d * mv; p.y += dy / d * mv; p.ang = Math.atan2(dy, dx); }
+  }
+  if (G.projectiles.some(p => p.hit)) G.projectiles = G.projectiles.filter(p => !p.hit);
+}
+
+function projHit(p) {
+  if (p.kind === 'arrow' || p.kind === 'bolt') {
+    if (targetOk(p.target)) {
+      if ('alive' in p.target) damageTower(p.target, p.dmg);
+      else damageUnit(p.target, p.dmg, null, {});
+    } else {
+      let best = null, bd = 1.0;
+      for (const u of G.units) if (!u.dead && u.side !== p.side) { const d = dist2(u.x, u.y, p.x, p.y); if (d < bd) { bd = d; best = u; } }
+      if (best) damageUnit(best, p.dmg, null, {});
+    }
+    addSparks(p.x, p.y, 2, p.kind === 'bolt' ? '#ffd23f' : '#ffffff');
+    return;
+  }
+  if (p.splash > 0) {
+    for (const u of G.units) {
+      if (u.dead || u.side === p.side) continue;
+      if (dist2(u.x, u.y, p.x, p.y) <= p.splash + u.radius * 0.3) {
+        damageUnit(u, p.dmg * (u === p.target ? 1 : 0.8), p.owner, { slow: p.slow, stun: p.stun });
+      }
+    }
+    if (targetOk(p.target) && ('alive' in p.target) && dist2(p.target.x, p.target.y, p.x, p.y) <= p.splash + p.target.radius) {
+      damageTower(p.target, p.dmg);
+    }
+    addExplosion(p.x, p.y, Math.min(1.6, p.splash), p.kind === 'orb' ? '#c084fc' : '#ff8f3f', 7);
+    throttleSound(p.kind === 'orb' ? 'pop' : 'explode', 90);
+  } else {
+    if (targetOk(p.target) && dist2(p.target.x, p.target.y, p.x, p.y) < 1.7) {
+      if ('alive' in p.target) damageTower(p.target, p.dmg);
+      else damageUnit(p.target, p.dmg, p.owner, { slow: p.slow, stun: p.stun });
+    } else {
+      let best = null, bd = 1.0;
+      for (const u of G.units) if (!u.dead && u.side !== p.side) { const d = dist2(u.x, u.y, p.x, p.y); if (d < bd) { bd = d; best = u; } }
+      if (best) damageUnit(best, p.dmg, p.owner, { slow: p.slow, stun: p.stun });
+    }
+    addSparks(p.x, p.y, 3, p.kind === 'web' ? '#d8ffb0' : '#ffe17a');
+  }
+}
+
+/* ---------------- AI 상대 ---------------- */
+function pickThreatTower(cx) {
+  const own = G.towers.filter(t => t.side === 1 && t.alive);
+  const pr = own.filter(t => t.kind === 'princess');
+  if (pr.length) return pr.sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx))[0];
+  return own[0] || { x: 9, y: 4 };
+}
+
+function updateAI(dt) {
+  const cfg = AI_CFG[G.level] || AI_CFG.normal;
+  G.aiTimer -= dt;
+  if (G.aiTimer > 0) return;
+  G.aiTimer = rand(cfg.minT, cfg.maxT) * ((G.double || G.overtime) ? 0.62 : 1);
+  const ai = G.enemy, elix = G.elixir[1];
+  const smart = cfg.smart;
+  const afford = [];
+  ai.hand.forEach((id, i) => { if (CARDS[id] && CARDS[id].cost <= elix + 1e-6) afford.push(i); });
+  if (!afford.length) return;
+
+  const threats = G.units.filter(u => !u.dead && u.side === 0 && u.y < 20.0);
+
+  /* ---- 쉬움: 가끔 즉흥적으로 아무 카드나 ---- */
+  if (smart < 0.4 && Math.random() < 0.5) {
+    const i = afford[Math.floor(Math.random() * afford.length)];
+    const c = CARDS[ai.hand[i]];
+    if (c.type === 'spell') {
+      const t = threats.length ? threats[Math.floor(Math.random() * threats.length)] : null;
+      if (t) { if (playCard(1, i, clamp(t.x, 1, 17), clamp(t.y, 1, 31))) return; }
+      return;
+    }
+    if (playCard(1, i, rand(2.5, 15.5), rand(9.5, 13.5))) return;
+    return;
+  }
+
+  /* ---- 방어 ---- */
+  if (threats.length) {
+    let cx = 0, cy = 0, hpSum = 0, flyCnt = 0, groundCnt = 0;
+    for (const t of threats) { cx += t.x * t.hp; cy += t.y * t.hp; hpSum += t.hp; if (t.def.flying) flyCnt++; else groundCnt++; }
+    cx /= hpSum; cy /= hpSum;
+    let bestSlot = -1, bestScore = 0, bestPos = null;
+    for (const i of afford) {
+      const c = CARDS[ai.hand[i]];
+      let score = 0, pos = null;
+      if (c.type === 'spell') {
+        let hitCnt = 0, hp = 0;
+        for (const t of threats) {
+          if (c.id === 'meteor') { if (dist2(t.x, t.y, cx, cy) <= c.radius) { hitCnt++; hp += t.hp; } }
+          else { if (Math.abs(t.x - cx) <= c.width) { hitCnt++; hp += t.hp; } }
+        }
+        if (hitCnt >= 3) score = 60 + hp / 60;
+        else if (hitCnt === 2) score = 25 + hp / 100;
+        else if (hitCnt === 1 && c.id === 'meteor' && hp > 1200) score = 30;
+        pos = c.id === 'meteor' ? { x: clamp(cx, 1, 17), y: clamp(cy, 1, 31) } : { x: clamp(cx, 1.4, 16.6), y: 10 };
+      } else if (c.isBuilding) {
+        score = 30 + (threats.length >= 3 ? 25 : 0);
+        pos = { x: clamp(cx, 3.5, 14.5), y: clamp(cy - 3.5, 3.8, 12.5) };
+      } else {
+        if (c.targets === 'ground' && groundCnt === 0 && flyCnt > 0) score = 0;
+        else {
+          score = 20 + c.hp / 150 + (c.dmg / (c.hitSpeed || 1)) / 8;
+          if (c.splash && threats.length >= 3) score += 28;
+          if (c.hp >= 1300 && hpSum > 1800) score += 18;
+          if (c.hp >= 1300 && hpSum < 700) score -= 15;
+          if (c.flying && flyCnt > 0) score += 8;
+          if (c.special === 'ambush' && (threats.length === 1 || hpSum < 1200)) score += 14;
+          if (c.id === 'spider' && threats.some(t => t.def.speed > 2.5)) score += 10;
+          if (c.id === 'ant' && threats.length <= 2) score += 12;
+          score += (elix - c.cost) * 1.5;
+          const tw = pickThreatTower(cx);
+          const px = clamp((cx + tw.x) / 2 + (cx - tw.x) * 0.25, 2.2, 15.8);
+          const py = clamp(tw.y - 1.9 - (c.range > 3 ? 1.4 : 0), 1.6, 14.3);
+          pos = { x: px, y: py };
+        }
+      }
+      if (score > 0) {
+        score += (1 - smart) * rand(-25, 40);
+        if (score > bestScore) { bestScore = score; bestSlot = i; bestPos = pos; }
+      }
+    }
+    if (bestSlot >= 0 && bestPos) {
+      const c = CARDS[ai.hand[bestSlot]];
+      if (canPlace(c, bestPos.x, bestPos.y, 1) && playCard(1, bestSlot, bestPos.x, bestPos.y)) return;
+      const p = fixPos(bestPos.x, bestPos.y, 1);
+      if (canPlace(c, p.x, p.y, 1) && playCard(1, bestSlot, p.x, p.y)) return;
+    }
+    const fb = afford.find(i => CARDS[ai.hand[i]].type !== 'spell');
+    if (fb !== undefined && Math.random() < 0.7) {
+      if (playCard(1, fb, rand(4, 14), rand(10.5, 12.8))) return;
+    }
+    G.aiTimer = Math.min(G.aiTimer, 0.5);
+    return;
+  }
+
+  /* ---- 공격 ---- */
+  const eL = towerOf(0, 'princess', 0), eR = towerOf(0, 'princess', 1);
+  let lane = Math.random() < 0.5 ? 0 : 1;
+  if (eL && eR) {
+    if (eL.alive !== eR.alive) lane = eL.alive ? 0 : 1;
+    else if (eL.alive) lane = eL.hp <= eR.hp ? 0 : 1;
+  }
+  const bx = BRIDGE_X[lane];
+  const troops = afford.filter(i => CARDS[ai.hand[i]].type !== 'spell');
+
+  if (elix >= 9.2) {
+    const pick = afford.slice().sort((a, b) => CARDS[ai.hand[b]].cost - CARDS[ai.hand[a]].cost)[0];
+    const c = CARDS[ai.hand[pick]];
+    if (c.type === 'spell') {
+      if (playCard(1, pick, clamp(bx + rand(-1.5, 1.5), 2, 16), 18.5)) return;
+    } else {
+      const back = c.hp >= 1400 || c.isBuilding;
+      if (playCard(1, pick, clamp(bx + rand(-1, 1), 2.5, 15.5), back ? rand(5.2, 6.4) : rand(11.8, 13.2))) return;
+    }
+    return;
+  }
+  if (!troops.length) { G.aiTimer = Math.min(G.aiTimer, 0.8); return; }
+
+  const tankSlot = troops.filter(i => CARDS[ai.hand[i]].hp >= 1300).sort((a, b) => CARDS[ai.hand[b]].cost - CARDS[ai.hand[a]].cost)[0];
+  const cheapSlot = troops.slice().sort((a, b) => CARDS[ai.hand[a]].cost - CARDS[ai.hand[b]].cost)[0];
+  const supportSlot = troops.slice().sort((a, b) => CARDS[ai.hand[b]].cost - CARDS[ai.hand[a]].cost)[0];
+
+  const waitForMore = smart > 0.8 && elix < 8.8;
+  if (tankSlot !== undefined && elix >= 7.0 && !waitForMore) {
+    if (playCard(1, tankSlot, clamp(bx + rand(-0.6, 0.6), 2.5, 15.5), rand(4.6, 5.8))) return;
+  }
+  if (elix >= 4.5 && !waitForMore) {
+    if (playCard(1, supportSlot, clamp(bx + rand(-0.8, 0.8), 2.5, 15.5), rand(11.6, 13.2))) return;
+  }
+  if (cheapSlot !== undefined && elix >= 3.6) {
+    if (playCard(1, cheapSlot, clamp(bx + rand(-0.8, 0.8), 2.5, 15.5), rand(11.9, 13.3))) return;
+  }
+  G.aiTimer = Math.min(G.aiTimer, 0.5);
+}
+
+/* ---------------- end of battle & rewards ---------------- */
+function endBattle(winner, reason) {
+  if (G.ended) return;
+  G.ended = true; G.active = false; G.winner = winner;
+  const lv = G.level || 'normal';
+  const base = { easy: 16, normal: 26, hard: 40 }[lv] || 26;
+  const prog = SAVE.prog, res = SAVE.res;
+  const r = { winner, reason, lv, delta: 0, gold: 0, gems: 0, cards: [], bonus: false, streak: prog.streak };
+  if (winner === 0) {
+    r.delta = base + Math.min(10, prog.streak * 2);
+    prog.streak++; prog.wins++; prog.chestWins++;
+    if (prog.streak > prog.bestStreak) prog.bestStreak = prog.streak;
+    r.bonus = prog.chestWins >= 5;
+    if (r.bonus) prog.chestWins = 0;
+    r.gold = 50 + 25 * G.crowns[0] + (r.bonus ? 80 : 0);
+    r.gems = 3 + (r.bonus ? 12 : 0);
+    const nCards = 2 + (r.bonus ? 2 : 0);
+    for (let i = 0; i < nCards; i++) r.cards.push(CARD_IDS[Math.floor(Math.random() * CARD_IDS.length)]);
+    r.streak = prog.streak;
+    prog.trophies = Math.max(0, prog.trophies + r.delta);
+    if (prog.trophies > prog.maxTrophies) prog.maxTrophies = prog.trophies;
+    res.gold += r.gold; res.gems += r.gems;
+    for (const id of r.cards) res.cards[id] = (res.cards[id] || 0) + 1;
+  } else if (winner === 1) {
+    r.delta = -Math.round(base * 0.6);
+    prog.streak = 0; prog.losses++;
+    prog.trophies = Math.max(0, prog.trophies + r.delta);
+    r.gold = 15; res.gold += r.gold;
+    const cid = CARD_IDS[Math.floor(Math.random() * CARD_IDS.length)];
+    r.cards.push(cid);
+    res.cards[cid] = (res.cards[cid] || 0) + 1;
+  } else {
+    r.gold = 20; res.gold += 20;
+  }
+  if (!G.online) prog.difficulty = lv;
+  G.result = r;
+  SAVE.saveProg(); SAVE.saveRes();
+  playSound(winner === 0 ? 'win' : (winner === 1 ? 'lose' : 'draw'));
+  if (G.resultTimer) clearTimeout(G.resultTimer);
+  G.resultTimer = setTimeout(() => { G.resultTimer = null; if (G.screen === 'battle') showResult(); }, 1150);
+  if (G.online && window.HCOnline && HCOnline.onEngineEnd) { try { HCOnline.onEngineEnd(winner, reason); } catch (e) {} }
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   HERO CLASH — 캔버스 렌더링 (아레나 · 타워 · 히어로 · 이펙트 · HUD)
+   ===================================================================== */
+const R = { canvas: null, ctx: null, dpr: 1, k: 1, cw: 0, ch: 0, wrap: null, fit: null };
+
+function fitCanvas() {
+  if (!R.canvas) {
+    R.canvas = document.getElementById('cv');
+    R.ctx = R.canvas.getContext('2d');
+    R.wrap = document.getElementById('stageWrap');
+    R.fit = document.getElementById('stageFit');
+  }
+  const w = R.wrap.clientWidth, h = R.wrap.clientHeight;
+  if (w <= 0 || h <= 0) return;
+  const k = Math.min((w - 0.6) / FW, (h - 0.6) / FH);
+  const cw = Math.floor(FW * k), ch = Math.floor(FH * k);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  R.k = k; R.cw = cw; R.ch = ch; R.dpr = dpr;
+  R.canvas.width = Math.max(1, Math.round(cw * dpr));
+  R.canvas.height = Math.max(1, Math.round(ch * dpr));
+  R.canvas.style.width = cw + 'px'; R.canvas.style.height = ch + 'px';
+  R.fit.style.width = cw + 'px'; R.fit.style.height = ch + 'px';
+  R.canvas.style.borderRadius = Math.max(0, Math.min(16, k * 0.8)) + 'px';
+}
+
+function rr(ctx, x, y, w, h, r) {
+  r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawCrown(ctx, x, y, s, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x - s, y + s * 0.72);
+  ctx.lineTo(x - s, y - s * 0.42);
+  ctx.lineTo(x - s * 0.45, y + s * 0.12);
+  ctx.lineTo(x, y - s * 0.72);
+  ctx.lineTo(x + s * 0.45, y + s * 0.12);
+  ctx.lineTo(x + s, y - s * 0.42);
+  ctx.lineTo(x + s, y + s * 0.72);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawHpBar(ctx, cx, y, w, h, pct, color) {
+  ctx.fillStyle = 'rgba(8,10,24,0.78)';
+  rr(ctx, cx - w / 2, y, w, h, h * 0.45); ctx.fill();
+  const fw = Math.max(0, (w - 0.08) * clamp(pct, 0, 1));
+  if (fw > 0.04) {
+    ctx.fillStyle = color;
+    rr(ctx, cx - w / 2 + 0.04, y + 0.04, fw, h - 0.08, (h - 0.08) * 0.45); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    rr(ctx, cx - w / 2 + 0.06, y + 0.05, Math.max(0.01, fw - 0.04), (h - 0.08) * 0.34, 0.03); ctx.fill();
+  }
+}
+
+/* ---------------- arena ---------------- */
+function drawArena(ctx, t) {
+  const pal = G.pal;
+  ctx.fillStyle = pal.g2; ctx.fillRect(0, 0, FW, FH);
+  for (let gy = 0; gy < FH; gy += 2) {
+    for (let gx = 0; gx < FW; gx += 2) {
+      if ((((gx / 2) | 0) + ((gy / 2) | 0)) & 1) { ctx.fillStyle = pal.g1; ctx.fillRect(gx, gy, 2, 2); }
+    }
+  }
+  ctx.fillStyle = 'rgba(255,70,90,0.045)'; ctx.fillRect(0, 0, FW, RIVER_Y - RIVER_HW);
+  ctx.fillStyle = 'rgba(60,140,255,0.045)'; ctx.fillRect(0, RIVER_Y + RIVER_HW, FW, FH - RIVER_Y - RIVER_HW);
+  if (G.tufts) {
+    ctx.strokeStyle = pal.tuft; ctx.lineWidth = 0.08; ctx.lineCap = 'round';
+    for (const h of G.tufts) {
+      ctx.beginPath();
+      if (h.k === 0) {
+        ctx.moveTo(h.x - 0.19, h.y); ctx.lineTo(h.x - 0.13, h.y - 0.26 * h.s);
+        ctx.moveTo(h.x, h.y); ctx.lineTo(h.x, h.y - 0.32 * h.s);
+        ctx.moveTo(h.x + 0.19, h.y); ctx.lineTo(h.x + 0.13, h.y - 0.24 * h.s);
+      } else {
+        ctx.arc(h.x, h.y, 0.1 * h.s, 0, 6.283);
+      }
+      ctx.stroke();
+    }
+  }
+}
+
+function drawRiver(ctx, t) {
+  const pal = G.pal;
+  const y0 = RIVER_Y - RIVER_HW, y1 = RIVER_Y + RIVER_HW;
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, pal.riv1); g.addColorStop(0.45, pal.riv2); g.addColorStop(1, pal.riv1);
+  ctx.fillStyle = g; ctx.fillRect(0, y0, FW, RIVER_HW * 2);
+  // banks
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(0, y0 - 0.14, FW, 0.14); ctx.fillRect(0, y1, FW, 0.14);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(0, y0, FW, 0.07);
+  // flowing waves
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const wy = y0 + 0.52 + i * 0.5 + Math.sin(t * 2.0 + i * 1.4) * 0.08;
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.28 + 0.12 * Math.sin(t * 2.6 + i)) + ')';
+    ctx.lineWidth = 0.07;
+    ctx.beginPath();
+    for (let x = 0; x <= FW; x += 0.5) {
+      const yy = wy + Math.sin(x * 1.15 + t * 2.4 + i * 1.7) * 0.12;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  // sparkles drifting
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  for (let i = 0; i < 7; i++) {
+    const sx = ((i * 2.63 + t * (0.55 + (i % 3) * 0.22)) % FW);
+    const sy = y0 + 0.28 + ((i * 0.37) % 1) * (RIVER_HW * 2 - 0.5);
+    const ss = 0.045 + 0.025 * Math.sin(t * 5 + i * 2);
+    ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.02, ss), 0, 6.283); ctx.fill();
+  }
+}
+
+function drawBridge(ctx, bx, t) {
+  const y0 = RIVER_Y - RIVER_HW - 0.38, y1 = RIVER_Y + RIVER_HW + 0.38, w = BRIDGE_HW;
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  rr(ctx, bx - w + 0.1, y0 + 0.14, w * 2, y1 - y0, 0.18); ctx.fill();
+  ctx.fillStyle = '#a06a3a';
+  rr(ctx, bx - w, y0, w * 2, y1 - y0, 0.18); ctx.fill();
+  // planks
+  const n = 8, ph = (y1 - y0 - 0.24) / n;
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = i % 2 ? '#c88a52' : '#bd7f47';
+    rr(ctx, bx - w + 0.14, y0 + 0.12 + i * ph, w * 2 - 0.28, ph - 0.07, 0.05); ctx.fill();
+  }
+  // rails
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillRect(bx - w, y0, 0.22, y1 - y0); ctx.fillRect(bx + w - 0.22, y0, 0.22, y1 - y0);
+  // posts
+  ctx.fillStyle = '#5d3617';
+  for (const px of [bx - w, bx + w - 0.26]) {
+    for (const py of [y0 - 0.12, RIVER_Y - 0.16, y1 - 0.14]) { rr(ctx, px, py, 0.26, 0.32, 0.06); ctx.fill(); }
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(bx - w + 0.22, y0 + 0.05, 0.1, y1 - y0 - 0.1);
+}
+
+function drawDecals(ctx) {
+  for (const d of G.decals) {
+    const a = Math.min(1, d.life / d.max * 1.4) * 0.45;
+    ctx.fillStyle = 'rgba(30,18,12,' + a + ')';
+    ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * 0.85, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,140,40,' + (a * 0.7) + ')'; ctx.lineWidth = 0.09;
+    ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * 0.92, d.r * 0.78, 0, 0, 6.283); ctx.stroke();
+  }
+}
+
+/* ---------------- towers ---------------- */
+function drawTower(ctx, tw, t) {
+  const team = tw.side === 0
+    ? { main:'#2f8bff', dark:'#1a5fd0', lite:'#9fd0ff', bar:'#4fb3ff' }
+    : { main:'#ff4d5a', dark:'#c22a3a', lite:'#ff9aa5', bar:'#ff5a64' };
+  const r = tw.radius;
+  if (!tw.alive) {
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(tw.x, tw.y + 0.12, r * 1.15, r * 0.5, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#7a7a86'; rr(ctx, tw.x - 0.8, tw.y - 0.18, 0.85, 0.58, 0.12); ctx.fill();
+    ctx.fillStyle = '#8d8d99'; rr(ctx, tw.x - 0.18, tw.y - 0.4, 0.95, 0.75, 0.12); ctx.fill();
+    ctx.fillStyle = '#5f5f6b'; rr(ctx, tw.x + 0.32, tw.y + 0.02, 0.62, 0.42, 0.1); ctx.fill();
+    ctx.globalAlpha = 0.65; ctx.fillStyle = team.main; rr(ctx, tw.x - 0.52, tw.y - 0.62, 0.55, 0.2, 0.05); ctx.fill(); ctx.globalAlpha = 1;
+    // smoke wisps
+    const sm = (t * 0.6) % 1;
+    ctx.fillStyle = 'rgba(120,120,135,' + (0.35 * (1 - sm)) + ')';
+    ctx.beginPath(); ctx.arc(tw.x + 0.1 + sm * 0.5, tw.y - 0.7 - sm * 1.1, 0.22 + sm * 0.3, 0, 6.283); ctx.fill();
+    return;
+  }
+  const h = tw.kind === 'king' ? 2.2 : 1.75;
+  const rec = tw.recoil > 0 ? Math.sin((tw.recoil / 0.18) * Math.PI) * 0.13 : 0;
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(tw.x, tw.y + 0.3, r * 1.15, r * 0.5, 0, 0, 6.283); ctx.fill();
+  // plinth
+  ctx.fillStyle = '#8f8f99'; rr(ctx, tw.x - r * 1.05, tw.y - 0.25, r * 2.1, 0.55, 0.14); ctx.fill();
+  ctx.fillStyle = '#6c6c78'; rr(ctx, tw.x - r * 1.05, tw.y + 0.1, r * 2.1, 0.2, 0.08); ctx.fill();
+  // body
+  const g = ctx.createLinearGradient(tw.x - r, 0, tw.x + r, 0);
+  g.addColorStop(0, '#b4b4c2'); g.addColorStop(0.4, '#f6f6fa'); g.addColorStop(1, '#a2a2b2');
+  ctx.fillStyle = g;
+  rr(ctx, tw.x - r * 0.82 - rec, tw.y - h, r * 1.64, h + 0.05, 0.12); ctx.fill();
+  // stone joints
+  ctx.strokeStyle = 'rgba(40,40,60,0.15)'; ctx.lineWidth = 0.05;
+  for (let i = 1; i < 3; i++) {
+    const yy = tw.y - h + (h * i) / 3;
+    ctx.beginPath(); ctx.moveTo(tw.x - r * 0.8 - rec, yy); ctx.lineTo(tw.x + r * 0.8 - rec, yy); ctx.stroke();
+  }
+  // team trim
+  ctx.fillStyle = team.main; rr(ctx, tw.x - r * 0.86 - rec, tw.y - 0.44, r * 1.72, 0.2, 0.06); ctx.fill();
+  // roof
+  ctx.fillStyle = team.main; rr(ctx, tw.x - r * 0.98 - rec, tw.y - h - 0.3, r * 1.96, 0.42, 0.12); ctx.fill();
+  ctx.fillStyle = team.lite; rr(ctx, tw.x - r * 0.96 - rec, tw.y - h - 0.29, r * 1.92, 0.13, 0.06); ctx.fill();
+  // battlements
+  ctx.fillStyle = team.dark;
+  const nb = tw.kind === 'king' ? 4 : 3;
+  for (let i = 0; i < nb; i++) {
+    const bw = (r * 1.9) / nb;
+    rr(ctx, tw.x - r * 0.95 + i * bw + bw * 0.14 - rec, tw.y - h - 0.56, bw * 0.72, 0.3, 0.05); ctx.fill();
+  }
+  // emblem
+  ctx.beginPath(); ctx.arc(tw.x - rec, tw.y - h * 0.52, r * 0.42, 0, 6.283);
+  ctx.fillStyle = 'rgba(20,20,50,0.35)'; ctx.fill();
+  drawCrown(ctx, tw.x - rec, tw.y - h * 0.52, r * (tw.kind === 'king' ? 0.28 : 0.25), tw.kind === 'king' ? '#ffd23f' : '#ffffff');
+  if (tw.kind === 'king') {
+    ctx.fillStyle = '#ffe0c2'; ctx.beginPath(); ctx.arc(tw.x - rec, tw.y - h - 0.64, 0.25, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#1c1440';
+    ctx.fillRect(tw.x - rec - 0.14, tw.y - h - 0.7, 0.06, 0.06);
+    ctx.fillRect(tw.x - rec + 0.08, tw.y - h - 0.7, 0.06, 0.06);
+    drawCrown(ctx, tw.x - rec, tw.y - h - 0.88, 0.23, '#ffd23f');
+  }
+  if (tw.kind === 'king' && tw.active) {
+    ctx.strokeStyle = 'rgba(255,210,63,' + (0.35 + 0.2 * Math.sin(t * 5)) + ')'; ctx.lineWidth = 0.1;
+    ctx.beginPath(); ctx.arc(tw.x, tw.y - h * 0.45, r * 1.32, 0, 6.283); ctx.stroke();
+  }
+  // cracks
+  const pct = clamp(tw.hp / tw.maxHp, 0, 1);
+  if (pct < 0.55) {
+    ctx.strokeStyle = 'rgba(25,25,40,0.6)'; ctx.lineWidth = 0.07; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tw.x - r * 0.35, tw.y - h + 0.25); ctx.lineTo(tw.x + r * 0.05, tw.y - h * 0.62);
+    ctx.lineTo(tw.x - r * 0.28, tw.y - h * 0.36); ctx.lineTo(tw.x + r * 0.22, tw.y - 0.45);
+    ctx.stroke();
+    if (pct < 0.3) {
+      ctx.beginPath();
+      ctx.moveTo(tw.x + r * 0.42, tw.y - h + 0.35); ctx.lineTo(tw.x + r * 0.14, tw.y - h * 0.5);
+      ctx.lineTo(tw.x + r * 0.45, tw.y - h * 0.2); ctx.stroke();
+    }
+  }
+  if (tw.flash > 0) {
+    ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.7, tw.flash * 4.5) + ')';
+    rr(ctx, tw.x - r * 0.82 - rec, tw.y - h, r * 1.64, h + 0.05, 0.12); ctx.fill();
+  }
+  const by = tw.side === 1 ? tw.y + 0.64 : tw.y - h - (tw.kind === 'king' ? 1.22 : 0.85);
+  drawHpBar(ctx, tw.x, by, r * 2.0, 0.25, pct, team.bar);
+}
+
+/* ---------------- units ---------------- */
+function drawUnit(ctx, u, t) {
+  const def = u.def;
+  const r = def.radius;
+  const fy = def.flying ? (-0.55 + Math.sin(t * 4 + u.bob) * 0.08) : 0;
+  // shadow on ground
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath(); ctx.ellipse(u.x, u.y + 0.16, r * (def.flying ? 0.75 : 0.95), r * 0.4, 0, 0, 6.283); ctx.fill();
+  // team ring
+  ctx.lineWidth = 0.085;
+  ctx.strokeStyle = u.side === 0 ? 'rgba(90,175,255,0.95)' : 'rgba(255,95,105,0.95)';
+  ctx.beginPath(); ctx.ellipse(u.x, u.y + 0.16, r * 1.02, r * 0.44, 0, 0, 6.283); ctx.stroke();
+
+  ctx.save();
+  ctx.translate(u.x, u.y + fy);
+  // lunge
+  if (u.atkAnim > 0 && u.target) {
+    const kk = Math.sin((1 - u.atkAnim / 0.3) * Math.PI) * 0.34;
+    const ang = Math.atan2(u.target.y - u.y, u.target.x - u.x);
+    ctx.translate(Math.cos(ang) * kk, Math.sin(ang) * kk);
+  }
+  ctx.translate(0, Math.sin(t * 6 + u.bob) * 0.03);
+  ctx.scale(r, r);
+  if (u.deploy > 0) ctx.globalAlpha = 0.55 + 0.45 * (1 - u.deploy);
+  drawHeroBody(ctx, def, t, u);
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  if (u.deploy > 0) {
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 * Math.min(1, u.deploy)) + ')';
+    ctx.lineWidth = 0.08;
+    ctx.beginPath(); ctx.arc(u.x, u.y + fy * 0.5, r * (1.1 + (1 - u.deploy) * 1.3), 0, 6.283); ctx.stroke();
+  }
+  if (u.flash > 0) {
+    ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.75, u.flash * 5) + ')';
+    ctx.beginPath(); ctx.arc(u.x, u.y + fy, r * 1.15, 0, 6.283); ctx.fill();
+  }
+  if (u.stun > 0) {
+    ctx.fillStyle = '#ffe066';
+    for (let i = 0; i < 3; i++) {
+      const a = t * 6 + i * 2.1;
+      ctx.beginPath(); ctx.arc(u.x + Math.cos(a) * r * 0.9, u.y + fy - r * 1.6 + Math.sin(a) * 0.14, 0.07, 0, 6.283); ctx.fill();
+    }
+  }
+  // hp bar
+  const bw = Math.max(0.72, r * 2.3), bh = 0.15;
+  const by = u.y + fy - Math.max(0.72, r * 1.42) - 0.28;
+  drawHpBar(ctx, u.x, by, bw, bh, u.hp / u.maxHp, u.side === 0 ? '#4fb3ff' : '#ff5a64');
+  if (u.shield > 0) {
+    const sp = clamp(u.shield / 150, 0, 1);
+    ctx.fillStyle = 'rgba(140,240,255,0.95)';
+    rr(ctx, u.x - bw / 2, by - 0.13, bw * sp, 0.07, 0.03); ctx.fill();
+  }
+  if (def.isBuilding) {
+    // lifetime bar
+    ctx.fillStyle = 'rgba(255,230,140,0.9)';
+    rr(ctx, u.x - bw / 2, by - 0.12, bw * clamp(u.life / def.life, 0, 1), 0.06, 0.03); ctx.fill();
+  }
+}
+
+/* 히어로 몸체: 좌표 단위 = 반지름 1 (ctx.scale(r,r) 상태) */
+function drawHeroBody(ctx, def, t, u) {
+  const hit = u.atkAnim > 0 ? Math.sin((1 - u.atkAnim / 0.3) * Math.PI) : 0;
+  switch (def.id) {
+    case 'iron': {
+      // jet flames
+      const fl = 0.5 + 0.3 * Math.sin(t * 22 + u.bob);
+      ctx.fillStyle = '#ff9f1c';
+      ctx.beginPath(); ctx.moveTo(-0.55, 0.7); ctx.lineTo(-0.28, 0.7 + fl); ctx.lineTo(0, 0.7); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 0.7); ctx.lineTo(0.28, 0.7 + fl); ctx.lineTo(0.55, 0.7); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffe066';
+      ctx.beginPath(); ctx.moveTo(-0.3, 0.7); ctx.lineTo(-0.14, 0.7 + fl * 0.6); ctx.lineTo(0, 0.7); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 0.7); ctx.lineTo(0.14, 0.7 + fl * 0.6); ctx.lineTo(0.3, 0.7); ctx.closePath(); ctx.fill();
+      // body
+      ctx.fillStyle = '#c62828'; rr(ctx, -0.82, -0.45, 1.64, 1.2, 0.42); ctx.fill();
+      ctx.fillStyle = '#e53935'; rr(ctx, -0.62, -0.4, 1.24, 0.5, 0.2); ctx.fill();
+      // arc core
+      ctx.fillStyle = '#e3f9ff'; ctx.beginPath(); ctx.arc(0, 0.0, 0.3, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#7ef9ff'; ctx.beginPath(); ctx.arc(0, 0.0, 0.18, 0, 6.283); ctx.fill();
+      // shoulders
+      ctx.fillStyle = '#b71c1c';
+      ctx.beginPath(); ctx.arc(-0.78, -0.2, 0.3, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.78, -0.2, 0.3, 0, 6.283); ctx.fill();
+      // head
+      ctx.fillStyle = '#e53935'; rr(ctx, -0.52, -1.38, 1.04, 0.9, 0.26); ctx.fill();
+      ctx.fillStyle = '#ffc107'; rr(ctx, -0.36, -1.14, 0.72, 0.46, 0.12); ctx.fill();
+      ctx.fillStyle = '#7ef9ff';
+      ctx.fillRect(-0.22, -1.04, 0.16, 0.13); ctx.fillRect(0.06, -1.04, 0.16, 0.13);
+      ctx.fillStyle = '#ffc107'; rr(ctx, -0.1, -1.5, 0.2, 0.16, 0.04); ctx.fill();
+      break;
+    }
+    case 'thunder': {
+      // cape
+      ctx.fillStyle = '#b71c1c';
+      ctx.beginPath(); ctx.moveTo(-0.8, -0.5); ctx.lineTo(-1.15, 0.95); ctx.lineTo(0.9, 0.95); ctx.lineTo(0.75, -0.5); ctx.closePath(); ctx.fill();
+      // body
+      ctx.fillStyle = '#37474f'; rr(ctx, -0.58, -0.45, 1.16, 1.3, 0.3); ctx.fill();
+      ctx.fillStyle = '#cfd8dc'; ctx.beginPath(); ctx.arc(0, 0.0, 0.26, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffc107'; ctx.beginPath(); ctx.arc(0, 0.0, 0.13, 0, 6.283); ctx.fill();
+      // shoulders
+      ctx.fillStyle = '#90a4ae';
+      ctx.beginPath(); ctx.arc(-0.62, -0.34, 0.3, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.62, -0.34, 0.3, 0, 6.283); ctx.fill();
+      // head + winged helmet
+      ctx.fillStyle = '#90a4ae'; ctx.beginPath(); ctx.arc(0, -0.92, 0.44, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#eceff1';
+      ctx.beginPath(); ctx.moveTo(-0.38, -1.05); ctx.lineTo(-0.95, -1.5); ctx.lineTo(-0.45, -1.22); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.38, -1.05); ctx.lineTo(0.95, -1.5); ctx.lineTo(0.45, -1.22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffccbc'; rr(ctx, -0.28, -0.98, 0.56, 0.34, 0.14); ctx.fill();
+      ctx.fillStyle = '#1b2a41'; ctx.fillRect(-0.18, -0.92, 0.09, 0.09); ctx.fillRect(0.09, -0.92, 0.09, 0.09);
+      ctx.fillStyle = '#ffca28';
+      ctx.beginPath(); ctx.moveTo(-0.24, -0.62); ctx.lineTo(0, -0.24); ctx.lineTo(0.24, -0.62); ctx.closePath(); ctx.fill();
+      // hammer
+      ctx.save();
+      ctx.translate(0.72, -0.2);
+      ctx.rotate(-0.5 - hit * 1.5);
+      ctx.fillStyle = '#8d5524'; rr(ctx, 0, -0.09, 1.15, 0.18, 0.05); ctx.fill();
+      ctx.fillStyle = '#b0bec5'; rr(ctx, 1.05, -0.42, 0.55, 0.84, 0.1); ctx.fill();
+      ctx.fillStyle = '#eceff1'; rr(ctx, 1.05, -0.42, 0.55, 0.2, 0.08); ctx.fill();
+      ctx.fillStyle = '#78909c'; ctx.fillRect(1.24, -0.42, 0.1, 0.84);
+      ctx.restore();
+      break;
+    }
+    case 'titan': {
+      // pants
+      ctx.fillStyle = '#7e57c2'; rr(ctx, -0.78, 0.4, 1.56, 0.85, 0.2); ctx.fill();
+      // torso
+      ctx.fillStyle = '#43a047'; ctx.beginPath(); ctx.ellipse(0, -0.15, 1.05, 0.95, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#66bb6a'; ctx.beginPath(); ctx.ellipse(-0.15, -0.3, 0.55, 0.45, -0.3, 0, 6.283); ctx.fill();
+      // arms
+      ctx.fillStyle = '#66bb6a';
+      ctx.beginPath(); ctx.arc(-1.05, -0.15, 0.42, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(1.05, -0.15, 0.42, 0, 6.283); ctx.fill();
+      // head
+      ctx.fillStyle = '#66bb6a'; ctx.beginPath(); ctx.arc(0, -1.15, 0.52, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#2e7d32';
+      ctx.beginPath(); ctx.arc(0, -1.3, 0.52, Math.PI * 1.05, Math.PI * 1.95); ctx.lineTo(0.3, -1.25); ctx.lineTo(-0.3, -1.25); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#1b3a1e';
+      ctx.beginPath(); ctx.moveTo(-0.4, -1.2); ctx.lineTo(-0.1, -1.1); ctx.lineTo(-0.12, -1.02); ctx.lineTo(-0.42, -1.1); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.4, -1.2); ctx.lineTo(0.1, -1.1); ctx.lineTo(0.12, -1.02); ctx.lineTo(0.42, -1.1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-0.22, -1.02, 0.09, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.22, -1.02, 0.09, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#1b3a1e'; rr(ctx, -0.32, -0.82, 0.64, 0.16, 0.07); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-0.2, -0.82, 0.1, 0.08); ctx.fillRect(0.1, -0.82, 0.1, 0.08);
+      break;
+    }
+    case 'spider': {
+      // legs
+      ctx.strokeStyle = '#1e60c4'; ctx.lineWidth = 0.16; ctx.lineCap = 'round';
+      for (let i = 0; i < 2; i++) {
+        ctx.beginPath(); ctx.moveTo(-0.45, 0.3 + i * 0.35); ctx.lineTo(-1.05, 0.15 + i * 0.4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0.45, 0.3 + i * 0.35); ctx.lineTo(1.05, 0.15 + i * 0.4); ctx.stroke();
+      }
+      // body
+      ctx.fillStyle = '#1e60c4'; rr(ctx, -0.5, 0.05, 1.0, 1.0, 0.35); ctx.fill();
+      // head
+      ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(0, -0.35, 0.62, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#8e1717'; ctx.lineWidth = 0.06;
+      ctx.beginPath(); ctx.moveTo(0, -0.95); ctx.lineTo(0, 0.27); ctx.moveTo(-0.6, -0.4); ctx.lineTo(0.6, -0.4); ctx.moveTo(-0.5, -0.7); ctx.lineTo(0.5, -0.7); ctx.stroke();
+      // eyes
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#141414'; ctx.lineWidth = 0.09;
+      ctx.beginPath(); ctx.ellipse(-0.24, -0.4, 0.19, 0.15, 0.5, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0.24, -0.4, 0.19, 0.15, -0.5, 0, 6.283); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'star': {
+      // body
+      ctx.fillStyle = '#1e60c4'; rr(ctx, -0.6, -0.35, 1.2, 1.25, 0.32); ctx.fill();
+      // head
+      ctx.fillStyle = '#1e60c4'; ctx.beginPath(); ctx.arc(0, -0.82, 0.44, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(-0.3, -1.05); ctx.lineTo(-0.5, -1.45); ctx.lineTo(-0.14, -1.2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.3, -1.05); ctx.lineTo(0.5, -1.45); ctx.lineTo(0.14, -1.2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffcc9c'; ctx.beginPath(); ctx.arc(0, -0.74, 0.28, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#1b2a41'; ctx.fillRect(-0.14, -0.8, 0.08, 0.08); ctx.fillRect(0.06, -0.8, 0.08, 0.08);
+      // round shield
+      ctx.fillStyle = '#d32f2f'; ctx.beginPath(); ctx.arc(0.28, -0.02, 0.74, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0.28, -0.02, 0.56, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#d32f2f'; ctx.beginPath(); ctx.arc(0.28, -0.02, 0.4, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#1e60c4'; ctx.beginPath(); ctx.arc(0.28, -0.02, 0.25, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const rad = i % 2 === 0 ? 0.2 : 0.085;
+        const px = 0.28 + Math.cos(a) * rad, py = -0.02 + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'panther': {
+      // body
+      ctx.fillStyle = '#1a1a22'; rr(ctx, -0.52, -0.15, 1.04, 1.25, 0.38); ctx.fill();
+      // head
+      ctx.fillStyle = '#22222c'; ctx.beginPath(); ctx.ellipse(0, -0.5, 0.58, 0.52, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#1a1a22';
+      ctx.beginPath(); ctx.moveTo(-0.42, -0.85); ctx.lineTo(-0.24, -1.28); ctx.lineTo(-0.06, -0.9); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.42, -0.85); ctx.lineTo(0.24, -1.28); ctx.lineTo(0.06, -0.9); ctx.closePath(); ctx.fill();
+      // purple eyes
+      ctx.fillStyle = '#b388ff';
+      ctx.beginPath(); ctx.moveTo(-0.4, -0.58); ctx.lineTo(-0.1, -0.5); ctx.lineTo(-0.1, -0.36); ctx.lineTo(-0.38, -0.44); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.4, -0.58); ctx.lineTo(0.1, -0.5); ctx.lineTo(0.1, -0.36); ctx.lineTo(0.38, -0.44); ctx.closePath(); ctx.fill();
+      // claws
+      ctx.strokeStyle = '#e8e8f5'; ctx.lineWidth = 0.1; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0.5, 0.35); ctx.lineTo(0.95, 0.6 + hit * 0.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.55, 0.5); ctx.lineTo(0.92, 0.85 + hit * 0.4); ctx.stroke();
+      // necklace
+      ctx.fillStyle = '#c77dff';
+      ctx.beginPath(); ctx.moveTo(-0.3, 0.2); ctx.lineTo(-0.2, 0.42); ctx.lineTo(-0.1, 0.2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-0.08, 0.22); ctx.lineTo(0.02, 0.45); ctx.lineTo(0.12, 0.22); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.14, 0.2); ctx.lineTo(0.24, 0.42); ctx.lineTo(0.34, 0.2); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'portal': {
+      // robe
+      ctx.fillStyle = '#23479e';
+      ctx.beginPath(); ctx.moveTo(-0.9, 1.0); ctx.lineTo(-0.55, -0.2); ctx.lineTo(0.55, -0.2); ctx.lineTo(0.9, 1.0); ctx.closePath(); ctx.fill();
+      // collar
+      ctx.fillStyle = '#1a3a8f';
+      ctx.beginPath(); ctx.moveTo(-0.9, -0.5); ctx.lineTo(-0.35, -0.15); ctx.lineTo(-0.5, 0.35); ctx.lineTo(-1.0, 0.05); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.9, -0.5); ctx.lineTo(0.35, -0.15); ctx.lineTo(0.5, 0.35); ctx.lineTo(1.0, 0.05); ctx.closePath(); ctx.fill();
+      // belt
+      ctx.fillStyle = '#ff8c00'; ctx.fillRect(-0.62, 0.35, 1.24, 0.14);
+      // head
+      ctx.fillStyle = '#ffcc9c'; ctx.beginPath(); ctx.arc(0, -0.62, 0.42, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#26262e';
+      ctx.beginPath(); ctx.arc(0, -0.72, 0.42, Math.PI, Math.PI * 2); ctx.lineTo(0.3, -0.7); ctx.lineTo(0, -0.8); ctx.lineTo(-0.3, -0.7); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#1b2a41'; ctx.fillRect(-0.18, -0.62, 0.08, 0.08); ctx.fillRect(0.1, -0.62, 0.08, 0.08);
+      ctx.fillStyle = '#26262e';
+      ctx.beginPath(); ctx.moveTo(-0.12, -0.32); ctx.lineTo(0, -0.12); ctx.lineTo(0.12, -0.32); ctx.closePath(); ctx.fill();
+      // portal orb
+      const pr = 0.3 + 0.04 * Math.sin(t * 8);
+      ctx.fillStyle = 'rgba(255,140,0,0.28)'; ctx.beginPath(); ctx.arc(0.78, -0.35, pr, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#ff8c00'; ctx.lineWidth = 0.12; ctx.beginPath(); ctx.arc(0.78, -0.35, pr, 0, 6.283); ctx.stroke();
+      break;
+    }
+    case 'rocket': {
+      // body
+      ctx.fillStyle = '#5d4037'; rr(ctx, -0.5, 0.05, 1.0, 1.0, 0.3); ctx.fill();
+      // head
+      ctx.fillStyle = '#8d6e63'; ctx.beginPath(); ctx.arc(0, -0.5, 0.58, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#5d4037';
+      ctx.beginPath(); ctx.moveTo(-0.45, -0.85); ctx.lineTo(-0.28, -1.25); ctx.lineTo(-0.05, -0.9); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.45, -0.85); ctx.lineTo(0.28, -1.25); ctx.lineTo(0.05, -0.9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#3e2723'; rr(ctx, -0.48, -0.64, 0.96, 0.3, 0.1); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-0.2, -0.5, 0.11, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.2, -0.5, 0.11, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(-0.18, -0.48, 0.05, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.22, -0.48, 0.05, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#d7ccc8'; ctx.beginPath(); ctx.ellipse(0, -0.22, 0.25, 0.18, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#3e2723'; ctx.beginPath(); ctx.arc(0, -0.26, 0.07, 0, 6.283); ctx.fill();
+      // launcher
+      ctx.fillStyle = '#607d8b'; rr(ctx, 0.3, -0.42, 1.5, 0.36, 0.12); ctx.fill();
+      ctx.fillStyle = '#37474f'; rr(ctx, 1.68, -0.5, 0.26, 0.52, 0.08); ctx.fill();
+      ctx.fillStyle = '#90a4ae'; rr(ctx, 0.3, -0.42, 1.5, 0.12, 0.06); ctx.fill();
+      break;
+    }
+    case 'ant': {
+      // antennae
+      ctx.strokeStyle = '#b71c1c'; ctx.lineWidth = 0.12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-0.2, -0.85); ctx.lineTo(-0.5, -1.35); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.2, -0.85); ctx.lineTo(0.5, -1.35); ctx.stroke();
+      ctx.fillStyle = '#ffca28';
+      ctx.beginPath(); ctx.arc(-0.52, -1.38, 0.13, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.52, -1.38, 0.13, 0, 6.283); ctx.fill();
+      // body
+      ctx.fillStyle = '#e53935'; rr(ctx, -0.5, 0.1, 1.0, 1.0, 0.34); ctx.fill();
+      // head
+      ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(0, -0.4, 0.62, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#cfd8dc'; rr(ctx, -0.42, -0.52, 0.84, 0.3, 0.12); ctx.fill();
+      ctx.fillStyle = '#1b2a41';
+      ctx.beginPath(); ctx.arc(-0.2, -0.37, 0.09, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.2, -0.37, 0.09, 0, 6.283); ctx.fill();
+      break;
+    }
+    case 'falcon': {
+      const flap = Math.sin(t * 14 + u.bob) * 0.35;
+      ctx.fillStyle = '#c62828';
+      ctx.beginPath(); ctx.moveTo(-0.2, -0.1); ctx.lineTo(-1.7, -0.6 + flap); ctx.lineTo(-1.3, 0.35); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.2, -0.1); ctx.lineTo(1.7, -0.6 + flap); ctx.lineTo(1.3, 0.35); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath(); ctx.moveTo(-0.3, 0.0); ctx.lineTo(-1.35, -0.3 + flap * 0.6); ctx.lineTo(-1.2, 0.15); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.3, 0.0); ctx.lineTo(1.35, -0.3 + flap * 0.6); ctx.lineTo(1.2, 0.15); ctx.closePath(); ctx.fill();
+      // body
+      ctx.fillStyle = '#37474f'; rr(ctx, -0.38, -0.2, 0.76, 1.25, 0.3); ctx.fill();
+      ctx.fillStyle = '#eceff1'; rr(ctx, -0.22, -0.05, 0.44, 0.75, 0.2); ctx.fill();
+      // scarf
+      ctx.fillStyle = '#d32f2f'; ctx.fillRect(-0.42, -0.12, 0.84, 0.2);
+      // head
+      ctx.fillStyle = '#4e342e'; ctx.beginPath(); ctx.arc(0, -0.55, 0.44, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#b71c1c'; ctx.lineWidth = 0.08;
+      ctx.beginPath(); ctx.arc(-0.17, -0.58, 0.17, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0.17, -0.58, 0.17, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(-0.17, -0.58, 0.06, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.17, -0.58, 0.06, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffb300';
+      ctx.beginPath(); ctx.moveTo(-0.09, -0.42); ctx.lineTo(0, -0.2); ctx.lineTo(0.09, -0.42); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'shield': {
+      // body
+      ctx.fillStyle = '#37474f'; rr(ctx, -0.55, -0.15, 1.1, 1.3, 0.32); ctx.fill();
+      ctx.fillStyle = '#ffc107'; ctx.fillRect(-0.5, 0.55, 1.0, 0.14);
+      // head
+      ctx.fillStyle = '#b0bec5'; ctx.beginPath(); ctx.arc(0, -0.55, 0.5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#263238'; rr(ctx, -0.36, -0.68, 0.72, 0.27, 0.1); ctx.fill();
+      ctx.fillStyle = '#7ef9ff';
+      ctx.beginPath(); ctx.arc(-0.14, -0.55, 0.07, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.14, -0.55, 0.07, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#90a4ae'; rr(ctx, -0.08, -1.18, 0.16, 0.16, 0.05); ctx.fill();
+      // shield
+      ctx.fillStyle = '#1e60c4'; ctx.strokeStyle = '#cfd8dc'; ctx.lineWidth = 0.14;
+      rr(ctx, 0.06, -0.55, 0.92, 1.25, 0.24); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const rad = i % 2 === 0 ? 0.26 : 0.11;
+        const px = 0.52 + Math.cos(a) * rad, py = 0.08 + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'arc': {
+      // base
+      ctx.fillStyle = '#455a64'; rr(ctx, -1.0, 0.2, 2.0, 0.8, 0.2); ctx.fill();
+      ctx.fillStyle = '#607d8b'; rr(ctx, -1.0, 0.2, 2.0, 0.24, 0.12); ctx.fill();
+      const bl = 0.5 + 0.5 * Math.sin(t * 6);
+      ctx.fillStyle = 'rgba(74,222,128,' + (0.5 + 0.5 * bl) + ')'; ctx.beginPath(); ctx.arc(-0.55, 0.62, 0.15, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#7ef9ff'; ctx.beginPath(); ctx.arc(0, 0.62, 0.15, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0.55, 0.62, 0.15, 0, 6.283); ctx.fill();
+      // coil
+      ctx.fillStyle = '#90a4ae'; ctx.fillRect(-0.14, -0.9, 0.28, 1.1);
+      ctx.fillStyle = '#78909c'; ctx.strokeStyle = '#cfd8dc'; ctx.lineWidth = 0.05;
+      for (const [cy, rx] of [[-0.55, 0.4], [-0.18, 0.5], [0.12, 0.58]]) {
+        ctx.beginPath(); ctx.ellipse(0, cy, rx, 0.14, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+      }
+      // ball
+      ctx.fillStyle = '#e1f5fe'; ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 0.08;
+      ctx.beginPath(); ctx.arc(0, -1.08, 0.28, 0, 6.283); ctx.fill(); ctx.stroke();
+      // arcs
+      ctx.strokeStyle = 'rgba(255,224,102,' + (0.5 + 0.5 * Math.sin(t * 18)) + ')'; ctx.lineWidth = 0.09; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-0.22, -1.05); ctx.lineTo(-0.55, -1.25); ctx.lineTo(-0.75, -1.05); ctx.lineTo(-1.0, -1.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.22, -1.05); ctx.lineTo(0.55, -1.25); ctx.lineTo(0.75, -1.05); ctx.lineTo(1.0, -1.2); ctx.stroke();
+      break;
+    }
+    default: {
+      ctx.fillStyle = '#888'; ctx.beginPath(); ctx.arc(0, -0.3, 0.7, 0, 6.283); ctx.fill();
+    }
+  }
+}
+
+/* ---------------- effects ---------------- */
+function drawProjectiles(ctx) {
+  for (const p of G.projectiles) {
+    if (p.kind === 'arrow') {
+      const a = p.ang || 0;
+      ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 0.12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - Math.cos(a) * 0.5, p.y - Math.sin(a) * 0.5); ctx.stroke();
+    } else if (p.kind === 'bolt') {
+      ctx.fillStyle = 'rgba(255,210,63,0.35)'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.38, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.2, 0, 6.283); ctx.fill();
+    } else if (p.kind === 'web') {
+      ctx.fillStyle = '#e6ffd0'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.2, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = 'rgba(230,255,208,0.7)'; ctx.lineWidth = 0.05;
+      ctx.beginPath(); ctx.moveTo(p.x - 0.3, p.y); ctx.lineTo(p.x + 0.3, p.y); ctx.moveTo(p.x, p.y - 0.3); ctx.lineTo(p.x, p.y + 0.3); ctx.stroke();
+    } else if (p.kind === 'orb') {
+      ctx.fillStyle = 'rgba(192,132,252,0.35)'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.45, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.28, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x - 0.07, p.y - 0.07, 0.1, 0, 6.283); ctx.fill();
+    } else if (p.kind === 'rocket') {
+      const a = p.ang || 0;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a);
+      ctx.fillStyle = 'rgba(255,150,50,0.6)'; ctx.beginPath(); ctx.moveTo(-0.3, 0); ctx.lineTo(-0.7, -0.1); ctx.lineTo(-0.7, 0.1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#cfd8dc'; rr(ctx, -0.32, -0.11, 0.6, 0.22, 0.08); ctx.fill();
+      ctx.fillStyle = '#ff7043'; ctx.beginPath(); ctx.moveTo(0.28, -0.1); ctx.lineTo(0.46, 0); ctx.lineTo(0.28, 0.1); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+function drawWarn(ctx) {
+  for (const w of G.warn) {
+    const prog = clamp(1 - Math.max(0, w.t) / w.total, 0, 1);
+    if (w.kind === 'meteor') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,140,40,' + (0.1 + 0.16 * prog) + ')';
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 6.283); ctx.fill();
+      ctx.lineWidth = 0.14; ctx.strokeStyle = 'rgba(255,120,40,0.95)'; ctx.setLineDash([0.5, 0.32]);
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 6.283); ctx.stroke();
+      ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,225,130,0.95)';
+      ctx.beginPath(); ctx.arc(w.x, w.y, Math.max(0.05, w.r * prog), 0, 6.283); ctx.stroke();
+      ctx.restore();
+      if (prog > 0.3) {
+        const fall = (prog - 0.3) / 0.7;
+        const my = w.y - (1 - fall) * 9;
+        ctx.fillStyle = 'rgba(255,150,50,0.5)'; ctx.beginPath(); ctx.arc(w.x + 0.8, my - 1.3, 0.55, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#6d4c41'; ctx.beginPath(); ctx.arc(w.x + 0.5, my, 0.7, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#ff8a65'; ctx.beginPath(); ctx.arc(w.x + 0.3, my - 0.25, 0.25, 0, 6.283); ctx.fill();
+      }
+    } else {
+      ctx.save();
+      ctx.fillStyle = (w.side === 0 ? 'rgba(140,240,255,' : 'rgba(255,150,150,') + (0.1 + 0.14 * prog) + ')';
+      ctx.fillRect(w.x - w.r, 0.3, w.r * 2, FH - 0.6);
+      ctx.strokeStyle = w.side === 0 ? 'rgba(140,240,255,0.9)' : 'rgba(255,150,150,0.9)';
+      ctx.lineWidth = 0.1; ctx.setLineDash([0.5, 0.3]);
+      ctx.strokeRect(w.x - w.r, 0.3, w.r * 2, FH - 0.6);
+      ctx.restore();
+    }
+  }
+}
+
+function drawRings(ctx) {
+  for (const r of G.rings) {
+    const a = clamp(r.life / r.max, 0, 1);
+    ctx.strokeStyle = r.color; ctx.globalAlpha = a * 0.85; ctx.lineWidth = 0.12;
+    ctx.beginPath(); ctx.arc(r.x, r.y, Math.max(0.05, r.r), 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawBeams(ctx) {
+  for (const b of G.beams) {
+    const a = clamp(b.life / b.max, 0, 1);
+    if (b.kind === 'pillar') {
+      const g = ctx.createLinearGradient(b.x1 - b.w / 2, 0, b.x1 + b.w / 2, 0);
+      g.addColorStop(0, 'rgba(140,240,255,0)');
+      g.addColorStop(0.22, 'rgba(120,230,255,' + 0.5 * a + ')');
+      g.addColorStop(0.42, 'rgba(230,252,255,' + 0.95 * a + ')');
+      g.addColorStop(0.5, 'rgba(255,255,255,' + a + ')');
+      g.addColorStop(0.58, 'rgba(230,252,255,' + 0.95 * a + ')');
+      g.addColorStop(0.78, 'rgba(120,230,255,' + 0.5 * a + ')');
+      g.addColorStop(1, 'rgba(140,240,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(b.x1 - b.w / 2, 0, b.w, FH);
+    } else {
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = b.color; ctx.globalAlpha = a; ctx.lineWidth = b.w * 2.2;
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = b.w * 0.8;
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
+function drawZaps(ctx) {
+  for (const z of G.zaps) {
+    const a = clamp(z.life / z.max, 0, 1);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const pass of [0, 1]) {
+      ctx.strokeStyle = pass === 0 ? 'rgba(255,224,102,' + (0.45 * a) + ')' : 'rgba(255,255,240,' + a + ')';
+      ctx.lineWidth = pass === 0 ? 0.3 : 0.11;
+      ctx.beginPath();
+      for (let i = 0; i < z.pts.length; i++) {
+        if (i === 0) ctx.moveTo(z.pts[i][0], z.pts[i][1]); else ctx.lineTo(z.pts[i][0], z.pts[i][1]);
+      }
+      ctx.stroke();
+    }
+  }
+}
+
+function drawParticles(ctx) {
+  for (const p of G.particles) {
+    const a = clamp(p.life / p.max, 0, 1);
+    ctx.globalAlpha = a;
+    if (p.shape === 'ring') {
+      ctx.strokeStyle = p.color; ctx.lineWidth = 0.1 + (1 - a) * 0.1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.05, p.size * (0.5 + (1 - a) * 0.6)), 0, 6.283); ctx.stroke();
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.283); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawPopups(ctx) {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const p of G.popups) {
+    const a = clamp(p.life / p.max * 1.8, 0, 1);
+    ctx.globalAlpha = a;
+    ctx.font = '700 ' + (0.62 * p.size) + 'px Jua, Pretendard, sans-serif';
+    ctx.lineWidth = 0.16; ctx.strokeStyle = 'rgba(20,12,44,0.9)'; ctx.lineJoin = 'round';
+    ctx.strokeText(p.text, p.x, p.y);
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.text, p.x, p.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------------- placement preview ---------------- */
+function drawPreviewZone(ctx, t) {
+  if (!G.active || G.ended || G.selected < 0 || !G.player) return;
+  const card = CARDS[G.player.hand[G.selected]]; if (!card) return;
+  const pulse = 0.09 + 0.045 * Math.sin(t * 5);
+  if (card.type !== 'spell') {
+    ctx.fillStyle = 'rgba(120,200,255,' + pulse + ')';
+    ctx.fillRect(0.6, 17.45, FW - 1.2, FH - 17.45 - 0.6);
+    ctx.fillStyle = 'rgba(255,220,90,' + (pulse + 0.04) + ')';
+    for (const lane of [0, 1]) {
+      const tw = towerOf(1, 'princess', lane);
+      if (tw && !tw.alive) {
+        const x0 = lane === 0 ? 0.6 : KX, x1 = lane === 0 ? KX : FW - 0.6;
+        ctx.fillRect(x0, 8.0, x1 - x0, RIVER_Y - RIVER_HW - 0.5 - 8.0);
+      }
+    }
+  } else {
+    ctx.fillStyle = 'rgba(255,180,80,' + pulse * 0.7 + ')';
+    ctx.fillRect(0.6, 0.6, FW - 1.2, FH - 1.2);
+  }
+}
+
+function drawPreview(ctx, t) {
+  if (!G.active || G.ended || G.selected < 0 || !G.player || !G.preview) return;
+  const card = CARDS[G.player.hand[G.selected]]; if (!card) return;
+  const px = G.preview.x, py = G.preview.y;
+  const ok = canPlace(card, px, py, 0) && G.elixir[0] + 1e-6 >= card.cost;
+  const col = ok ? '#7dffa0' : '#ff6b7a';
+  if (card.type === 'spell') {
+    ctx.save();
+    ctx.lineWidth = 0.13; ctx.setLineDash([0.5, 0.35]); ctx.strokeStyle = col;
+    ctx.fillStyle = ok ? 'rgba(255,170,60,0.22)' : 'rgba(255,70,90,0.2)';
+    if (card.id === 'meteor') {
+      ctx.beginPath(); ctx.arc(px, py, card.radius, 0, 6.283); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillRect(px - card.width, 0.5, card.width * 2, FH - 1); ctx.strokeRect(px - card.width, 0.5, card.width * 2, FH - 1);
+    }
+    ctx.restore();
+  } else {
+    const rr2 = Math.max(0.72, card.radius * 1.5);
+    ctx.beginPath(); ctx.ellipse(px, py, rr2, rr2 * 0.55, 0, 0, 6.283);
+    ctx.fillStyle = ok ? 'rgba(125,255,160,0.28)' : 'rgba(255,107,122,0.28)'; ctx.fill();
+    ctx.lineWidth = 0.11; ctx.strokeStyle = col; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px, py, 0.22, 0.12, 0, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+  }
+}
+
+/* ---------------- main render ---------------- */
+function render() {
+  const ctx = R.ctx; if (!ctx) return;
+  const k = R.k, dpr = R.dpr;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, R.canvas.width, R.canvas.height);
+  let ox = 0, oy = 0;
+  if (G.shake > 0.001) {
+    const s = G.shake * k * 2.2;
+    ox = (Math.random() * 2 - 1) * s; oy = (Math.random() * 2 - 1) * s;
+  }
+  ctx.setTransform(dpr * k, 0, 0, dpr * k, ox * dpr, oy * dpr);
+  const t = G.t;
+  drawArena(ctx, t);
+  drawRiver(ctx, t);
+  drawBridge(ctx, BRIDGE_X[0], t);
+  drawBridge(ctx, BRIDGE_X[1], t);
+  drawDecals(ctx);
+  drawPreviewZone(ctx, t);
+
+  const items = [];
+  for (const tw of G.towers) items.push({ y: tw.y, k: 0, o: tw });
+  for (const u of G.units) items.push({ y: u.y, k: 1, o: u });
+  items.sort((a, b) => a.y - b.y);
+  for (const it of items) {
+    if (it.k === 0) drawTower(ctx, it.o, t); else drawUnit(ctx, it.o, t);
+  }
+  drawProjectiles(ctx);
+  drawWarn(ctx);
+  drawRings(ctx);
+  drawBeams(ctx);
+  drawZaps(ctx);
+  drawParticles(ctx);
+  drawPopups(ctx);
+  drawPreview(ctx, t);
+  ctx.lineWidth = 0.32; ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.strokeRect(0.16, 0.16, FW - 0.32, FH - 0.32);
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   HERO CLASH — 저장 · 사운드 · UI 화면 · 포인터 입력 · 부팅
+   ===================================================================== */
+const SAVE = {
+  keys: { deck:'hc_deck_v1', prog:'hc_progress_v1', res:'hc_res_v1', set:'hc_settings_v1' },
+  deck: null, prog: null, res: null, settings: null,
+  load() {
+    const get = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+    this.deck = get(this.keys.deck);
+    this.prog = get(this.keys.prog);
+    this.res = get(this.keys.res);
+    this.settings = get(this.keys.set);
+    if (!Array.isArray(this.deck) || this.deck.length !== 8 || this.deck.some(id => !CARDS[id]) || new Set(this.deck).size !== 8) this.deck = DEFAULT_DECK.slice();
+    this.prog = Object.assign({ trophies:0, wins:0, losses:0, streak:0, bestStreak:0, maxTrophies:0, chestWins:0, difficulty:'normal' }, this.prog || {});
+    if (!DIFF_NAME[this.prog.difficulty]) this.prog.difficulty = 'normal';
+    this.res = Object.assign({ gold:0, gems:0, cards:{} }, this.res || {});
+    if (typeof this.res.cards !== 'object' || !this.res.cards) this.res.cards = {};
+    this.settings = Object.assign({ muted:false }, this.settings || {});
+  },
+  put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  saveDeck() { this.put(this.keys.deck, this.deck); },
+  saveProg() { this.put(this.keys.prog, this.prog); },
+  saveRes() { this.put(this.keys.res, this.res); },
+  saveSettings() { this.put(this.keys.set, this.settings); }
+};
+
+function arenaInfo(trophies) {
+  let idx = 0;
+  for (let i = 0; i < ARENAS.length; i++) if (trophies >= ARENAS[i].min) idx = i;
+  return { idx, arena: ARENAS[idx], next: ARENAS[idx + 1] || null };
+}
+
+/* ---------------- WebAudio ---------------- */
+const Sound = {
+  ctx: null, muted: false, last: {}, log: [],
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { this.ctx = new AC(); } catch (e) { this.ctx = null; return null; }
+    }
+    if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} }
+    return this.ctx;
+  },
+  tone(freq, dur, type, vol, delay, slideTo) {
+    const c = this.ctx; if (!c) return;
+    const t0 = c.currentTime + (delay || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.12), t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.04);
+  },
+  noise(dur, vol, freq, delay, q) {
+    const c = this.ctx; if (!c) return;
+    const t0 = c.currentTime + (delay || 0);
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(freq || 1200, t0); f.Q.value = q || 0.8;
+    const g = c.createGain();
+    g.gain.setValueAtTime(Math.max(0.0002, vol || 0.15), t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.03);
+  }
+};
+
+function throttleSound(name, ms) {
+  const now = (window.performance && performance.now) ? performance.now() : Date.now();
+  if (Sound.last[name] && now - Sound.last[name] < (ms || 60)) return;
+  Sound.last[name] = now;
+  playSound(name);
+}
+
+function playSound(name) {
+  if (Sound.muted) return;
+  const c = Sound.ensure();
+  if (!c) return;
+  Sound.log.push(name); if (Sound.log.length > 80) Sound.log.shift();
+  const T = (f, d, type, vol, delay, to) => Sound.tone(f, d, type, vol, delay, to);
+  const N = (d, vol, f, delay, q) => Sound.noise(d, vol, f, delay, q);
+  switch (name) {
+    case 'click': T(620, 0.05, 'triangle', 0.07); break;
+    case 'select': T(760, 0.06, 'triangle', 0.08); T(980, 0.05, 'triangle', 0.05, 0.03); break;
+    case 'deploy': N(0.12, 0.14, 900); T(260, 0.14, 'triangle', 0.1, 0, 520); break;
+    case 'hit': N(0.045, 0.09, 1100); break;
+    case 'die': T(400, 0.18, 'sawtooth', 0.06, 0, 120); break;
+    case 'poof': T(320, 0.12, 'sine', 0.06, 0, 160); break;
+    case 'shoot': T(980, 0.05, 'square', 0.03, 0, 560); break;
+    case 'beam': T(1500, 0.13, 'sawtooth', 0.055, 0, 340); break;
+    case 'beamBig': T(240, 0.5, 'sawtooth', 0.12, 0, 60); N(0.45, 0.16, 2600, 0, 1.5); T(1200, 0.3, 'sine', 0.07, 0, 200); break;
+    case 'lightning': N(0.22, 0.2, 3200, 0, 2.5); T(140, 0.2, 'square', 0.07, 0, 60); break;
+    case 'zap': T(1900, 0.07, 'square', 0.045, 0, 700); T(1500, 0.06, 'square', 0.035, 0.05, 500); break;
+    case 'explode': N(0.28, 0.2, 520); T(120, 0.25, 'sine', 0.14, 0, 48); break;
+    case 'meteor': N(0.55, 0.26, 360); T(95, 0.5, 'sine', 0.2, 0, 38); N(0.25, 0.14, 2400, 0.04); break;
+    case 'whistle': T(900, 0.9, 'sine', 0.05, 0, 220); break;
+    case 'charge': T(280, 0.42, 'sawtooth', 0.045, 0, 980); break;
+    case 'cast2': T(540, 0.1, 'triangle', 0.05, 0, 800); break;
+    case 'pop': T(260, 0.08, 'sine', 0.09, 0, 520); break;
+    case 'launch': N(0.14, 0.1, 1600); T(210, 0.14, 'sawtooth', 0.05, 0, 440); break;
+    case 'web': T(1150, 0.07, 'triangle', 0.04, 0, 720); break;
+    case 'towerDown': N(0.7, 0.3, 300); T(72, 0.7, 'sine', 0.18, 0, 36); N(0.3, 0.16, 1900, 0.06); break;
+    case 'double': [660, 880, 1100, 1320].forEach((f, i) => T(f, 0.16, 'triangle', 0.09, i * 0.07)); break;
+    case 'elixirFull': T(1250, 0.09, 'triangle', 0.06); T(1700, 0.12, 'triangle', 0.05, 0.07); break;
+    case 'start': [392, 523, 659, 784].forEach((f, i) => T(f, 0.16, 'triangle', 0.08, i * 0.09)); break;
+    case 'win': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => T(f, i === 5 ? 0.5 : 0.2, 'triangle', 0.11, i * 0.11)); N(0.2, 0.06, 4000, 0.66); break;
+    case 'lose': [420, 350, 290, 210].forEach((f, i) => T(f, 0.26, 'sawtooth', 0.06, i * 0.16, f * 0.85)); break;
+    case 'draw': T(440, 0.2, 'triangle', 0.08); T(440, 0.24, 'triangle', 0.08, 0.2); break;
+    case 'chest': [1300, 1700, 2100, 1700].forEach((f, i) => T(f, 0.1, 'triangle', 0.07, i * 0.06)); break;
+    case 'deny': T(190, 0.11, 'square', 0.06, 0, 140); break;
+  }
+}
+
+/* ---------------- DOM refs ---------------- */
+Sound.play = function (n) { playSound(n); };
+const el = {};
+function cacheEls() {
+  ['battle','lobby','deck','result','stageWrap','stageFit','cv','banner','btnQuit','timer','timerSub','timerBox',
+   'crEnemy','crMe','elixirFill','elixirNum','handCards','nextCard','arenaIcon','arenaName','trophyNum','trophyNext',
+   'trophyFill','statWins','statLoss','statStreak','statGold','statGems','chestFill','chestNum','deckPreview','diffRow',
+   'btnBattle','btnDeck','btnMute','btnReset','deckBack','deckSave','deckSlots','deckHint','cardGrid','resBanner','resSub',
+   'resCrMine','resCrEnemy','resTrophy','chestTitle','rewardRow','btnAgain','btnLobby','toast','lobbyTip'
+  ].forEach(id => { el[id] = document.getElementById(id); });
+}
+
+function showScreen(name) {
+  G.screen = name;
+  for (const s of ['battle', 'lobby', 'deck', 'result']) el[s].classList.toggle('on', s === name);
+  if (name === 'lobby') renderLobby();
+  if (name === 'deck') renderDeck();
+  if (name === 'battle') fitCanvas();
+}
+
+let toastTO = null;
+function toast(msg) {
+  el.toast.textContent = msg;
+  el.toast.classList.add('show');
+  clearTimeout(toastTO);
+  toastTO = setTimeout(() => el.toast.classList.remove('show'), 1400);
+}
+
+let bannerTO = null;
+function showBanner(text, kind) {
+  if (!el.banner) return;
+  el.banner.textContent = text;
+  el.banner.className = '';
+  void el.banner.offsetWidth;
+  el.banner.className = 'show ' + (kind || '');
+  clearTimeout(bannerTO);
+  bannerTO = setTimeout(() => { el.banner.className = ''; }, 1600);
+}
+
+/* ---------------- lobby ---------------- */
+function renderLobby() {
+  const prog = SAVE.prog, res = SAVE.res;
+  const a = arenaInfo(prog.trophies);
+  el.arenaIcon.textContent = a.arena.icon;
+  el.arenaName.textContent = a.arena.name;
+  el.trophyNum.textContent = prog.trophies;
+  if (a.next) {
+    const p = Math.floor((prog.trophies - a.arena.min) / (a.next.min - a.arena.min) * 100);
+    el.trophyFill.style.width = clamp(p, 0, 100) + '%';
+    el.trophyNext.textContent = '다음 ' + a.next.name + '까지 ' + (a.next.min - prog.trophies);
+  } else {
+    el.trophyFill.style.width = '100%';
+    el.trophyNext.textContent = '최고 아레나! 👑';
+  }
+  el.statWins.textContent = prog.wins;
+  el.statLoss.textContent = prog.losses;
+  el.statStreak.textContent = prog.streak;
+  el.statGold.textContent = res.gold;
+  el.statGems.textContent = res.gems;
+  el.chestFill.style.width = (prog.chestWins / 5 * 100) + '%';
+  el.chestNum.textContent = prog.chestWins;
+  el.deckPreview.innerHTML = SAVE.deck.map(id => {
+    const c = CARDS[id];
+    return '<div class="dp-card" style="--rar:' + RARITY[c.rarity].c + '">' + PORTRAIT[id] + '<span class="dp-cost">' + c.cost + '</span></div>';
+  }).join('');
+  const btns = el.diffRow.querySelectorAll('button');
+  for (const b of btns) b.classList.toggle('on', b.dataset.diff === prog.difficulty);
+  el.btnMute.textContent = SAVE.settings.muted ? '🔇 꺼짐' : '🔊 소리';
+}
+
+/* ---------------- deck builder ---------------- */
+let deckWork = [];
+let deckTouched = '';
+function renderDeck() {
+  deckWork = SAVE.deck.slice();
+  deckTouched = '';
+  el.deckHint.textContent = '8장을 골라 덱을 만드세요. 카드를 누르면 추가/제거!';
+  drawDeckUI();
+}
+function drawDeckUI() {
+  let slots = '';
+  for (let i = 0; i < 8; i++) {
+    const id = deckWork[i];
+    if (id) {
+      const c = CARDS[id];
+      slots += '<button class="slot filled" data-slotid="' + id + '" style="--rar:' + RARITY[c.rarity].c + '">' + PORTRAIT[id] + '</button>';
+    } else slots += '<div class="slot">' + (i + 1) + '</div>';
+  }
+  el.deckSlots.innerHTML = slots;
+  el.deckSlots.querySelectorAll('.slot.filled').forEach(b => {
+    b.addEventListener('click', () => {
+      deckWork = deckWork.filter(x => x !== b.dataset.slotid);
+      Sound.play('click');
+      onDeckChanged();
+    });
+  });
+  el.cardGrid.innerHTML = CARD_IDS.map(id => {
+    const c = CARDS[id];
+    const inn = deckWork.includes(id);
+    const own = SAVE.res.cards[id] || 0;
+    return '<button class="gcard' + (inn ? ' in' : '') + '" data-id="' + id + '" style="--rar:' + RARITY[c.rarity].c + '">' +
+      '<div class="gcard-art">' + PORTRAIT[id] + '</div>' +
+      '<span class="gcard-cost">' + c.cost + '</span>' +
+      '<span class="in-flag">✓</span>' +
+      '<span class="gcard-name">' + c.name + '</span>' +
+      '<span class="gcard-role">' + c.role + '</span>' +
+      '<span class="gcard-own">보유 ' + own + '장</span>' +
+      '</button>';
+  }).join('');
+  el.cardGrid.querySelectorAll('.gcard').forEach(b => {
+    b.addEventListener('click', () => {
+      const id = b.dataset.id, c = CARDS[id];
+      deckTouched = c.name + ' · ' + c.desc;
+      if (deckWork.includes(id)) deckWork = deckWork.filter(x => x !== id);
+      else if (deckWork.length < 8) deckWork.push(id);
+      else { el.deckHint.textContent = '덱이 가득 찼어요! 먼저 카드를 빼세요.'; Sound.play('deny'); return; }
+      Sound.play('click');
+      onDeckChanged();
+    });
+  });
+  el.deckSave.disabled = deckWork.length !== 8;
+}
+function onDeckChanged() {
+  drawDeckUI();
+  const n = deckWork.length;
+  let msg = deckTouched ? deckTouched : (n === 8 ? '덱 완성! 저장을 누르세요.' : (8 - n) + '장 더 골라요!');
+  el.deckHint.textContent = msg + '  (' + n + '/8)';
+}
+
+/* ---------------- result ---------------- */
+function crownHTML(n) {
+  return [0, 1, 2].map(i => '<i class="cw' + (i < n ? ' on' : '') + '">👑</i>').join('');
+}
+function showResult() {
+  const r = G.result; if (!r) return;
+  const win = r.winner === 0;
+  el.resBanner.textContent = win ? '승리!' : (r.winner === 1 ? '패배…' : '무승부');
+  el.resBanner.className = 'res-banner ' + (win ? '' : (r.winner === 1 ? 'lose' : 'draw'));
+  void el.resBanner.offsetWidth;
+  el.resSub.textContent = win
+    ? (r.bonus ? '🎉 대박 승리 상자 획득!!' : (r.streak >= 2 ? r.streak + '연승 중! 🔥' : '멋진 승리! (' + DIFF_NAME[r.lv] + ' 난이도)'))
+    : (r.winner === 1 ? (r.reason === 'surrender' ? '전투를 포기했어요' : '다음엔 이길 수 있어요!') : '막상막하 승부였어요');
+  if (G.online && window.HCOnline && HCOnline.resultSubText) { const _os = HCOnline.resultSubText(r); if (_os) el.resSub.textContent = _os; }
+  el.btnAgain.textContent = G.online ? '⚔️ 다시 매칭' : '⚔️ 다시 전투';
+  el.resCrMine.innerHTML = crownHTML(G.crowns[0]);
+  el.resCrEnemy.innerHTML = crownHTML(G.crowns[1]);
+  el.resTrophy.textContent = (r.delta > 0 ? '+' : '') + r.delta + ' 🏆';
+  el.resTrophy.className = 'res-trophy ' + (r.delta > 0 ? 'up' : (r.delta < 0 ? 'down' : ''));
+  el.chestTitle.textContent = win ? (r.bonus ? '🎁 대박 승리 상자!' : '🎁 승리 상자') : (r.winner === 1 ? '🎁 위로 상자' : '🎁 참가 상자');
+  let html = '<div class="reward">🪙 +' + r.gold + '</div>';
+  if (r.gems > 0) html += '<div class="reward">💎 +' + r.gems + '</div>';
+  for (const id of r.cards) html += '<div class="rc" style="--rar:' + RARITY[CARDS[id].rarity].c + '">' + PORTRAIT[id] + '</div>';
+  el.rewardRow.innerHTML = html;
+  el.result.classList.add('on');
+  if (win) playSound('chest');
+}
+
+/* ---------------- HUD / hand ---------------- */
+function setCrowns(node, n) {
+  const kids = node.children;
+  for (let i = 0; i < kids.length; i++) kids[i].classList.toggle('on', i < n);
+}
+
+function updateHUD() {
+  if (!G.player || !el.timer) return;
+  const secs = Math.max(0, Math.ceil(G.time));
+  const tStr = Math.floor(secs / 60) + ':' + (secs % 60 < 10 ? '0' : '') + (secs % 60);
+  if (G._hudT !== tStr) { G._hudT = tStr; el.timer.textContent = tStr; }
+  const dbl = G.double && !G.overtime, ot = G.overtime;
+  if (G._hudDbl !== dbl + '/' + ot) {
+    G._hudDbl = dbl + '/' + ot;
+    el.timerBox.classList.toggle('dbl', dbl);
+    el.timerBox.classList.toggle('ot', ot);
+    el.timerSub.textContent = ot ? '🔥 연장전' : (dbl ? '⚡ 2× 엘릭서' : '일반 엘릭서');
+  }
+  const crKey = G.crowns[0] + '/' + G.crowns[1];
+  if (G._hudCr !== crKey) {
+    G._hudCr = crKey;
+    setCrowns(el.crMe, G.crowns[0]);
+    setCrowns(el.crEnemy, G.crowns[1]);
+  }
+  const e = G.elixir[0];
+  el.elixirFill.style.width = (e / 10 * 100).toFixed(1) + '%';
+  const isDbl = G.double || G.overtime;
+  if (G._hudEdbl !== isDbl) { G._hudEdbl = isDbl; el.elixirFill.classList.toggle('dbl', isDbl); }
+  const en = Math.floor(e + 1e-6);
+  if (G._hudE !== en) { G._hudE = en; el.elixirNum.textContent = en; }
+  updateHandState();
+}
+
+function renderHand() {
+  if (!G.player) return;
+  el.handCards.innerHTML = '';
+  G.handEls = [];
+  G.player.hand.forEach((id, i) => {
+    const c = CARDS[id];
+    const b = document.createElement('button');
+    b.className = 'hcard';
+    b.dataset.slot = i; b.dataset.card = id;
+    b.style.setProperty('--rar', RARITY[c.rarity].c);
+    b.innerHTML = '<div class="hcard-art">' + PORTRAIT[id] + '</div><div class="hcard-cost">' + c.cost + '</div><div class="hcard-name">' + c.name + '</div>';
+    b.addEventListener('pointerdown', (ev) => onCardDown(ev, i, b));
+    el.handCards.appendChild(b);
+    G.handEls.push(b);
+  });
+  const nid = G.player.next;
+  el.nextCard.style.setProperty('--rar', RARITY[CARDS[nid].rarity].c);
+  el.nextCard.innerHTML = '<div class="hcard-art">' + PORTRAIT[nid] + '</div>';
+  G._hudE = -1; G._hudEdbl = null;
+  updateHandState();
+}
+
+function updateHandState() {
+  if (!G.handEls || !G.player) return;
+  G.handEls.forEach((b, i) => {
+    const c = CARDS[b.dataset.card];
+    b.classList.toggle('sel', G.selected === i);
+    b.classList.toggle('poor', G.elixir[0] + 1e-6 < c.cost);
+  });
+}
+
+/* ---------------- pointer input ---------------- */
+function logicalFromClient(cx, cy) {
+  const cv = R.canvas; if (!cv) return null;
+  const r = cv.getBoundingClientRect();
+  if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return null;
+  return { x: clamp((cx - r.left) / r.width * FW, 0, FW), y: clamp((cy - r.top) / r.height * FH, 0, FH) };
+}
+
+function onCardDown(ev, i, b) {
+  if (!G.active || G.ended) return;
+  ev.preventDefault();
+  Sound.ensure();
+  if (G.selected === i) { G.selected = -1; G.drag = null; G.dragStart = null; updateHandState(); return; }
+  G.selected = i;
+  Sound.play('select');
+  G.drag = { slot: i, moved: false };
+  G.dragStart = { x: ev.clientX, y: ev.clientY, id: ev.pointerId };
+  try { b.setPointerCapture(ev.pointerId); } catch (e) {}
+  updateHandState();
+}
+
+function onPointerMove(ev) {
+  if (G.screen !== 'battle') return;
+  const p = logicalFromClient(ev.clientX, ev.clientY);
+  if (G.drag && G.dragStart && ev.pointerId === G.dragStart.id) {
+    const dx = ev.clientX - G.dragStart.x, dy = ev.clientY - G.dragStart.y;
+    if (Math.hypot(dx, dy) > 10) G.drag.moved = true;
+    if (G.drag.moved) G.preview = p || null;
+    return;
+  }
+  if (ev.pointerType === 'mouse' && G.selected >= 0) G.preview = p || null;
+}
+
+function onPointerUp(ev) {
+  if (!G.drag || !G.dragStart || ev.pointerId !== G.dragStart.id) return;
+  const slot = G.drag.slot, moved = G.drag.moved;
+  G.drag = null; G.dragStart = null;
+  if (moved) {
+    const p = logicalFromClient(ev.clientX, ev.clientY);
+    if (p) attemptPlace(slot, p.x, p.y);
+    else G.preview = null;
+    updateHandState();
+  }
+}
+
+function onCanvasDown(ev) {
+  if (!G.active || G.ended) return;
+  Sound.ensure();
+  const p = logicalFromClient(ev.clientX, ev.clientY);
+  if (!p) return;
+  G.preview = p;
+  if (G.selected >= 0) {
+    if (attemptPlace(G.selected, p.x, p.y)) G.preview = null;
+  }
+}
+
+function attemptPlace(slot, x, y) {
+  if (!G.active || G.ended) return false;
+  if (G.online && G.onlineGuest && window.HCOnline && HCOnline.guestPlace) return HCOnline.guestPlace(slot, x, y);
+  const id = G.player.hand[slot]; if (!id) return false;
+  const c = CARDS[id];
+  if (G.elixir[0] + 1e-6 < c.cost) { toast('⚡ 엘릭서가 부족해요!'); Sound.play('deny'); return false; }
+  if (!canPlace(c, x, y, 0)) { toast(c.type === 'spell' ? '아레나 안에 놓아 주세요!' : '내 진영에만 놓을 수 있어요!'); Sound.play('deny'); return false; }
+  const ok = playCard(0, slot, x, y);
+  if (ok && G.online && window.HCOnline && HCOnline.onHostDeploy) HCOnline.onHostDeploy(id, x, y);
+  if (ok) {
+    G.selected = -1; G.preview = null;
+    G.drag = null; G.dragStart = null;
+    updateHandState();
+  }
+  return ok;
+}
+
+/* ---------------- main loop ---------------- */
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!G.lastT) G.lastT = now;
+  let dt = (now - G.lastT) / 1000;
+  G.lastT = now;
+  if (dt > 0.1) dt = 0.1;
+  if (dt < 0) dt = 0;
+  G.t += dt;
+  if (G.screen === 'battle') {
+    if (G.onlineGuest && window.HCOnline && HCOnline.guestActive && HCOnline.guestActive()) {
+      HCOnline.guestTick(dt);
+      render();
+      updateHUD();
+      return;
+    }
+    if (G.active && !G.paused && !G.ended) {
+      let total = dt * (G.timeScale || 1);
+      let guard = 0;
+      while (total > 1e-5 && guard < 500) {
+        const step = Math.min(0.034, total);
+        updateGame(step);
+        total -= step; guard++;
+        if (G.ended) break;
+      }
+    } else if (G.ended) {
+      updateFx(dt);
+    }
+    render();
+    updateHUD();
+  }
+}
+
+/* ---------------- boot ---------------- */
+function init() {
+  cacheEls();
+  SAVE.load();
+  Sound.muted = !!SAVE.settings.muted;
+  const cr = '<i class="cw">👑</i>'.repeat(3);
+  el.crEnemy.innerHTML = cr; el.crMe.innerHTML = cr;
+
+  el.btnBattle.addEventListener('click', () => { Sound.ensure(); Sound.play('click'); startBattle(SAVE.prog.difficulty); });
+  el.diffRow.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-diff]'); if (!b) return;
+    SAVE.prog.difficulty = b.dataset.diff; SAVE.saveProg(); Sound.play('click'); renderLobby();
+  });
+  el.btnDeck.addEventListener('click', () => { Sound.play('click'); showScreen('deck'); });
+  el.deckBack.addEventListener('click', () => { Sound.play('click'); showScreen('lobby'); });
+  el.deckSave.addEventListener('click', () => {
+    if (deckWork.length !== 8) return;
+    SAVE.deck = deckWork.slice(); SAVE.saveDeck(); Sound.play('chest'); toast('덱을 저장했어요! 🃏'); showScreen('lobby');
+  });
+  el.btnMute.addEventListener('click', () => {
+    SAVE.settings.muted = !SAVE.settings.muted; Sound.muted = SAVE.settings.muted; SAVE.saveSettings(); renderLobby();
+    if (!Sound.muted) { Sound.ensure(); Sound.play('click'); }
+  });
+  el.btnReset.addEventListener('click', () => {
+    const t = Date.now();
+    if (!G.resetArm || t - G.resetArm > 2500) { G.resetArm = t; toast('한 번 더 누르면 기록을 초기화해요!'); return; }
+    G.resetArm = 0;
+    SAVE.deck = DEFAULT_DECK.slice();
+    SAVE.prog = { trophies:0, wins:0, losses:0, streak:0, bestStreak:0, maxTrophies:0, chestWins:0, difficulty:'normal' };
+    SAVE.res = { gold:0, gems:0, cards:{} };
+    SAVE.saveDeck(); SAVE.saveProg(); SAVE.saveRes();
+    renderLobby(); toast('기록을 초기화했어요');
+  });
+  el.btnQuit.addEventListener('click', () => {
+    const t = Date.now();
+    if (!G.quitArm || t - G.quitArm > 2500) { G.quitArm = t; toast('한 번 더 누르면 항복해요!'); return; }
+    G.quitArm = 0;
+    if (G.online && window.HCOnline && HCOnline.surrender && HCOnline.surrender()) {}
+    else endBattle(1, 'surrender');
+  });
+  el.btnAgain.addEventListener('click', () => {
+    el.result.classList.remove('on'); Sound.play('click');
+    if (G.online && window.HCOnline && HCOnline.onAgain && HCOnline.onAgain()) return;
+    startBattle(SAVE.prog.difficulty);
+  });
+  el.btnLobby.addEventListener('click', () => {
+    el.result.classList.remove('on'); Sound.play('click');
+    G.active = false;
+    if (G.online && window.HCOnline && HCOnline.onLobbyClick) HCOnline.onLobbyClick();
+    showScreen('lobby');
+  });
+
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerup', onPointerUp, { passive: true });
+  window.addEventListener('pointercancel', onPointerUp, { passive: true });
+  el.cv.addEventListener('pointerdown', onCanvasDown);
+  el.cv.addEventListener('pointermove', (ev) => {
+    if (ev.pointerType === 'mouse' && G.selected >= 0) G.preview = logicalFromClient(ev.clientX, ev.clientY);
+  });
+  window.addEventListener('resize', () => { if (G.screen === 'battle') fitCanvas(); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { if (G.screen === 'battle') fitCanvas(); }, 200));
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(() => { if (G.screen === 'battle') fitCanvas(); }).observe(el.stageWrap); } catch (e) {}
+  }
+
+  renderLobby();
+  requestAnimationFrame(tick);
+
+  /* ---------- 테스트/검증용 API ---------- */
+  window.__hc = {
+    state() {
+      return {
+        screen: G.screen, active: G.active, ended: G.ended, time: +G.time.toFixed(2), overtime: G.overtime, double: G.double,
+        elixir: [+G.elixir[0].toFixed(2), +G.elixir[1].toFixed(2)], level: G.level,
+        hand: G.player ? G.player.hand.slice() : [], next: G.player ? G.player.next : null,
+        crowns: G.crowns.slice(), selected: G.selected,
+        towers: G.towers.map(t => ({ side: t.side, kind: t.kind, lane: t.lane, hp: Math.round(t.hp), alive: t.alive, active: t.active })),
+        units: G.units.map(u => ({ id: u.id, side: u.side, def: u.def.id, x: +u.x.toFixed(2), y: +u.y.toFixed(2), hp: Math.round(u.hp) })),
+        projectiles: G.projectiles.length,
+        winner: G.winner === undefined ? null : G.winner,
+        result: G.result ? { winner: G.result.winner, reason: G.result.reason, delta: G.result.delta, gold: G.result.gold, gems: G.result.gems, cards: G.result.cards.slice(), bonus: G.result.bonus } : null,
+        prog: JSON.parse(JSON.stringify(SAVE.prog)), res: JSON.parse(JSON.stringify(SAVE.res)), deck: SAVE.deck.slice(),
+        resultShown: el.result ? el.result.classList.contains('on') : false,
+        muted: Sound.muted
+      };
+    },
+    startBattle(level) { Sound.ensure(); startBattle(level || SAVE.prog.difficulty); },
+    setTime(t) { G.time = t; },
+    setElixir(side, v) { G.elixir[side] = v; },
+    setTimeScale(v) { G.timeScale = v; },
+    place(side, slot, x, y) { return playCard(side, slot, x, y); },
+    placeCard(side, cardId, x, y) {
+      const c = CARDS[cardId]; if (!c) return false;
+      if (G.elixir[side] + 1e-6 < c.cost) return false;
+      if (!canPlace(c, x, y, side)) return false;
+      G.elixir[side] = Math.max(0, G.elixir[side] - c.cost);
+      spawnCard(side, c, x, y); return true;
+    },
+    damageTower(side, kind, amt) { const t = towerOf(side, kind); if (t) damageTower(t, amt); return !!t; },
+    forfeit() { endBattle(1, 'surrender'); },
+    toLogical(cx, cy) { return logicalFromClient(cx, cy); },
+    canvasRect() { const r = R.canvas.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
+    forceDeck(d) { SAVE.deck = d.slice(); SAVE.saveDeck(); },
+    resetSave() { try { localStorage.removeItem(SAVE.keys.deck); localStorage.removeItem(SAVE.keys.prog); localStorage.removeItem(SAVE.keys.res); } catch (e) {} SAVE.load(); renderLobby(); },
+    soundLog() { return Sound.log.slice(); },
+    hasAudio() { return !!Sound.ensure(); }
+  };
+}
+
+init();
+</script>
+<script src="online.js"></script>
+</body>
+</html>
