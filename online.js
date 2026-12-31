@@ -401,7 +401,7 @@
       guestNick: role === 'guest' ? O.nick : '',
       hostDeck: null, guestDeck: null, started: false, joinedAt: nowMs(),
       forId: extra.forId || '', startTo: 0, startResendIv: 0, startCfg: null, waitTo: 0, hostMissingAt: 0, fromQuick: !!extra.fromQuick };
-    O.battle = { role: '', active: false, oppId: '', oppNick: '', seq: 0, lastSnap: null, lastSnapAt: 0, pushIv: 0, watchIv: 0, overSent: false, endedLocal: false, lastDeployAt: 0, oppGoneAt: 0 };
+    O.battle = { role: '', active: false, oppId: '', oppNick: '', seq: 0, lastSnap: null, lastSnapAt: 0, pushIv: 0, watchIv: 0, overSent: false, endedLocal: false, lastDeployAt: 0, oppGoneAt: 0, lastFxId: 0 };
     var ch = makeChannel(ROOM_PREFIX + code);
     O.roomCh = ch;
     ROOM_EVENTS.forEach(function (ev) {
@@ -628,10 +628,13 @@
       cr: [G.crowns[0], G.crowns[1]],
       hand: (G.enemy && G.enemy.hand) ? G.enemy.hand.slice() : [],
       next: (G.enemy && G.enemy.next) || null,
-      towers: G.towers.map(function (t) { return [t.id, t.side, t.kind, t.lane, Math.round(t.hp), t.alive ? 1 : 0, t.active ? 1 : 0]; }),
+      towers: G.towers.map(function (t) { return [t.id, t.side, t.kind, t.lane, Math.round(t.hp), t.alive ? 1 : 0, t.active ? 1 : 0, (t.frozen || 0) > 0 ? 1 : 0]; }),
       units: G.units.map(function (u) {
-        return [u.id, u.side, u.def.id, +u.x.toFixed(2), +u.y.toFixed(2), Math.round(u.hp), Math.round(u.maxHp), u.deploy > 0 ? 1 : 0, u.stun > 0 ? 1 : 0, Math.round(u.shield || 0), +(u.life || 0).toFixed(1)];
+        return [u.id, u.side, u.def.id, +u.x.toFixed(2), +u.y.toFixed(2), Math.round(u.hp), Math.round(u.maxHp), u.deploy > 0 ? 1 : 0, u.stun > 0 ? 1 : 0, Math.round(u.shield || 0), +(u.life || 0).toFixed(1), (u.frozen || 0) > 0 ? 1 : 0, (u.buffT || 0) > 0 ? 1 : 0];
       }),
+      zn: (G.zones || []).map(function (z) { return [z.kind === 'heal' ? 0 : 1, +z.x.toFixed(1), +z.y.toFixed(1), +z.r.toFixed(1)]; }),
+      bm: G.beams.filter(function (b) { return b.kind === 'line' && b.life > 0; }).slice(-8).map(function (b) { return [+b.x1.toFixed(1), +b.y1.toFixed(1), +b.x2.toFixed(1), +b.y2.toFixed(1), b.color, +(b.w || 0.2).toFixed(2)]; }),
+      fx: (G.onlineFx || []).slice(-8).map(function (f) { return [f.id, f.k, f.x, f.y, f.r]; }),
       seq: ++O.battle.seq, ts: nowMs()
     };
   }
@@ -680,7 +683,7 @@
     try { el.handCards.innerHTML = ''; } catch (e) {}
     O.battle.role = 'guest'; O.battle.active = true; O.battle.oppId = cfg.hostId; O.battle.oppNick = cfg.hostNick || '상대';
     O.battle.seq = 0; O.battle.overSent = false; O.battle.endedLocal = false;
-    O.battle.oppGoneAt = 0; O.battle.lastSnapAt = nowMs(); O.battle.lastSnap = null; O.battle.lastDeployAt = 0;
+    O.battle.oppGoneAt = 0; O.battle.lastSnapAt = nowMs(); O.battle.lastSnap = null; O.battle.lastDeployAt = 0; O.battle.lastFxId = 0;
     if (O.battle.watchIv) clearInterval(O.battle.watchIv);
     O.battle.watchIv = setInterval(watchdog, 1000);
     renderEmotes();
@@ -703,7 +706,7 @@
     G.towers.forEach(function (t) { myTowers[(t.side === 0 ? 'me' : 'op') + ':' + t.kind + ':' + t.lane] = t; });
     var nextTowers = [];
     (snap.towers || []).forEach(function (a) {
-      var id = a[0], side = a[1], kind = a[2], lane = a[3], hp = a[4], alive = !!a[5], active = !!a[6];
+      var id = a[0], side = a[1], kind = a[2], lane = a[3], hp = a[4], alive = !!a[5], active = !!a[6], frozenT = !!a[7];
       var gs = 1 - side;
       var p = null;
       for (var i = 0; i < TOWER_POS.length; i++) {
@@ -726,7 +729,7 @@
           try { showBanner(gs === 1 ? '👑 적 타워 파괴!' : '💥 아군 타워 파괴!', 'mini'); } catch (e) {}
         }
       }
-      nextTowers.push({ id: id, side: gs, kind: kind, lane: lane, x: p.x, y: p.y, hp: hp, maxHp: d.hp, dmg: d.dmg, hitSpeed: d.hitSpeed, range: d.range, radius: d.radius, alive: alive, active: active, atkCd: 0.5, think: 0, target: null, flash: flash, recoil: recoil });
+      nextTowers.push({ id: id, side: gs, kind: kind, lane: lane, x: p.x, y: p.y, hp: hp, maxHp: d.hp, dmg: d.dmg, hitSpeed: d.hitSpeed, range: d.range, radius: d.radius, alive: alive, active: active, atkCd: 0.5, think: 0, target: null, flash: flash, recoil: recoil, frozen: frozenT ? 0.3 : 0 });
     });
     G.towers = nextTowers;
 
@@ -759,7 +762,7 @@
     var seen = {};
     var out = [];
     (snap.units || []).forEach(function (a) {
-      var id = a[0], side = a[1], defId = a[2], x = a[3], y = a[4], hp = a[5], maxHp = a[6], deploying = !!a[7], stunned = !!a[8], shield = a[9] || 0, life = a[10] || 0;
+      var id = a[0], side = a[1], defId = a[2], x = a[3], y = a[4], hp = a[5], maxHp = a[6], deploying = !!a[7], stunned = !!a[8], shield = a[9] || 0, life = a[10] || 0, frozenU = !!a[11], buffed = !!a[12];
       var def = CARDS[defId]; if (!def) return;
       var gs = 1 - side;
       var gx = 18 - x, gy = 32 - y;
@@ -771,13 +774,14 @@
         old.hp = hp; old.maxHp = maxHp; old.shield = shield; old.life = life;
         if (stunned) old.stun = Math.max(old.stun, 0.2);
         if (deploying) old.deploy = Math.max(old.deploy, 0.12);
+        old.frozen = frozenU ? 0.3 : 0; old.buffT = buffed ? 0.3 : 0;
         out.push(old);
       } else {
         var u = {
           id: id, side: gs, def: def, x: gx, y: gy, _tx: gx, _ty: gy, hp: hp, maxHp: maxHp, radius: def.radius,
           deploy: deploying ? 0.55 : 0, atkCd: 0.2, atkAnim: 0, think: 0, target: null, dead: false,
-          stun: stunned ? 0.2 : 0, slowT: 0, flash: 0, firstHit: true, shield: shield, life: life,
-          bob: Math.random() * 6.28, spawnT: 0
+          stun: stunned ? 0.2 : 0, slowT: 0, frozen: frozenU ? 0.3 : 0, buffT: buffed ? 0.3 : 0, beamT: 0, beamTg: null, flash: 0, firstHit: true, shield: shield, life: life,
+          bob: Math.random() * 6.28, spawnT: 0, spawnCd: 0, ttl: 0, facId: 0
         };
         G.rings.push({ x: gx, y: gy, r: (def.radius || 0.4) * 0.9, grow: 2.0, life: 0.45, max: 0.45, color: gs === 0 ? '#7ec8ff' : '#ff9aa5' });
         out.push(u);
@@ -793,6 +797,26 @@
       }
     }
     G.units = out;
+
+    /* zones (visual only on guest) */
+    G.zones = (snap.zn || []).map(function (z) {
+      return { kind: z[0] === 0 ? 'heal' : 'buff', x: 18 - z[1], y: 32 - z[2], r: z[3], t: 1, total: 1, tick: 999 };
+    });
+    /* beams (inferno / breath / laser) */
+    (snap.bm || []).forEach(function (b) {
+      try { G.beams.push({ x1: 18 - b[0], y1: 32 - b[1], x2: 18 - b[2], y2: 32 - b[3], life: 0.18, max: 0.18, color: b[4], w: b[5], kind: 'line' }); } catch (e) {}
+    });
+    /* one-shot spell fx events (freeze / heal / buff) */
+    (snap.fx || []).forEach(function (f) {
+      if (f[0] <= (O.battle.lastFxId || 0)) return;
+      O.battle.lastFxId = f[0];
+      var fx = 18 - f[2], fy = 32 - f[3], fr = f[4] || 1;
+      try {
+        if (f[1] === 'freeze') { G.rings.push({ x: fx, y: fy, r: fr * 0.3, grow: fr * 1.8, life: 0.6, max: 0.6, color: '#8fe8ff' }); addSparks(fx, fy, 8, '#dff8ff'); addPop(fx, fy - 1.2, '동결!', '#9fe8ff', 1.0); playSound('freeze'); }
+        else if (f[1] === 'heal') { G.rings.push({ x: fx, y: fy, r: fr * 0.4, grow: fr * 1.6, life: 0.55, max: 0.55, color: '#6ee7a0' }); playSound('heal'); }
+        else if (f[1] === 'buff') { G.rings.push({ x: fx, y: fy, r: fr * 0.4, grow: fr * 1.6, life: 0.55, max: 0.55, color: '#ffd23f' }); playSound('buff'); }
+      } catch (e) {}
+    });
   }
 
   function guestTick(dt) {
@@ -805,12 +829,15 @@
       if (u.atkAnim > 0) u.atkAnim = Math.max(0, u.atkAnim - dt);
       if (u.deploy > 0) u.deploy = Math.max(0, u.deploy - dt);
       if (u.stun > 0) u.stun = Math.max(0, u.stun - dt);
+      if (u.frozen > 0) u.frozen = Math.max(0, u.frozen - dt);
+      if (u.buffT > 0) u.buffT = Math.max(0, u.buffT - dt);
       if (u.spawnT < 0.5) u.spawnT += dt;
     }
     for (var t = 0; t < G.towers.length; t++) {
       var tw = G.towers[t];
       if (tw.flash > 0) tw.flash = Math.max(0, tw.flash - dt);
       if (tw.recoil > 0) tw.recoil = Math.max(0, tw.recoil - dt);
+      if (tw.frozen > 0) tw.frozen = Math.max(0, tw.frozen - dt);
     }
     if (O.battle.lastSnap) {
       var el = (nowMs() - O.battle.lastSnapAt) / 1000;

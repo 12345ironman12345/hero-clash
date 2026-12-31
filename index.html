@@ -153,6 +153,27 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 #toast{position:fixed;left:50%;bottom:calc(152px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:rgba(16,12,40,.92);color:#fff;font:700 13px/1.2 Jua,sans-serif;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ================= v2.0 멀티 덱 UI ================= */
+.lobby-deckbar{display:flex;align-items:center;gap:6px}
+.slot-tabs{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
+.slot-tab{height:44px;border-radius:11px;border:2.5px solid #1c1440;background:rgba(255,253,246,.92);font:700 12.5px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;transition:transform .08s}
+.slot-tab.on{background:linear-gradient(#ffe066,#ffb020)}
+.slot-tab:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+.avg-badge{flex:none;font:700 11.5px/1 Jua,sans-serif;background:#1c1440;color:#f5d0fe;border-radius:999px;padding:8px 10px;white-space:nowrap}
+.deck-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.deck-tab{height:44px;border-radius:12px;border:2.5px solid #1c1440;background:rgba(255,253,246,.92);font:700 13px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+.deck-tab.on{background:linear-gradient(#ffe066,#ffb020)}
+.deck-tab:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+.dt-avg{font:700 10px/1 Jua,sans-serif;background:rgba(28,20,64,.85);color:#ffe066;border-radius:999px;padding:2px 5px}
+.deck-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.avg-elix{font:700 13px/1 Jua,sans-serif;background:#1c1440;color:#f5d0fe;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.deck-count{font:700 12px/1 Jua,sans-serif;color:#2d3d66;background:rgba(255,255,255,.7);border-radius:999px;padding:5px 10px}
+.preset-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.preset-btn{height:44px;border-radius:12px;border:2.5px solid #1c1440;background:#fffdf6;font:700 12.5px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.preset-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+#btnRandomDeck{width:100%;height:44px;border-radius:12px;border:2.5px solid #1c1440;background:linear-gradient(#c4b5fd,#8b5cf6);color:#fff;font:700 14px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+#btnRandomDeck:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+
 /* ================= ONLINE 1:1 PvP ================= */
 .online-panel{background:linear-gradient(160deg,#2b1e6b,#3b2a8f 55%,#26205e);border:3px solid #1c1440;border-radius:18px;padding:10px 11px 11px;box-shadow:0 5px 0 #1c1440;color:#fff;display:flex;flex-direction:column;gap:7px}
 .op-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -302,6 +323,10 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
         <div class="op-visits" id="hcVisits" hidden><span id="hcVisitsText"></span></div>
       </div>
       <div class="deck-preview" id="deckPreview"></div>
+      <div class="lobby-deckbar">
+        <div class="slot-tabs" id="lobbySlots"></div>
+        <span class="avg-badge" id="lobbyAvg">⚡ 3.3</span>
+      </div>
       <div class="diff-row" id="diffRow">
         <button data-diff="easy">😊 쉬움</button>
         <button data-diff="normal" class="on">😎 보통</button>
@@ -325,8 +350,15 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
         <h2>덱 편성</h2>
         <button id="deckSave" class="btn-save" disabled>저장</button>
       </div>
+      <div class="deck-tabs" id="deckTabs"></div>
+      <div class="deck-meta">
+        <span class="avg-elix" id="avgElix">⚡ 평균 엘릭서 0.0</span>
+        <span class="deck-count" id="deckCount">0/8</span>
+      </div>
       <div class="deck-slots" id="deckSlots"></div>
       <div class="deck-hint" id="deckHint">8장을 골라 덱을 만드세요.</div>
+      <div class="preset-row" id="presetRow"></div>
+      <button id="btnRandomDeck" type="button">🎲 랜덤 덱</button>
       <div class="card-grid" id="cardGrid"></div>
     </div>
   </div>
@@ -441,16 +473,96 @@ const CARDS = {
     id:'meteor', name:'메테오 스트라이크', role:'원형 폭격 스펠', rarity:'epic', type:'spell', cost:5,
     count:1, dmg:540, towerDmg:190, radius:3.0, delay:1.05,
     desc:'하늘에서 거대한 운석이 떨어져 넓은 원형 범위를 초토화한다.'
+  },
+  /* ================= v2.0 카드 대확장 (11종 + 토큰 1종) ================= */
+  icewiz: {
+    id:'icewiz', name:'아이스 위자드', role:'원거리 광역 빙결', rarity:'rare', type:'troop', cost:3,
+    count:1, hp:640, dmg:74, hitSpeed:1.25, speed:1.8, range:4.8, radius:0.46, targets:'any', atk:'proj', proj:'frost', projSpeed:10, splash:1.5, slow:1.8,
+    desc:'눈보라 구체를 던져 넓은 범위의 적을 얼려 느려지게 만든다.'
+  },
+  freeze: {
+    id:'freeze', name:'프리즈 스펠', role:'광역 완전 동결 스펠', rarity:'epic', type:'spell', cost:4,
+    count:1, radius:2.6, delay:0.55, freeze:3.2,
+    desc:'반경 안의 적 유닛과 타워를 3.2초 동안 꽁꽁 얼려 아무것도 못 하게 한다.'
+  },
+  frostgolem: {
+    id:'frostgolem', name:'프로스트 골렘', role:'저코스트 탱커·빙결 폭발', rarity:'rare', type:'troop', cost:2,
+    count:1, hp:960, dmg:70, hitSpeed:1.45, speed:1.4, range:1.4, radius:0.68, targets:'ground', atk:'melee', special:'frostburst',
+    desc:'단단한 얼음 탱커. 쓰러질 때 주변 적을 얼려 느려지게 한다.'
+  },
+  inferno: {
+    id:'inferno', name:'인페르노 타워', role:'건물·화염 집중 빔', rarity:'rare', type:'troop', cost:5,
+    count:1, hp:980, dmg:24, dmgMax:260, ramp:14, hitSpeed:0.25, speed:0, range:5.4, radius:0.72, targets:'any', atk:'inferno', isBuilding:true, life:38,
+    desc:'같은 적에게 오래 쏠수록 뜨거워지는 화염 빔! 탱커를 순식간에 녹인다.'
+  },
+  firemage: {
+    id:'firemage', name:'파이어 매지', role:'원거리 광역 화염구', rarity:'rare', type:'troop', cost:4,
+    count:1, hp:620, dmg:138, hitSpeed:1.55, speed:1.75, range:5.0, radius:0.46, targets:'any', atk:'proj', proj:'fireball', projSpeed:9, splash:1.75,
+    desc:'지글지글 타오르는 화염구를 던져 뭉친 적들을 한 번에 태운다.'
+  },
+  bomber: {
+    id:'bomber', name:'봄버 봇', role:'지상 광역 폭탄', rarity:'common', type:'troop', cost:3,
+    count:1, hp:500, dmg:118, hitSpeed:1.35, speed:2.25, range:4.4, radius:0.44, targets:'ground', atk:'proj', proj:'bomb', projSpeed:7.5, splash:1.55,
+    desc:'폭탄을 굴려 보내 지상의 적 무리를 폭발로 날려 버린다. 공중은 못 맞힌다.'
+  },
+  heal: {
+    id:'heal', name:'힐링 펄스', role:'아군 회복 스펠', rarity:'rare', type:'spell', cost:2,
+    count:1, radius:2.8, delay:0.25, healTick:26, healDur:2.4, healEvery:0.25,
+    desc:'초록빛 파동이 번지며 반경 안의 아군 체력을 2.4초 동안 계속 회복시킨다.'
+  },
+  buff: {
+    id:'buff', name:'배틀 버프', role:'아군 강화 스펠', rarity:'epic', type:'spell', cost:3,
+    count:1, radius:2.8, delay:0.25, buffDur:5.0,
+    desc:'5초 동안 반경 안 아군의 공격속도와 이동속도를 크게 높인다.'
+  },
+  dronefac: {
+    id:'dronefac', name:'드론 팩토리', role:'건물·드론 소환', rarity:'rare', type:'troop', cost:5,
+    count:1, hp:920, dmg:0, hitSpeed:1, speed:0, range:0, radius:0.72, targets:'ground', atk:'none', isBuilding:true, life:36, spawner:'minidrone', spawnEvery:2.4, maxSpawn:4,
+    desc:'일정 시간마다 소형 미니 드론을 자동으로 만들어 공중을 뒤덮는다.'
+  },
+  titanmecha: {
+    id:'titanmecha', name:'타이탄 메카', role:'7코 거대 보스', rarity:'legend', type:'troop', cost:7,
+    count:1, hp:4200, dmg:255, hitSpeed:1.8, speed:1.0, range:4.3, radius:1.0, targets:'any', atk:'proj', proj:'missile', projSpeed:8.5, splash:1.7, deployT:1.5,
+    desc:'압도적인 체력의 거대 갑옷 보스. 광역 미사일 포격으로 모든 것을 부순다.'
+  },
+  cosmicdragon: {
+    id:'cosmicdragon', name:'코스믹 드래곤', role:'8코 초대형 비행 보스', rarity:'legend', type:'troop', cost:8,
+    count:1, hp:4600, dmg:320, hitSpeed:2.0, speed:1.2, range:3.8, radius:1.05, flying:true, targets:'any', atk:'breath', splash:2.0, deployT:1.6,
+    desc:'별을 품은 초대형 비행 보스. 광역 플라즈마 브레스로 지상·공중을 태운다.'
+  },
+  minidrone: {
+    id:'minidrone', name:'미니 드론', role:'드론 팩토리 소환수', rarity:'common', type:'troop', cost:0, token:true,
+    count:1, hp:170, dmg:26, hitSpeed:0.7, speed:3.0, range:1.15, radius:0.26, flying:true, targets:'any', atk:'melee', ttl:20,
+    desc:'드론 팩토리가 만들어 내는 소형 비행 드론.'
   }
 };
-const CARD_IDS = Object.keys(CARDS);
+const CARD_IDS = Object.keys(CARDS).filter(id => !CARDS[id].token);
 
-const DEFAULT_DECK = ['iron','thunder','spider','star','rocket','ant','falcon','portal'];
+/* 추천 프리셋 덱 4종 */
+const PRESETS = [
+  { id:'balance', icon:'⚖️', name:'밸런스 표준',   deck:['shield','ant','spider','firemage','heal','titan','bomber','rocket'] },
+  { id:'freeze',  icon:'❄️', name:'빙결 컨트롤',   deck:['frostgolem','icewiz','freeze','spider','star','heal','rocket','titan'] },
+  { id:'fire',    icon:'🔥', name:'화염 폭발',     deck:['bomber','firemage','inferno','meteor','shield','ant','panther','buff'] },
+  { id:'mecha',   icon:'👑', name:'거대 메카 러시', deck:['shield','falcon','ant','buff','heal','dronefac','titanmecha','cosmicdragon'] }
+];
+const DEFAULT_DECK = PRESETS[0].deck.slice();
 
+/* AI 덱: 난이도별로 여러 아키타입 중 매치마다 무작위 선택 */
 const AI_DECKS = {
-  easy:   ['ant','shield','falcon','spider','rocket','star','thunder','arc'],
-  normal: ['titan','spider','rocket','ant','falcon','shield','portal','meteor'],
-  hard:   ['iron','thunder','titan','spider','star','portal','rocket','falcon']
+  easy: [
+    ['frostgolem','bomber','falcon','shield','ant','spider','rocket','firemage'],
+    ['ant','shield','falcon','spider','bomber','frostgolem','rocket','heal']
+  ],
+  normal: [
+    ['titan','firemage','icewiz','bomber','shield','ant','heal','inferno'],
+    ['titan','icewiz','freeze','spider','star','rocket','ant','heal'],
+    ['titan','firemage','dronefac','shield','falcon','ant','bomber','buff']
+  ],
+  hard: [
+    ['titanmecha','icewiz','firemage','dronefac','buff','shield','rocket','heal'],
+    ['cosmicdragon','icewiz','freeze','heal','dronefac','shield','bomber','firemage'],
+    ['titan','inferno','icewiz','firemage','heal','buff','shield','ant']
+  ]
 };
 const AI_CFG = {
   easy:   { minT:2.4, maxT:3.8, smart:0.25 },
@@ -678,6 +790,155 @@ meteor: `<svg viewBox="0 0 100 100" aria-hidden="true">
 <circle cx="48" cy="68" r="4" fill="#4e342e"/>
 <circle cx="36" cy="74" r="3.5" fill="#4e342e"/>
 <path d="M16 84 Q40 96 64 86" stroke="#ff9800" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+</svg>`,
+icewiz: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="46" r="30" fill="#7fe3ff" opacity=".18"/>
+<path d="M18 96 L24 68 L36 58 L64 58 L76 68 L82 96 Z" fill="#1f5fd0"/>
+<path d="M50 58 L44 96 L56 96 Z" fill="#9fe8ff" opacity=".85"/>
+<path d="M30 40 Q30 14 50 10 Q70 14 70 40 Q64 30 50 30 Q36 30 30 40 Z" fill="#3b82f6"/>
+<path d="M33 42 Q33 22 50 18 Q67 22 67 42 L64 54 Q50 60 36 54 Z" fill="#bfeaff"/>
+<path d="M40 40 Q46 36 50 40 Q54 36 60 40 Q54 46 50 44 Q46 46 40 40 Z" fill="#ffffff"/>
+<circle cx="43" cy="42" r="2.4" fill="#0b3b8c"/><circle cx="57" cy="42" r="2.4" fill="#0b3b8c"/>
+<path d="M50 8 L54 16 L50 15 L46 16 Z" fill="#e0f7ff"/>
+<rect x="76" y="20" width="5" height="60" rx="2" fill="#8d5524" transform="rotate(12 78 50)"/>
+<g transform="translate(86 26)">
+<path d="M0 -10 L2 -3 L9 -3 L3 1 L5 8 L0 4 L-5 8 L-3 1 L-9 -3 L-2 -3 Z" fill="#dff8ff" stroke="#38bdf8" stroke-width="1.5"/>
+</g>
+<path d="M12 30 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 Z" fill="#bff0ff"/>
+<path d="M84 58 l1.6 3 l3 1.6 l-3 1.6 l-1.6 3 l-1.6 -3 l-3 -1.6 l3 -1.6 Z" fill="#bff0ff"/>
+</svg>`,
+freeze: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M50 6 L82 24 L82 62 L50 92 L18 62 L18 24 Z" fill="#9fe8ff" opacity=".35" stroke="#2f9bff" stroke-width="3"/>
+<path d="M50 14 L50 84 M24 34 L76 68 M76 34 L24 68 M50 30 L40 22 M50 30 L60 22 M50 68 L40 78 M50 68 L60 78 M30 44 L26 58 M70 44 L74 58" stroke="#e8fbff" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="50" cy="50" r="12" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+<path d="M44 50 L50 44 L56 50 L50 56 Z" fill="#ffffff"/>
+</svg>`,
+frostgolem: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M16 96 Q16 70 30 62 L70 62 Q84 70 84 96 Z" fill="#3b82c4"/>
+<path d="M26 60 L34 40 L44 46 L40 62 Z" fill="#d7f5ff"/>
+<path d="M74 60 L66 40 L56 46 L60 62 Z" fill="#d7f5ff"/>
+<rect x="26" y="30" width="48" height="34" rx="10" fill="#8fdcff"/>
+<rect x="32" y="36" width="14" height="10" rx="4" fill="#0b2f5c"/>
+<rect x="54" y="36" width="14" height="10" rx="4" fill="#0b2f5c"/>
+<circle cx="39" cy="41" r="2.4" fill="#9ff3ff"/><circle cx="61" cy="41" r="2.4" fill="#9ff3ff"/>
+<path d="M38 54 L50 58 L62 54" stroke="#0b2f5c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M50 18 L56 28 L50 26 L44 28 Z" fill="#e8fbff" stroke="#38bdf8" stroke-width="1.5"/>
+<path d="M22 22 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 Z" fill="#c9f1ff"/>
+</svg>`,
+inferno: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M20 96 L20 62 L80 62 L80 96 Z" fill="#4b5563"/>
+<path d="M20 62 L26 44 L74 44 L80 62 Z" fill="#6b7280"/>
+<rect x="34" y="30" width="32" height="18" rx="5" fill="#374151"/>
+<circle cx="50" cy="38" r="8" fill="#7c2d12"/>
+<circle cx="50" cy="38" r="5" fill="#ffb347"/>
+<circle cx="50" cy="38" r="2.6" fill="#fff3b0"/>
+<path d="M50 38 L96 14 L96 62 Z" fill="#ff7a1f" opacity=".55"/>
+<path d="M58 35 L96 26 L96 50 Z" fill="#ffd23f" opacity=".9"/>
+<path d="M30 70 L38 70 L38 86 L30 86 Z M46 70 L54 70 L54 86 L46 86 Z M62 70 L70 70 L70 86 L62 86 Z" fill="#ff8a1f" opacity=".8"/>
+<path d="M14 84 l3 5 l5 2 l-5 2 l-3 5 l-3 -5 l-5 -2 l5 -2 Z" fill="#ffb347"/>
+<path d="M86 76 l2.4 4 l4 1.6 l-4 1.6 l-2.4 4 l-2.4 -4 l-4 -1.6 l4 -1.6 Z" fill="#ffd23f"/>
+</svg>`,
+firemage: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="46" r="30" fill="#ff7a1f" opacity=".16"/>
+<path d="M18 96 Q18 70 34 60 L66 60 Q82 70 82 96 Z" fill="#b71c1c"/>
+<path d="M34 60 L50 74 L66 60 L60 96 L40 96 Z" fill="#ff6a1f"/>
+<path d="M32 38 Q32 14 50 12 Q68 14 68 38 Z" fill="#ff8a3d"/>
+<circle cx="50" cy="40" r="15" fill="#ffe0b2"/>
+<circle cx="44" cy="40" r="2.4" fill="#3b1408"/><circle cx="56" cy="40" r="2.4" fill="#3b1408"/>
+<path d="M44 48 Q50 54 56 48" stroke="#b71c1c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M78 54 Q84 40 80 28 Q92 40 86 56 Q82 62 78 54 Z" fill="#ffb347" stroke="#ff6a1f" stroke-width="2"/>
+<circle cx="82" cy="50" r="9" fill="#ffd23f" opacity=".5"/>
+<path d="M16 70 l2.4 4 l4 1.8 l-4 1.8 l-2.4 4 l-2.4 -4 l-4 -1.8 l4 -1.8 Z" fill="#ffb347"/>
+</svg>`,
+bomber: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<rect x="28" y="52" width="40" height="34" rx="10" fill="#3b9c9c"/>
+<rect x="28" y="52" width="40" height="12" rx="6" fill="#5fc7c7"/>
+<circle cx="48" cy="36" r="20" fill="#7fe0e0"/>
+<rect x="34" y="30" width="28" height="10" rx="5" fill="#0f2a3a"/>
+<circle cx="42" cy="35" r="2.6" fill="#7ef9ff"/><circle cx="54" cy="35" r="2.6" fill="#7ef9ff"/>
+<path d="M40 46 L56 46" stroke="#0f2a3a" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="76" cy="62" r="17" fill="#1f2937"/>
+<circle cx="70" cy="57" r="5" fill="#4b5563" opacity=".8"/>
+<path d="M76 45 Q80 38 86 40" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="88" cy="38" r="4" fill="#ffd23f"/>
+<path d="M88 30 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 Z" fill="#ffb347"/>
+<path d="M88 24 l1.4 3 l3 1.4 l-3 1.4 l-1.4 3 l-1.4 -3 l-3 -1.4 l3 -1.4 Z" fill="#fff3b0"/>
+</svg>`,
+heal: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="50" r="38" fill="none" stroke="#4ade80" stroke-width="4" opacity=".55"/>
+<circle cx="50" cy="50" r="28" fill="none" stroke="#86efac" stroke-width="4" opacity=".9"/>
+<circle cx="50" cy="50" r="18" fill="#22c55e" opacity=".85"/>
+<rect x="45" y="36" width="10" height="28" rx="3" fill="#ffffff"/>
+<rect x="36" y="45" width="28" height="10" rx="3" fill="#ffffff"/>
+<path d="M22 26 l2.4 4 l4 2 l-4 2 l-2.4 4 l-2.4 -4 l-4 -2 l4 -2 Z" fill="#bbf7d0"/>
+<path d="M80 72 l2.4 4 l4 2 l-4 2 l-2.4 4 l-2.4 -4 l-4 -2 l4 -2 Z" fill="#bbf7d0"/>
+<circle cx="78" cy="22" r="4" fill="#86efac"/>
+<circle cx="20" cy="76" r="3.5" fill="#86efac"/>
+</svg>`,
+buff: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="52" r="36" fill="#ffd23f" opacity=".16"/>
+<circle cx="50" cy="52" r="32" fill="none" stroke="#ffd23f" stroke-width="4" stroke-dasharray="7 5"/>
+<path d="M50 14 L74 30 L74 52 Q74 72 50 86 Q26 72 26 52 L26 30 Z" fill="#b45309" stroke="#ffd23f" stroke-width="3"/>
+<path d="M50 30 L58 46 L54 46 L54 66 L46 66 L46 46 L42 46 Z" fill="#ffe066"/>
+<path d="M50 22 L56 30 L44 30 Z" fill="#fff3b0"/>
+<path d="M12 38 l2.4 4 l4 2 l-4 2 l-2.4 4 l-2.4 -4 l-4 -2 l4 -2 Z" fill="#ffe066"/>
+<path d="M88 64 l2.4 4 l4 2 l-4 2 l-2.4 4 l-2.4 -4 l-4 -2 l4 -2 Z" fill="#ffe066"/>
+</svg>`,
+dronefac: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M14 96 L14 56 L86 56 L86 96 Z" fill="#4b5563"/>
+<path d="M10 56 L22 36 L78 36 L90 56 Z" fill="#6b7280"/>
+<rect x="24" y="62" width="52" height="24" rx="4" fill="#111827"/>
+<rect x="28" y="70" width="44" height="8" rx="4" fill="#f59e0b"/>
+<circle cx="36" cy="73" r="2" fill="#fff3b0"/><circle cx="48" cy="73" r="2" fill="#fff3b0"/><circle cx="60" cy="73" r="2" fill="#fff3b0"/>
+<g transform="translate(50 22)">
+<rect x="-10" y="-4" width="20" height="10" rx="4" fill="#93c5fd"/>
+<circle cx="0" cy="2" r="4" fill="#1e3a8a"/>
+<path d="M-10 0 L-26 -6 M10 0 L26 -6 M-10 4 L-26 10 M10 4 L26 10" stroke="#cbd5e1" stroke-width="2.4"/>
+<ellipse cx="-28" cy="-6" rx="9" ry="2.4" fill="#e0f2fe" opacity=".85"/>
+<ellipse cx="28" cy="-6" rx="9" ry="2.4" fill="#e0f2fe" opacity=".85"/>
+<ellipse cx="-28" cy="10" rx="9" ry="2.4" fill="#e0f2fe" opacity=".85"/>
+<ellipse cx="28" cy="10" rx="9" ry="2.4" fill="#e0f2fe" opacity=".85"/>
+</g>
+</svg>`,
+titanmecha: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="48" r="36" fill="#ffd23f" opacity=".14"/>
+<path d="M8 30 L22 20 L30 30 L30 54 L8 50 Z" fill="#64748b"/>
+<path d="M92 30 L78 20 L70 30 L70 54 L92 50 Z" fill="#64748b"/>
+<rect x="22" y="44" width="56" height="46" rx="12" fill="#334155"/>
+<rect x="30" y="52" width="40" height="20" rx="6" fill="#ffd23f"/>
+<circle cx="50" cy="62" r="9" fill="#e3f9ff" stroke="#1e293b" stroke-width="3"/>
+<circle cx="50" cy="62" r="4.4" fill="#38bdf8"/>
+<rect x="28" y="14" width="44" height="30" rx="10" fill="#94a3b8"/>
+<rect x="34" y="24" width="32" height="9" rx="4" fill="#0f172a"/>
+<path d="M36 28 L44 28 L38 33 Z M64 28 L56 28 L62 33 Z" fill="#ff4d5a"/>
+<path d="M50 6 L54 14 L46 14 Z" fill="#ffd23f"/>
+<rect x="16" y="22" width="10" height="22" rx="4" fill="#475569" transform="rotate(-14 21 33)"/>
+<rect x="74" y="22" width="10" height="22" rx="4" fill="#475569" transform="rotate(14 79 33)"/>
+<path d="M50 70 L50 86 M40 78 L60 78" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+</svg>`,
+cosmicdragon: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="52" r="38" fill="#7c3aed" opacity=".16"/>
+<path d="M8 34 Q22 20 40 26 Q22 40 12 62 Z" fill="#7c3aed"/>
+<path d="M92 34 Q78 20 60 26 Q78 40 88 62 Z" fill="#7c3aed"/>
+<path d="M28 40 Q28 14 50 10 Q72 14 72 40 Q60 32 50 34 Q40 32 28 40 Z" fill="#5b21b6"/>
+<path d="M32 42 Q32 24 50 20 Q68 24 68 42 L66 56 Q50 66 34 56 Z" fill="#a78bfa"/>
+<path d="M38 42 L46 46 L46 50 L39 48 Z M62 42 L54 46 L54 50 L61 48 Z" fill="#22d3ee"/>
+<path d="M38 56 L50 62 L62 56 L58 68 L42 68 Z" fill="#4c1d95"/>
+<path d="M42 66 L46 74 L50 68 L54 74 L58 66" stroke="#e0f7ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M32 20 L24 6 L38 14 Z M68 20 L76 6 L62 14 Z" fill="#e9d5ff"/>
+<circle cx="30" cy="72" r="3" fill="#7ef9ff"/><circle cx="70" cy="76" r="2.4" fill="#f0abfc"/><circle cx="80" cy="46" r="2" fill="#bfdbfe"/>
+<path d="M50 84 l2.6 5 l5 2 l-5 2 l-2.6 5 l-2.6 -5 l-5 -2 l5 -2 Z" fill="#67e8f9"/>
+</svg>`,
+minidrone: `<svg viewBox="0 0 100 100" aria-hidden="true">
+<rect x="36" y="42" width="28" height="18" rx="7" fill="#93c5fd"/>
+<circle cx="50" cy="52" r="6" fill="#1e3a8a"/>
+<circle cx="50" cy="52" r="2.6" fill="#7ef9ff"/>
+<path d="M36 46 L14 34 M64 46 L86 34 M36 56 L14 68 M64 56 L86 68" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="12" cy="32" rx="12" ry="4" fill="#e0f2fe" opacity=".85"/>
+<ellipse cx="88" cy="32" rx="12" ry="4" fill="#e0f2fe" opacity=".85"/>
+<ellipse cx="12" cy="70" rx="12" ry="4" fill="#e0f2fe" opacity=".85"/>
+<ellipse cx="88" cy="70" rx="12" ry="4" fill="#e0f2fe" opacity=".85"/>
+<path d="M50 74 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 Z" fill="#7ef9ff"/>
 </svg>`
 };
 </script>
@@ -708,6 +969,7 @@ const G = {
   level: 'normal', time: 180, overtime: false, double: false, doubleShown: false,
   elixir: [5, 5], crowns: [0, 0], shake: 0,
   units: [], towers: [], projectiles: [], particles: [], popups: [], beams: [], rings: [], zaps: [], warn: [], decals: [],
+  zones: [], onlineFx: [], fxSeq: 0,
   uid: 1, player: null, enemy: null, pal: PALETTES[0],
   selected: -1, preview: null, drag: null, dragStart: null,
   aiTimer: 2, aiState: {}, stats: { played: 0 }, result: null, resultTimer: null, wakeTimer: 0,
@@ -752,6 +1014,7 @@ function startBattle(level) {
   G.elixir = [5, 5]; G.crowns = [0, 0]; G.shake = 0;
   G.units = []; G.towers = makeTowers(); G.projectiles = []; G.particles = []; G.popups = [];
   G.beams = []; G.rings = []; G.zaps = []; G.warn = []; G.decals = [];
+  G.zones = []; G.onlineFx = []; G.fxSeq = 0;
   G.uid = 1; G.selected = -1; G.preview = null; G.drag = null; G.dragStart = null;
   G.result = null; G.aiState = {}; G.stats = { played: 0 };
   G.online = false; G.onlineSkipAI = false; G.onlineGuest = false;
@@ -765,7 +1028,9 @@ function startBattle(level) {
     return { side, deck: deck.slice(), queue: q, nextPtr: 4, hand: q.slice(0, 4), next: q[4 % 8] };
   };
   G.player = mkSide(0, SAVE.deck);
-  G.enemy = mkSide(1, AI_DECKS[level]);
+  const aiDecks = AI_DECKS[level] || AI_DECKS.normal;
+  const aiDeck = Array.isArray(aiDecks[0]) ? aiDecks[Math.floor(Math.random() * aiDecks.length)] : aiDecks;
+  G.enemy = mkSide(1, aiDeck);
   G.aiTimer = level === 'easy' ? 2.2 : (level === 'normal' ? 1.4 : 0.7);
 
   G._hudT = ''; G._hudDbl = ''; G._hudCr = ''; G._hudEdbl = null; G._hudE = -1;
@@ -843,9 +1108,10 @@ function spawnCard(side, card, x, y) {
 function spawnUnit(side, def, x, y) {
   const u = {
     id: G.uid++, side, def, x, y, hp: def.hp, maxHp: def.hp, radius: def.radius,
-    deploy: def.isBuilding ? 0.7 : 1.0, atkCd: rand(0.1, 0.35), atkAnim: 0, think: 0, target: null, dead: false,
-    stun: 0, slowT: 0, flash: 0, firstHit: true, shield: def.shield || 0,
-    life: def.isBuilding ? def.life : 0, bob: rand(0, 6.28), spawnT: 0
+    deploy: def.deployT || (def.isBuilding ? 0.7 : 1.0), atkCd: rand(0.1, 0.35), atkAnim: 0, think: 0, target: null, dead: false,
+    stun: 0, slowT: 0, frozen: 0, buffT: 0, beamT: 0, beamTg: null, flash: 0, firstHit: true, shield: def.shield || 0,
+    life: def.isBuilding ? def.life : 0, bob: rand(0, 6.28), spawnT: 0,
+    spawnCd: def.spawner ? (def.spawnEvery ? def.spawnEvery * 0.6 : 1) : 0, ttl: def.ttl || 0, facId: 0
   };
   G.units.push(u);
   G.rings.push({ x, y, r: (def.radius || 0.4) * 0.9, grow: 2.0, life: 0.45, max: 0.45, color: side === 0 ? '#7ec8ff' : '#ff9aa5' });
@@ -857,6 +1123,15 @@ function castSpell(side, card, x, y) {
   if (card.id === 'meteor') {
     G.warn.push({ kind:'meteor', x, y, r: card.radius, t: card.delay + 0.55, total: card.delay + 0.55, side, dmg: card.dmg, towerDmg: card.towerDmg, done:false });
     playSound('whistle');
+  } else if (card.id === 'freeze') {
+    G.warn.push({ kind:'freeze', x, y, r: card.radius, t: card.delay, total: card.delay, side, freeze: card.freeze, done:false });
+    playSound('freezeCast');
+  } else if (card.id === 'heal') {
+    G.warn.push({ kind:'heal', x, y, r: card.radius, t: card.delay, total: card.delay, side, healTick: card.healTick, healDur: card.healDur, healEvery: card.healEvery, done:false });
+    playSound('charge');
+  } else if (card.id === 'buff') {
+    G.warn.push({ kind:'buff', x, y, r: card.radius, t: card.delay, total: card.delay, side, buffDur: card.buffDur, done:false });
+    playSound('buffCast');
   } else {
     G.warn.push({ kind:'repulsor', x, y, r: card.width, t: card.delay + 0.18, total: card.delay + 0.18, side, dmg: card.dmg, towerDmg: card.towerDmg, done:false });
     playSound('charge');
@@ -892,6 +1167,7 @@ function damageUnit(u, amt, src, opts) {
   }
   if (opts.slow) u.slowT = Math.max(u.slowT, opts.slow);
   if (opts.stun) u.stun = Math.max(u.stun, opts.stun);
+  if (opts.freeze) { u.frozen = Math.max(u.frozen || 0, opts.freeze); u.beamT = 0; u.beamTg = null; }
 }
 
 function killUnit(u, byDamage, expired) {
@@ -901,6 +1177,16 @@ function killUnit(u, byDamage, expired) {
   addSparks(u.x, u.y - 0.2, 8, c);
   G.particles.push({ x:u.x, y:u.y-0.2, vx:0, vy:0, life:0.3, max:0.3, size:u.radius*2.2, color:'rgba(255,255,255,.7)', shape:'ring' });
   playSound(expired ? 'poof' : 'die');
+  if (u.def.special === 'frostburst') {
+    const R0 = 1.9;
+    for (const e of G.units) {
+      if (e.dead || e.side === u.side) continue;
+      if (dist2(e.x, e.y, u.x, u.y) <= R0 + e.radius * 0.4) damageUnit(e, 40, null, { slow: 2.2, freeze: 0.9 });
+    }
+    G.rings.push({ x: u.x, y: u.y, r: 0.3, grow: R0 * 2.1, life: 0.45, max: 0.45, color: '#8fe8ff' });
+    addSparks(u.x, u.y - 0.2, 10, '#bfefff');
+    playSound('freeze');
+  }
 }
 
 function damageTower(tw, amt) {
@@ -995,6 +1281,7 @@ function updateGame(dt) {
   if (G.units.some(u => u.dead)) G.units = G.units.filter(u => !u.dead);
   updateProjectiles(dt);
   updateWarn(dt);
+  updateZones(dt);
   updateFx(dt);
 }
 
@@ -1049,9 +1336,65 @@ function updateWarn(dt) {
   if (G.warn.length && G.warn.some(w => w.done)) G.warn = G.warn.filter(w => !w.done);
 }
 
+function pushOnlineFx(kind, w) {
+  G.onlineFx.push({ id: ++G.fxSeq, k: kind, x: +w.x.toFixed(2), y: +w.y.toFixed(2), r: w.r });
+  if (G.onlineFx.length > 24) G.onlineFx.shift();
+}
+
+function updateZones(dt) {
+  if (!G.zones.length) return;
+  for (const z of G.zones) {
+    z.t -= dt; z.tick -= dt;
+    if (z.tick <= 0) {
+      z.tick = z.every || 0.25;
+      if (z.kind === 'heal') {
+        for (const u of G.units) {
+          if (u.dead || u.side !== z.side) continue;
+          if (dist2(u.x, u.y, z.x, z.y) > z.r + u.radius * 0.3) continue;
+          if (u.hp < u.maxHp) {
+            const amount = Math.min(u.maxHp - u.hp, z.amt || 26);
+            u.hp += amount;
+            addPop(u.x + rand(-0.2, 0.2), u.y - 0.9 - u.radius, '+' + Math.round(amount), '#7dffa0', 0.8);
+          }
+        }
+        G.particles.push({ x: z.x, y: z.y, vx: 0, vy: -0.4, life: 0.5, max: 0.5, size: z.r * 0.5, color: 'rgba(110,231,160,.55)', shape: 'ring' });
+      } else if (z.kind === 'buff') {
+        for (const u of G.units) {
+          if (u.dead || u.side !== z.side) continue;
+          if (dist2(u.x, u.y, z.x, z.y) > z.r + u.radius * 0.3) continue;
+          u.buffT = Math.max(u.buffT || 0, 0.45);
+        }
+      }
+    }
+  }
+  if (G.zones.some(z => z.t <= 0)) G.zones = G.zones.filter(z => z.t > 0);
+}
+
 function triggerSpell(w) {
   const enemy = 1 - w.side;
-  if (w.kind === 'meteor') {
+  if (w.kind === 'freeze') {
+    for (const u of G.units) {
+      if (!u.dead && u.side === enemy && dist2(u.x, u.y, w.x, w.y) <= w.r + u.radius * 0.4) damageUnit(u, 0, null, { freeze: w.freeze, slow: w.freeze });
+    }
+    for (const tw of G.towers) {
+      if (tw.alive && tw.side === enemy && dist2(tw.x, tw.y, w.x, w.y) <= w.r + tw.radius * 0.5) { tw.frozen = Math.max(tw.frozen || 0, w.freeze); }
+    }
+    G.rings.push({ x: w.x, y: w.y, r: w.r * 0.3, grow: w.r * 1.8, life: 0.6, max: 0.6, color: '#8fe8ff' });
+    for (let i = 0; i < 10; i++) { const a = rand(0, 6.283), rd = rand(0.3, w.r); addSparks(w.x + Math.cos(a) * rd, w.y + Math.sin(a) * rd, 2, '#dff8ff'); }
+    addPop(w.x, w.y - 1.2, '동결!', '#9fe8ff', 1.05);
+    playSound('freeze');
+    pushOnlineFx('freeze', w);
+  } else if (w.kind === 'heal') {
+    G.zones.push({ kind: 'heal', x: w.x, y: w.y, r: w.r, t: w.healDur, total: w.healDur, tick: 0, amt: w.healTick, side: w.side, every: w.healEvery || 0.25 });
+    G.rings.push({ x: w.x, y: w.y, r: w.r * 0.4, grow: w.r * 1.6, life: 0.55, max: 0.55, color: '#6ee7a0' });
+    playSound('heal');
+    pushOnlineFx('heal', w);
+  } else if (w.kind === 'buff') {
+    G.zones.push({ kind: 'buff', x: w.x, y: w.y, r: w.r, t: w.buffDur, total: w.buffDur, tick: 0, side: w.side, every: 0.2 });
+    G.rings.push({ x: w.x, y: w.y, r: w.r * 0.4, grow: w.r * 1.6, life: 0.55, max: 0.55, color: '#ffd23f' });
+    playSound('buff');
+    pushOnlineFx('buff', w);
+  } else if (w.kind === 'meteor') {
     for (const u of G.units) {
       if (!u.dead && u.side === enemy && dist2(u.x, u.y, w.x, w.y) <= w.r + u.radius * 0.4) damageUnit(u, w.dmg, null, {});
     }
@@ -1082,6 +1425,7 @@ function updateTower(tw, dt) {
   if (!tw.alive) return;
   if (tw.flash > 0) tw.flash -= dt;
   if (tw.recoil > 0) tw.recoil -= dt;
+  if (tw.frozen > 0) { tw.frozen -= dt; return; }
   if (!tw.active) return;
   tw.atkCd -= dt;
   tw.think -= dt;
@@ -1180,11 +1524,28 @@ function updateUnit(u, dt) {
   if (u.atkAnim > 0) u.atkAnim = Math.max(0, u.atkAnim - dt);
   if (u.spawnT < 0.5) u.spawnT += dt;
   if (u.deploy > 0) { u.deploy -= dt; return; }
+  if (u.buffT > 0) u.buffT -= dt;
+  if (u.frozen > 0) { u.frozen -= dt; u.beamT = 0; u.beamTg = null; return; }
   if (u.slowT > 0) u.slowT -= dt;
   if (u.stun > 0) { u.stun -= dt; return; }
+  if (u.ttl > 0) { u.ttl -= dt; if (u.ttl <= 0) { killUnit(u, false, true); return; } }
   if (u.def.isBuilding) {
     u.life -= dt;
     if (u.life <= 0) { killUnit(u, false, true); return; }
+  }
+  if (u.def.spawner) {
+    u.spawnCd -= dt;
+    if (u.spawnCd <= 0) {
+      let cnt = 0;
+      for (const x of G.units) if (!x.dead && x.facId === u.id) cnt++;
+      if (cnt < (u.def.maxSpawn || 4)) {
+        const su = spawnUnit(u.side, CARDS[u.def.spawner], clamp(u.x + rand(-0.6, 0.6), 1, FW - 1), clamp(u.y + rand(-0.5, 0.8), 1, FH - 1));
+        su.facId = u.id; su.deploy = 0.25;
+        u.spawnCd = u.def.spawnEvery;
+        u.atkAnim = 0.3;
+        playSound('drone');
+      } else u.spawnCd = 0.5;
+    }
   }
   u.think -= dt;
   if (u.think <= 0 || !isTargetValid(u)) {
@@ -1192,18 +1553,18 @@ function updateUnit(u, dt) {
     u.think = 0.28 + Math.random() * 0.14;
   }
   const tg = u.target;
-  if (!tg) return;
+  if (!tg) { if (u.beamT) { u.beamT = 0; u.beamTg = null; } return; }
   const reach = u.def.range + (tg.radius || 0) + u.radius * 0.4;
   const d = dist2(u.x, u.y, tg.x, tg.y);
   if (d <= reach) {
     u.atkCd -= dt;
     if (u.atkCd <= 0) {
       doAttack(u, tg);
-      u.atkCd = u.def.hitSpeed;
+      u.atkCd = u.def.hitSpeed / (u.buffT > 0 ? 1.35 : 1);
       u.atkAnim = 0.3;
     }
   } else if (u.def.speed > 0) {
-    const sp = u.def.speed * (u.slowT > 0 ? 0.6 : 1) * dt;
+    const sp = u.def.speed * (u.slowT > 0 ? 0.6 : 1) * (u.buffT > 0 ? 1.3 : 1) * dt;
     moveUnit(u, tg, sp);
   }
 }
@@ -1233,6 +1594,29 @@ function doAttack(u, tg) {
       if (d.special === 'thunder') damageUnit(tg, 0, u, { stun: 0.55 });
     }
     if (d.special !== 'thunder') addSparks(tg.x, tg.y - 0.2, 3, '#ffe17a');
+  } else if (d.atk === 'inferno') {
+    if (u.beamTg !== tg) { u.beamTg = tg; u.beamT = 0; }
+    const ramp = Math.min(d.dmgMax, d.dmg + d.ramp * (u.beamT / d.hitSpeed));
+    u.beamT += d.hitSpeed;
+    const frac = clamp((ramp - d.dmg) / Math.max(1, d.dmgMax - d.dmg), 0, 1);
+    addBeam(u.x, u.y - 1.05, tg.x, tg.y - 0.15, 0.3, frac > 0.65 ? '#ffe066' : '#ff7a1f', 0.14 + frac * 0.46);
+    addSparks(tg.x, tg.y - 0.2, 1 + Math.round(frac * 3), frac > 0.5 ? '#ffe066' : '#ff9a3c');
+    if (isTower) damageTower(tg, ramp); else damageUnit(tg, ramp, u, {});
+    if (frac > 0.4) G.particles.push({ x: tg.x, y: tg.y - 0.2, vx: 0, vy: -0.5, life: 0.35, max: 0.35, size: 0.25 + frac * 0.4, color: 'rgba(255,140,40,.6)', shape: 'ring' });
+    throttleSound('inferno', 180);
+  } else if (d.atk === 'breath') {
+    addBeam(u.x, u.y - 0.4, tg.x, tg.y - 0.2, 0.34, '#a78bfa', 0.5);
+    addBeam(u.x, u.y - 0.4, tg.x, tg.y - 0.2, 0.26, '#67e8f9', 0.22);
+    G.rings.push({ x: tg.x, y: tg.y, r: 0.4, grow: (d.splash || 1.8) * 1.7, life: 0.4, max: 0.4, color: '#c4b5fd' });
+    addSparks(tg.x, tg.y - 0.2, 10, '#c4b5fd');
+    if (isTower) damageTower(tg, d.dmg); else damageUnit(tg, d.dmg, u, {});
+    for (const e of G.units) {
+      if (e.dead || e.side === u.side || e === tg) continue;
+      if (dist2(e.x, e.y, tg.x, tg.y) <= (d.splash || 1.8) + e.radius * 0.3) damageUnit(e, d.dmg * 0.7, u, {});
+    }
+    if (!isTower) for (const tw of G.towers) if (tw.alive && tw.side !== u.side && tw !== tg && dist2(tw.x, tw.y, tg.x, tg.y) <= (d.splash || 1.8) + tw.radius * 0.3) damageTower(tw, d.dmg * 0.5);
+    G.shake = Math.max(G.shake, 0.18);
+    throttleSound('breath', 220);
   } else if (d.atk === 'beam') {
     addBeam(u.x, u.y - 0.35, tg.x, tg.y - 0.2, 0.2, '#7ef9ff', 0.2);
     addSparks(tg.x, tg.y - 0.2, 3, '#9ff7ff');
@@ -1254,7 +1638,7 @@ function doAttack(u, tg) {
       dmg: d.dmg, side: u.side, splash: d.splash || 0, slow: d.slow || 0, stun: d.stun || 0,
       kind: d.proj || 'orb', owner: u
     });
-    throttleSound(d.proj === 'rocket' ? 'launch' : (d.proj === 'web' ? 'web' : 'cast2'), 110);
+    throttleSound(d.proj === 'rocket' || d.proj === 'missile' ? 'launch' : (d.proj === 'web' ? 'web' : (d.proj === 'fireball' ? 'fire' : (d.proj === 'frost' ? 'frostShot' : 'cast2'))), 110);
   }
 }
 
@@ -1326,7 +1710,7 @@ function projHit(p) {
     if (targetOk(p.target) && ('alive' in p.target) && dist2(p.target.x, p.target.y, p.x, p.y) <= p.splash + p.target.radius) {
       damageTower(p.target, p.dmg);
     }
-    addExplosion(p.x, p.y, Math.min(1.6, p.splash), p.kind === 'orb' ? '#c084fc' : '#ff8f3f', 7);
+    addExplosion(p.x, p.y, Math.min(1.7, p.splash), p.kind === 'orb' ? '#c084fc' : (p.kind === 'frost' ? '#8fe8ff' : (p.kind === 'fireball' ? '#ff6a1f' : (p.kind === 'missile' ? '#ffb347' : '#ff8f3f'))), p.kind === 'missile' ? 12 : 7);
     throttleSound(p.kind === 'orb' ? 'pop' : 'explode', 90);
   } else {
     if (targetOk(p.target) && dist2(p.target.x, p.target.y, p.x, p.y) < 1.7) {
@@ -1337,7 +1721,7 @@ function projHit(p) {
       for (const u of G.units) if (!u.dead && u.side !== p.side) { const d = dist2(u.x, u.y, p.x, p.y); if (d < bd) { bd = d; best = u; } }
       if (best) damageUnit(best, p.dmg, p.owner, { slow: p.slow, stun: p.stun });
     }
-    addSparks(p.x, p.y, 3, p.kind === 'web' ? '#d8ffb0' : '#ffe17a');
+    addSparks(p.x, p.y, 3, p.kind === 'web' ? '#d8ffb0' : (p.kind === 'frost' ? '#bff0ff' : '#ffe17a'));
   }
 }
 
@@ -1367,6 +1751,12 @@ function updateAI(dt) {
     const i = afford[Math.floor(Math.random() * afford.length)];
     const c = CARDS[ai.hand[i]];
     if (c.type === 'spell') {
+      if (c.id === 'heal' || c.id === 'buff') {
+        const own = G.units.filter(u => !u.dead && u.side === 1);
+        const cent = own.length ? own[Math.floor(Math.random() * own.length)] : null;
+        if (cent && playCard(1, i, clamp(cent.x, 1, 17), clamp(cent.y, 1, 30))) return;
+        return;
+      }
       const t = threats.length ? threats[Math.floor(Math.random() * threats.length)] : null;
       if (t) { if (playCard(1, i, clamp(t.x, 1, 17), clamp(t.y, 1, 31))) return; }
       return;
@@ -1385,18 +1775,43 @@ function updateAI(dt) {
       const c = CARDS[ai.hand[i]];
       let score = 0, pos = null;
       if (c.type === 'spell') {
-        let hitCnt = 0, hp = 0;
-        for (const t of threats) {
-          if (c.id === 'meteor') { if (dist2(t.x, t.y, cx, cy) <= c.radius) { hitCnt++; hp += t.hp; } }
-          else { if (Math.abs(t.x - cx) <= c.width) { hitCnt++; hp += t.hp; } }
+        if (c.id === 'freeze') {
+          let hitCnt = 0;
+          for (const t of threats) if (dist2(t.x, t.y, cx, cy) <= c.radius) hitCnt++;
+          if (hitCnt >= 2) score = 55 + hitCnt * 8;
+          else if (hitCnt === 1 && hpSum > 1200) score = 28;
+          pos = { x: clamp(cx, 1, 17), y: clamp(cy, 1, 31) };
+        } else if (c.id === 'heal') {
+          const hurt = G.units.filter(o => !o.dead && o.side === 1 && o.hp < o.maxHp * 0.62 && dist2(o.x, o.y, cx, cy) < 4.5);
+          if (hurt.length >= 2) score = 34 + hurt.length * 5;
+          else if (hurt.length === 1 && hurt[0].hp < hurt[0].maxHp * 0.45) score = 18;
+          pos = { x: clamp(hurt.length ? hurt[0].x : cx, 1, 17), y: clamp(hurt.length ? hurt[0].y : cy, 1, 31) };
+        } else if (c.id === 'buff') {
+          const mine = G.units.filter(o => !o.dead && o.side === 1 && !o.def.isBuilding && dist2(o.x, o.y, cx, cy) < 3.2);
+          if (mine.length >= 2) score = 40 + mine.length * 4;
+          pos = { x: clamp(cx, 1, 17), y: clamp(cy, 1, 31) };
+        } else {
+          let hitCnt = 0, hp = 0;
+          for (const t of threats) {
+            if (c.id === 'meteor') { if (dist2(t.x, t.y, cx, cy) <= c.radius) { hitCnt++; hp += t.hp; } }
+            else { if (Math.abs(t.x - cx) <= c.width) { hitCnt++; hp += t.hp; } }
+          }
+          if (hitCnt >= 3) score = 60 + hp / 60;
+          else if (hitCnt === 2) score = 25 + hp / 100;
+          else if (hitCnt === 1 && c.id === 'meteor' && hp > 1200) score = 30;
+          pos = c.id === 'meteor' ? { x: clamp(cx, 1, 17), y: clamp(cy, 1, 31) } : { x: clamp(cx, 1.4, 16.6), y: 10 };
         }
-        if (hitCnt >= 3) score = 60 + hp / 60;
-        else if (hitCnt === 2) score = 25 + hp / 100;
-        else if (hitCnt === 1 && c.id === 'meteor' && hp > 1200) score = 30;
-        pos = c.id === 'meteor' ? { x: clamp(cx, 1, 17), y: clamp(cy, 1, 31) } : { x: clamp(cx, 1.4, 16.6), y: 10 };
       } else if (c.isBuilding) {
-        score = 30 + (threats.length >= 3 ? 25 : 0);
-        pos = { x: clamp(cx, 3.5, 14.5), y: clamp(cy - 3.5, 3.8, 12.5) };
+        if (c.id === 'dronefac') {
+          score = 14 + (threats.length >= 2 ? 10 : 0) + (elix >= 8 ? 20 : 0);
+          pos = { x: 9, y: 7.2 };
+        } else if (c.id === 'inferno') {
+          score = 46 + (hpSum > 1400 ? 22 : 0) + (threats.some(t => t.hp >= 1300) ? 18 : 0);
+          pos = { x: clamp(cx, 2.5, 15.5), y: clamp(cy - 2.8, 4.6, 12.8) };
+        } else {
+          score = 30 + (threats.length >= 3 ? 25 : 0);
+          pos = { x: clamp(cx, 3.5, 14.5), y: clamp(cy - 3.5, 3.8, 12.5) };
+        }
       } else {
         if (c.targets === 'ground' && groundCnt === 0 && flyCnt > 0) score = 0;
         else {
@@ -1408,6 +1823,11 @@ function updateAI(dt) {
           if (c.special === 'ambush' && (threats.length === 1 || hpSum < 1200)) score += 14;
           if (c.id === 'spider' && threats.some(t => t.def.speed > 2.5)) score += 10;
           if (c.id === 'ant' && threats.length <= 2) score += 12;
+          if (c.id === 'firemage' && threats.length >= 3) score += 22;
+          if (c.id === 'icewiz' && threats.length >= 2) score += 10;
+          if (c.id === 'frostgolem') score += (threats.length >= 1 ? 8 : 0);
+          if (c.id === 'titanmecha') score += 24;
+          if (c.id === 'cosmicdragon') score += 24;
           score += (elix - c.cost) * 1.5;
           const tw = pickThreatTower(cx);
           const px = clamp((cx + tw.x) / 2 + (cx - tw.x) * 0.25, 2.2, 15.8);
@@ -1443,14 +1863,40 @@ function updateAI(dt) {
   }
   const bx = BRIDGE_X[lane];
   const troops = afford.filter(i => CARDS[ai.hand[i]].type !== 'spell');
+  const isSupport = (c) => c.type === 'spell' && (c.id === 'heal' || c.id === 'buff');
+
+  /* ---- 아군 푸시 지원: 전진한 아군 뭉침에 힐/버프/프리즈 ---- */
+  const push = G.units.filter(u => !u.dead && u.side === 1 && !u.def.isBuilding && u.y < 13.5);
+  if (push.length >= 1) {
+    let px = 0, py = 0;
+    for (const u of push) { px += u.x; py += u.y; }
+    px /= push.length; py /= push.length;
+    for (const i of afford) {
+      const c = CARDS[ai.hand[i]];
+      if (c.id === 'heal' && (push.length >= 2 || push.some(u => u.maxHp >= 1300)) && push.some(u => u.hp < u.maxHp * 0.78)) {
+        if (playCard(1, i, clamp(px, 1.2, 16.8), clamp(py, 1.2, 30))) return;
+      }
+      if (c.id === 'buff' && push.length >= 2) {
+        if (playCard(1, i, clamp(px, 1.2, 16.8), clamp(py, 1.2, 30))) return;
+      }
+      if (c.id === 'freeze') {
+        const et = G.towers.filter(t => t.alive && t.side === 0).sort((a, b) => dist2(a.x, a.y, push[0].x, push[0].y) - dist2(b.x, b.y, push[0].x, push[0].y))[0];
+        if (et && dist2(et.x, et.y, push[0].x, push[0].y) < 5.2 && playCard(1, i, clamp(et.x, 1, 17), clamp(et.y, 1, 31))) return;
+      }
+    }
+  }
 
   if (elix >= 9.2) {
-    const pick = afford.slice().sort((a, b) => CARDS[ai.hand[b]].cost - CARDS[ai.hand[a]].cost)[0];
+    const pool = afford.filter(i => !isSupport(CARDS[ai.hand[i]]));
+    const pick = (pool.length ? pool : afford).slice().sort((a, b) => CARDS[ai.hand[b]].cost - CARDS[ai.hand[a]].cost)[0];
     const c = CARDS[ai.hand[pick]];
     if (c.type === 'spell') {
-      if (playCard(1, pick, clamp(bx + rand(-1.5, 1.5), 2, 16), 18.5)) return;
+      if (c.id === 'freeze') {
+        const et = G.towers.filter(t => t.alive && t.side === 0 && t.kind === 'princess').sort((a, b) => a.hp - b.hp)[0];
+        if (et && playCard(1, pick, clamp(et.x, 1, 17), clamp(et.y, 1, 31))) return;
+      } else if (playCard(1, pick, clamp(bx + rand(-1.5, 1.5), 2, 16), 18.5)) return;
     } else {
-      const back = c.hp >= 1400 || c.isBuilding;
+      const back = c.hp >= 1400 || c.isBuilding || c.id === 'dronefac';
       if (playCard(1, pick, clamp(bx + rand(-1, 1), 2.5, 15.5), back ? rand(5.2, 6.4) : rand(11.8, 13.2))) return;
     }
     return;
@@ -1756,6 +2202,17 @@ function drawTower(ctx, tw, t) {
     ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.7, tw.flash * 4.5) + ')';
     rr(ctx, tw.x - r * 0.82 - rec, tw.y - h, r * 1.64, h + 0.05, 0.12); ctx.fill();
   }
+  if (tw.frozen > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.62;
+    ctx.fillStyle = 'rgba(159,232,255,0.55)';
+    rr(ctx, tw.x - r * 0.95, tw.y - h - 0.62, r * 1.9, h + 0.95, 0.16); ctx.fill();
+    ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 0.08;
+    rr(ctx, tw.x - r * 0.95, tw.y - h - 0.62, r * 1.9, h + 0.95, 0.16); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.06;
+    ctx.beginPath(); ctx.moveTo(tw.x - r * 0.4, tw.y - h + 0.2); ctx.lineTo(tw.x + r * 0.3, tw.y - h * 0.5); ctx.lineTo(tw.x - r * 0.2, tw.y - h * 0.3); ctx.stroke();
+    ctx.restore();
+  }
   const by = tw.side === 1 ? tw.y + 0.64 : tw.y - h - (tw.kind === 'king' ? 1.22 : 0.85);
   drawHpBar(ctx, tw.x, by, r * 2.0, 0.25, pct, team.bar);
 }
@@ -1803,6 +2260,29 @@ function drawUnit(ctx, u, t) {
       const a = t * 6 + i * 2.1;
       ctx.beginPath(); ctx.arc(u.x + Math.cos(a) * r * 0.9, u.y + fy - r * 1.6 + Math.sin(a) * 0.14, 0.07, 0, 6.283); ctx.fill();
     }
+  }
+  if (u.frozen > 0) {
+    const fw = r * 2.2, fh = r * 2.6;
+    const fx0 = u.x - fw / 2, fy0 = u.y + fy - fh * 0.62;
+    ctx.save();
+    ctx.globalAlpha = 0.62;
+    ctx.fillStyle = 'rgba(159,232,255,0.55)';
+    rr(ctx, fx0, fy0, fw, fh, r * 0.45); ctx.fill();
+    ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 0.07;
+    rr(ctx, fx0, fy0, fw, fh, r * 0.45); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 0.05;
+    ctx.beginPath(); ctx.moveTo(u.x - r * 0.45, fy0 + fh * 0.2); ctx.lineTo(u.x + r * 0.25, fy0 + fh * 0.55); ctx.lineTo(u.x - r * 0.2, fy0 + fh * 0.72); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(u.x + r * 0.5, fy0 + fh * 0.25, 0.06, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+  if (u.buffT > 0) {
+    ctx.strokeStyle = 'rgba(255,210,63,' + (0.55 + 0.3 * Math.sin(t * 10 + u.bob)) + ')';
+    ctx.lineWidth = 0.09;
+    ctx.beginPath(); ctx.ellipse(u.x, u.y + 0.16, r * 1.25, r * 0.55, 0, 0, 6.283); ctx.stroke();
+    ctx.fillStyle = '#ffe066';
+    const ay = u.y + fy - Math.max(0.72, r * 1.42) - 0.52;
+    ctx.beginPath(); ctx.moveTo(u.x, ay - 0.16); ctx.lineTo(u.x + 0.14, ay + 0.05); ctx.lineTo(u.x - 0.14, ay + 0.05); ctx.closePath(); ctx.fill();
   }
   // hp bar
   const bw = Math.max(0.72, r * 2.3), bh = 0.15;
@@ -2113,6 +2593,148 @@ function drawHeroBody(ctx, def, t, u) {
       ctx.beginPath(); ctx.moveTo(0.22, -1.05); ctx.lineTo(0.55, -1.25); ctx.lineTo(0.75, -1.05); ctx.lineTo(1.0, -1.2); ctx.stroke();
       break;
     }
+    /* ================= v2.0 신규 히어로 스프라이트 ================= */
+    case 'icewiz': {
+      ctx.fillStyle = '#1f5fd0';
+      ctx.beginPath(); ctx.moveTo(-0.85, 1.0); ctx.lineTo(-0.5, -0.2); ctx.lineTo(0.5, -0.2); ctx.lineTo(0.85, 1.0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#bfeaff';
+      ctx.beginPath(); ctx.moveTo(-0.14, -0.1); ctx.lineTo(0.14, -0.1); ctx.lineTo(0.2, 0.95); ctx.lineTo(-0.2, 0.95); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(0, -0.72, 0.5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#dff3ff'; ctx.beginPath(); ctx.arc(0, -0.68, 0.33, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#0b3b8c'; ctx.fillRect(-0.18, -0.74, 0.1, 0.1); ctx.fillRect(0.08, -0.74, 0.1, 0.1);
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath(); ctx.moveTo(0, -1.42); ctx.lineTo(0.26, -1.05); ctx.lineTo(-0.26, -1.05); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#8d5524'; ctx.lineWidth = 0.14; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0.72, 0.95); ctx.lineTo(0.88, -0.6); ctx.stroke();
+      const og = 0.26 + 0.03 * Math.sin(t * 7);
+      ctx.fillStyle = 'rgba(127,227,255,0.45)'; ctx.beginPath(); ctx.arc(0.9, -0.85, og, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#dff8ff'; ctx.beginPath(); ctx.arc(0.9, -0.85, og * 0.6, 0, 6.283); ctx.fill();
+      break;
+    }
+    case 'frostgolem': {
+      ctx.fillStyle = '#2f6fb0'; rr(ctx, -0.78, 0.35, 1.56, 0.9, 0.22); ctx.fill();
+      ctx.fillStyle = '#7fd0f5'; rr(ctx, -0.82, -0.55, 1.64, 1.0, 0.3); ctx.fill();
+      ctx.fillStyle = '#d7f5ff'; rr(ctx, -0.58, -0.45, 0.6, 0.4, 0.14); ctx.fill();
+      ctx.fillStyle = '#8fdcff'; ctx.beginPath(); ctx.arc(-0.95, -0.2, 0.36, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.95, -0.2, 0.36, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#e8fbff';
+      ctx.beginPath(); ctx.moveTo(-1.15, -0.45); ctx.lineTo(-0.95, -1.0); ctx.lineTo(-0.72, -0.4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(1.15, -0.45); ctx.lineTo(0.95, -1.0); ctx.lineTo(0.72, -0.4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#a5e3ff'; rr(ctx, -0.45, -1.25, 0.9, 0.7, 0.2); ctx.fill();
+      ctx.fillStyle = '#0b2f5c'; rr(ctx, -0.3, -1.08, 0.24, 0.14, 0.05); ctx.fill(); rr(ctx, 0.06, -1.08, 0.24, 0.14, 0.05); ctx.fill();
+      ctx.fillStyle = '#9ff3ff'; ctx.fillRect(-0.24, -1.04, 0.1, 0.07); ctx.fillRect(0.12, -1.04, 0.1, 0.07);
+      ctx.fillStyle = '#e8fbff'; ctx.beginPath(); ctx.moveTo(0, -1.62); ctx.lineTo(0.2, -1.3); ctx.lineTo(-0.2, -1.3); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'inferno': {
+      ctx.fillStyle = '#4b5563'; rr(ctx, -0.9, 0.15, 1.8, 0.9, 0.16); ctx.fill();
+      ctx.fillStyle = '#6b7280'; rr(ctx, -0.75, -0.25, 1.5, 0.5, 0.14); ctx.fill();
+      ctx.fillStyle = '#374151'; rr(ctx, -0.5, -0.95, 1.0, 0.8, 0.2); ctx.fill();
+      ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.arc(0, -0.55, 0.3, 0, 6.283); ctx.fill();
+      const gl = 0.5 + 0.4 * Math.sin(t * 12);
+      ctx.fillStyle = 'rgba(255,179,71,' + (0.6 + 0.4 * gl) + ')'; ctx.beginPath(); ctx.arc(0, -0.55, 0.2, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(0, -0.55, 0.1, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ff8a1f'; rr(ctx, -0.7, 0.4, 0.34, 0.4, 0.08); ctx.fill(); rr(ctx, 0.36, 0.4, 0.34, 0.4, 0.08); ctx.fill();
+      ctx.fillStyle = 'rgba(255,120,31,' + (0.55 + 0.3 * Math.sin(t * 14)) + ')';
+      ctx.beginPath(); ctx.moveTo(-0.2, -0.9); ctx.lineTo(0, -1.45 - 0.12 * gl); ctx.lineTo(0.2, -0.9); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'firemage': {
+      ctx.fillStyle = '#b71c1c';
+      ctx.beginPath(); ctx.moveTo(-0.88, 1.0); ctx.lineTo(-0.5, -0.2); ctx.lineTo(0.5, -0.2); ctx.lineTo(0.88, 1.0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff6a1f';
+      ctx.beginPath(); ctx.moveTo(-0.2, 0.0); ctx.lineTo(0.2, 0.0); ctx.lineTo(0.34, 0.95); ctx.lineTo(-0.34, 0.95); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(0, -0.68, 0.46, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffe0b2'; ctx.beginPath(); ctx.arc(0, -0.62, 0.32, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#3b1408'; ctx.fillRect(-0.16, -0.68, 0.09, 0.09); ctx.fillRect(0.07, -0.68, 0.09, 0.09);
+      const fr = 0.24 + 0.05 * Math.sin(t * 9 + u.bob);
+      ctx.fillStyle = 'rgba(255,140,40,0.4)'; ctx.beginPath(); ctx.arc(0.82, -0.25, fr * 1.5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(0.82, -0.25, fr, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(0.82, -0.25, fr * 0.45, 0, 6.283); ctx.fill();
+      break;
+    }
+    case 'bomber': {
+      ctx.fillStyle = '#2f8f8f'; rr(ctx, -0.62, -0.05, 1.24, 1.05, 0.34); ctx.fill();
+      ctx.fillStyle = '#5fc7c7'; rr(ctx, -0.62, -0.05, 1.24, 0.32, 0.16); ctx.fill();
+      ctx.fillStyle = '#7fe0e0'; ctx.beginPath(); ctx.arc(0, -0.5, 0.52, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#0f2a3a'; rr(ctx, -0.38, -0.64, 0.76, 0.28, 0.1); ctx.fill();
+      ctx.fillStyle = '#7ef9ff'; ctx.beginPath(); ctx.arc(-0.16, -0.5, 0.08, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(0.16, -0.5, 0.08, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(0.78, 0.34, 0.36, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 0.08; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0.86, 0.02); ctx.quadraticCurveTo(1.05, -0.25, 1.22, -0.2); ctx.stroke();
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(1.24, -0.22, 0.12 + 0.03 * Math.sin(t * 20), 0, 6.283); ctx.fill();
+      break;
+    }
+    case 'dronefac': {
+      ctx.fillStyle = '#4b5563'; rr(ctx, -0.95, -0.15, 1.9, 1.1, 0.16); ctx.fill();
+      ctx.fillStyle = '#6b7280'; rr(ctx, -1.05, -0.5, 2.1, 0.45, 0.14); ctx.fill();
+      ctx.fillStyle = '#111827'; rr(ctx, -0.52, 0.05, 1.04, 0.5, 0.1); ctx.fill();
+      const bl = 0.5 + 0.5 * Math.sin(t * 5);
+      ctx.fillStyle = 'rgba(245,158,11,' + (0.55 + 0.45 * bl) + ')'; rr(ctx, -0.42, 0.16, 0.84, 0.16, 0.06); ctx.fill();
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(-0.5, -0.32, 0.1, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.5, -0.32, 0.1, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.06;
+      ctx.beginPath(); ctx.moveTo(0, -0.5); ctx.lineTo(0, -0.95); ctx.stroke();
+      ctx.fillStyle = '#7ef9ff'; ctx.beginPath(); ctx.arc(0, -1.0, 0.1, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#374151'; rr(ctx, -0.7, 0.72, 1.4, 0.2, 0.08); ctx.fill();
+      break;
+    }
+    case 'titanmecha': {
+      ctx.fillStyle = '#334155'; rr(ctx, -0.85, 0.35, 1.7, 0.9, 0.24); ctx.fill();
+      ctx.fillStyle = '#475569'; rr(ctx, -0.75, 0.65, 0.55, 0.6, 0.14); ctx.fill(); rr(ctx, 0.2, 0.65, 0.55, 0.6, 0.14); ctx.fill();
+      ctx.fillStyle = '#64748b'; rr(ctx, -0.82, -0.65, 1.64, 1.15, 0.28); ctx.fill();
+      ctx.fillStyle = '#ffd23f'; rr(ctx, -0.45, -0.5, 0.9, 0.5, 0.14); ctx.fill();
+      ctx.fillStyle = '#e3f9ff'; ctx.beginPath(); ctx.arc(0, -0.25, 0.22, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -0.25, 0.11, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#475569'; rr(ctx, -1.28, -0.95, 0.5, 0.72, 0.14); ctx.fill(); rr(ctx, 0.78, -0.95, 0.5, 0.72, 0.14); ctx.fill();
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-1.03, -1.0, 0.12, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(1.03, -1.0, 0.12, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#94a3b8'; rr(ctx, -0.46, -1.5, 0.92, 0.62, 0.18); ctx.fill();
+      ctx.fillStyle = '#0f172a'; rr(ctx, -0.34, -1.26, 0.68, 0.2, 0.08); ctx.fill();
+      const vis = 0.75 + 0.25 * Math.sin(t * 8);
+      ctx.fillStyle = 'rgba(255,77,90,' + vis + ')';
+      ctx.beginPath(); ctx.moveTo(-0.3, -1.16); ctx.lineTo(-0.08, -1.16); ctx.lineTo(-0.3, -1.1); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.3, -1.16); ctx.lineTo(0.08, -1.16); ctx.lineTo(0.3, -1.1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(0, -1.72); ctx.lineTo(0.16, -1.46); ctx.lineTo(-0.16, -1.46); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'cosmicdragon': {
+      const flap = Math.sin(t * 7 + u.bob) * 0.3;
+      ctx.fillStyle = '#7c3aed';
+      ctx.beginPath(); ctx.moveTo(-0.3, -0.2); ctx.lineTo(-1.9, -0.7 + flap); ctx.lineTo(-1.6, 0.5 + flap * 0.5); ctx.lineTo(-0.4, 0.35); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.3, -0.2); ctx.lineTo(1.9, -0.7 + flap); ctx.lineTo(1.6, 0.5 + flap * 0.5); ctx.lineTo(0.4, 0.35); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#5b21b6';
+      ctx.beginPath(); ctx.moveTo(-0.4, -0.1); ctx.lineTo(-1.5, -0.4 + flap * 0.6); ctx.lineTo(-1.3, 0.25 + flap * 0.3); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.4, -0.1); ctx.lineTo(1.5, -0.4 + flap * 0.6); ctx.lineTo(1.3, 0.25 + flap * 0.3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.ellipse(0, 0.25, 0.72, 0.85, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#c4b5fd'; ctx.beginPath(); ctx.ellipse(0, 0.45, 0.4, 0.45, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.arc(0, -0.75, 0.55, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#e9d5ff';
+      ctx.beginPath(); ctx.moveTo(-0.42, -1.1); ctx.lineTo(-0.7, -1.65); ctx.lineTo(-0.18, -1.22); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.42, -1.1); ctx.lineTo(0.7, -1.65); ctx.lineTo(0.18, -1.22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath(); ctx.moveTo(-0.36, -0.85); ctx.lineTo(-0.1, -0.78); ctx.lineTo(-0.1, -0.66); ctx.lineTo(-0.34, -0.72); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.36, -0.85); ctx.lineTo(0.1, -0.78); ctx.lineTo(0.1, -0.66); ctx.lineTo(0.34, -0.72); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(0, -0.42, 0.26, 0.13, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#e0f7ff'; ctx.beginPath(); ctx.moveTo(-0.18, -0.5); ctx.lineTo(-0.1, -0.34); ctx.lineTo(-0.02, -0.5); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.02, -0.5); ctx.lineTo(0.1, -0.34); ctx.lineTo(0.18, -0.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(103,232,249,' + (0.5 + 0.4 * Math.sin(t * 6)) + ')';
+      ctx.beginPath(); ctx.arc(-0.7, 0.7, 0.09, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.75, -0.4, 0.08, 0, 6.283); ctx.fill();
+      break;
+    }
+    case 'minidrone': {
+      const spin = Math.sin(t * 30 + u.bob) * 0.6;
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.14; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-0.4, 0); ctx.lineTo(-1.1, -0.2 + spin * 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.4, 0); ctx.lineTo(1.1, -0.2 + spin * 0.2); ctx.stroke();
+      ctx.fillStyle = 'rgba(224,242,254,0.8)';
+      ctx.beginPath(); ctx.ellipse(-1.15, -0.25 + spin * 0.2, 0.36, 0.09, 0, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(1.15, -0.25 + spin * 0.2, 0.36, 0.09, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#93c5fd'; rr(ctx, -0.62, -0.32, 1.24, 0.64, 0.26); ctx.fill();
+      ctx.fillStyle = '#1e3a8a'; ctx.beginPath(); ctx.arc(0, 0, 0.22, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#7ef9ff'; ctx.beginPath(); ctx.arc(0, 0, 0.1, 0, 6.283); ctx.fill();
+      break;
+    }
     default: {
       ctx.fillStyle = '#888'; ctx.beginPath(); ctx.arc(0, -0.3, 0.7, 0, 6.283); ctx.fill();
     }
@@ -2144,6 +2766,25 @@ function drawProjectiles(ctx) {
       ctx.fillStyle = '#cfd8dc'; rr(ctx, -0.32, -0.11, 0.6, 0.22, 0.08); ctx.fill();
       ctx.fillStyle = '#ff7043'; ctx.beginPath(); ctx.moveTo(0.28, -0.1); ctx.lineTo(0.46, 0); ctx.lineTo(0.28, 0.1); ctx.closePath(); ctx.fill();
       ctx.restore();
+    } else if (p.kind === 'frost') {
+      ctx.fillStyle = 'rgba(143,232,255,0.4)'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.4, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#dff8ff'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.22, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#7fe3ff'; ctx.lineWidth = 0.05;
+      ctx.beginPath(); ctx.moveTo(p.x - 0.3, p.y); ctx.lineTo(p.x + 0.3, p.y); ctx.moveTo(p.x, p.y - 0.3); ctx.lineTo(p.x, p.y + 0.3); ctx.stroke();
+    } else if (p.kind === 'fireball') {
+      ctx.fillStyle = 'rgba(255,120,40,0.45)'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.3, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(p.x - 0.06, p.y - 0.06, 0.13, 0, 6.283); ctx.fill();
+    } else if (p.kind === 'bomb') {
+      ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.26, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(p.x + 0.2, p.y - 0.2, 0.09, 0, 6.283); ctx.fill();
+    } else if (p.kind === 'missile') {
+      const a = p.ang || 0;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a);
+      ctx.fillStyle = 'rgba(255,150,50,0.65)'; ctx.beginPath(); ctx.moveTo(-0.4, 0); ctx.lineTo(-0.95, -0.14); ctx.lineTo(-0.95, 0.14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e5e7eb'; rr(ctx, -0.4, -0.14, 0.78, 0.28, 0.1); ctx.fill();
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(0.38, -0.13); ctx.lineTo(0.6, 0); ctx.lineTo(0.38, 0.13); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
   }
 }
@@ -2167,7 +2808,7 @@ function drawWarn(ctx) {
         ctx.fillStyle = '#6d4c41'; ctx.beginPath(); ctx.arc(w.x + 0.5, my, 0.7, 0, 6.283); ctx.fill();
         ctx.fillStyle = '#ff8a65'; ctx.beginPath(); ctx.arc(w.x + 0.3, my - 0.25, 0.25, 0, 6.283); ctx.fill();
       }
-    } else {
+    } else if (w.kind === 'repulsor') {
       ctx.save();
       ctx.fillStyle = (w.side === 0 ? 'rgba(140,240,255,' : 'rgba(255,150,150,') + (0.1 + 0.14 * prog) + ')';
       ctx.fillRect(w.x - w.r, 0.3, w.r * 2, FH - 0.6);
@@ -2175,7 +2816,39 @@ function drawWarn(ctx) {
       ctx.lineWidth = 0.1; ctx.setLineDash([0.5, 0.3]);
       ctx.strokeRect(w.x - w.r, 0.3, w.r * 2, FH - 0.6);
       ctx.restore();
+    } else {
+      const cc = w.kind === 'freeze' ? ['rgba(120,220,255,', '#bff0ff'] : (w.kind === 'heal' ? ['rgba(74,222,128,', '#c9ffd9'] : ['rgba(255,210,63,', '#fff3b0']);
+      ctx.save();
+      ctx.fillStyle = cc[0] + (0.12 + 0.18 * prog) + ')';
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 6.283); ctx.fill();
+      ctx.lineWidth = 0.13; ctx.strokeStyle = cc[0] + '0.95)';
+      ctx.setLineDash(w.kind === 'freeze' ? [0.45, 0.3] : []);
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 6.283); ctx.stroke();
+      ctx.setLineDash([]); ctx.strokeStyle = cc[1]; ctx.lineWidth = 0.1;
+      ctx.beginPath(); ctx.arc(w.x, w.y, Math.max(0.05, w.r * prog), 0, 6.283); ctx.stroke();
+      ctx.restore();
     }
+  }
+}
+
+function drawZones(ctx, t) {
+  for (const z of G.zones) {
+    const tot = z.total || 1;
+    const fade = clamp(Math.min(z.t, tot - z.t + 0.25) / 0.35, 0.25, 1);
+    const col2 = z.kind === 'heal' ? 'rgba(74,222,128,' : 'rgba(255,210,63,';
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = col2 + '0.13)';
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = col2 + '0.92)'; ctx.lineWidth = 0.14;
+    ctx.setLineDash([0.45, 0.3]); ctx.lineDashOffset = -t * 1.6;
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 6.283); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    const pulse = (t * 0.6) % 1;
+    ctx.globalAlpha = fade * (1 - pulse) * 0.85;
+    ctx.lineWidth = 0.1;
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (0.3 + pulse * 0.7), 0, 6.283); ctx.stroke();
+    ctx.restore();
   }
 }
 
@@ -2289,7 +2962,7 @@ function drawPreview(ctx, t) {
     ctx.save();
     ctx.lineWidth = 0.13; ctx.setLineDash([0.5, 0.35]); ctx.strokeStyle = col;
     ctx.fillStyle = ok ? 'rgba(255,170,60,0.22)' : 'rgba(255,70,90,0.2)';
-    if (card.id === 'meteor') {
+    if (card.id === 'meteor' || card.id === 'freeze' || card.id === 'heal' || card.id === 'buff') {
       ctx.beginPath(); ctx.arc(px, py, card.radius, 0, 6.283); ctx.fill(); ctx.stroke();
     } else {
       ctx.fillRect(px - card.width, 0.5, card.width * 2, FH - 1); ctx.strokeRect(px - card.width, 0.5, card.width * 2, FH - 1);
@@ -2323,6 +2996,7 @@ function render() {
   drawBridge(ctx, BRIDGE_X[1], t);
   drawDecals(ctx);
   drawPreviewZone(ctx, t);
+  drawZones(ctx, t);
 
   const items = [];
   for (const tw of G.towers) items.push({ y: tw.y, k: 0, o: tw });
@@ -2349,15 +3023,31 @@ function render() {
    HERO CLASH — 저장 · 사운드 · UI 화면 · 포인터 입력 · 부팅
    ===================================================================== */
 const SAVE = {
-  keys: { deck:'hc_deck_v1', prog:'hc_progress_v1', res:'hc_res_v1', set:'hc_settings_v1' },
-  deck: null, prog: null, res: null, settings: null,
+  keys: { deck:'hc_deck_v1', decks:'hc_decks_v2', prog:'hc_progress_v1', res:'hc_res_v1', set:'hc_settings_v1' },
+  deck: null, decks: null, activeSlot: 0, prog: null, res: null, settings: null,
   load() {
     const get = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
-    this.deck = get(this.keys.deck);
+    const validDeck = (d) => Array.isArray(d) && d.length === 8 && !d.some(id => !CARDS[id] || CARDS[id].token) && new Set(d).size === 8;
+    const legacy = get(this.keys.deck);
+    const v2 = get(this.keys.decks);
+    let slots = null, active = 0;
+    if (v2 && Array.isArray(v2.slots)) {
+      slots = [0, 1, 2].map(i => validDeck(v2.slots[i]) ? v2.slots[i].slice() : null);
+      active = (typeof v2.active === 'number' && v2.active >= 0 && v2.active <= 2) ? Math.floor(v2.active) : 0;
+    }
+    if (!slots) {
+      /* v1 → v2 마이그레이션: 기존 hc_deck_v1 덱을 덱 1에 그대로 보존 */
+      slots = [validDeck(legacy) ? legacy.slice() : PRESETS[0].deck.slice(), PRESETS[1].deck.slice(), PRESETS[2].deck.slice()];
+      active = 0;
+      try { localStorage.setItem(this.keys.decks, JSON.stringify({ slots, active })); } catch (e) {}
+    } else {
+      for (let i = 0; i < 3; i++) if (!slots[i]) slots[i] = (i === 0 && validDeck(legacy)) ? legacy.slice() : PRESETS[i % PRESETS.length].deck.slice();
+    }
+    this.decks = slots; this.activeSlot = active;
+    this.deck = slots[active].slice();
     this.prog = get(this.keys.prog);
     this.res = get(this.keys.res);
     this.settings = get(this.keys.set);
-    if (!Array.isArray(this.deck) || this.deck.length !== 8 || this.deck.some(id => !CARDS[id]) || new Set(this.deck).size !== 8) this.deck = DEFAULT_DECK.slice();
     this.prog = Object.assign({ trophies:0, wins:0, losses:0, streak:0, bestStreak:0, maxTrophies:0, chestWins:0, difficulty:'normal' }, this.prog || {});
     if (!DIFF_NAME[this.prog.difficulty]) this.prog.difficulty = 'normal';
     this.res = Object.assign({ gold:0, gems:0, cards:{} }, this.res || {});
@@ -2365,11 +3055,52 @@ const SAVE = {
     this.settings = Object.assign({ muted:false }, this.settings || {});
   },
   put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  saveDeck() { this.put(this.keys.deck, this.deck); },
+  saveDecks() { this.put(this.keys.decks, { slots: this.decks, active: this.activeSlot }); },
+  saveDeck() { this.decks[this.activeSlot] = this.deck.slice(); this.put(this.keys.deck, this.deck); this.saveDecks(); },
   saveProg() { this.put(this.keys.prog, this.prog); },
   saveRes() { this.put(this.keys.res, this.res); },
   saveSettings() { this.put(this.keys.set, this.settings); }
 };
+
+function deckAvg(deck) {
+  if (!deck || !deck.length) return 0;
+  let s = 0, n = 0;
+  for (const id of deck) { if (CARDS[id]) { s += CARDS[id].cost; n++; } }
+  return n ? s / n : 0;
+}
+function setActiveSlot(i) {
+  i = clamp(i | 0, 0, 2);
+  SAVE.activeSlot = i;
+  SAVE.deck = SAVE.decks[i].slice();
+  SAVE.put(SAVE.keys.deck, SAVE.deck);
+  SAVE.saveDecks();
+  return i;
+}
+function makeRandomDeck() {
+  /* 엘릭서 곡선을 의도적으로 구성: 저코 3·중코 3·고코 1~2 + 스펠 1~2 */
+  for (let t = 0; t < 200; t++) {
+    const pool = shuffle(CARD_IDS);
+    const spells = pool.filter(id => CARDS[id].type === 'spell');
+    const troops = pool.filter(id => CARDS[id].type !== 'spell');
+    const low = troops.filter(id => CARDS[id].cost <= 3);
+    const mid = troops.filter(id => CARDS[id].cost >= 3 && CARDS[id].cost <= 5);
+    const high = troops.filter(id => CARDS[id].cost >= 6);
+    if (low.length < 2 || mid.length < 2 || high.length < 1) continue;
+    const nSp = Math.random() < 0.55 ? 1 : 2;
+    const nHigh = Math.random() < 0.5 ? 1 : 2;
+    const pick = [];
+    const add = (arr, k) => { let c = 0; for (const id of arr) { if (c >= k) break; if (!pick.includes(id)) { pick.push(id); c++; } } };
+    add(spells, nSp);
+    add(high, nHigh);
+    add(low, 3);
+    add(mid, 8 - pick.length);
+    add(troops, 8 - pick.length);
+    if (pick.length !== 8) continue;
+    const avg = deckAvg(pick);
+    if (avg >= 2.8 && avg <= 4.2) return pick;
+  }
+  return DEFAULT_DECK.slice();
+}
 
 function arenaInfo(trophies) {
   let idx = 0;
@@ -2463,6 +3194,16 @@ function playSound(name) {
     case 'draw': T(440, 0.2, 'triangle', 0.08); T(440, 0.24, 'triangle', 0.08, 0.2); break;
     case 'chest': [1300, 1700, 2100, 1700].forEach((f, i) => T(f, 0.1, 'triangle', 0.07, i * 0.06)); break;
     case 'deny': T(190, 0.11, 'square', 0.06, 0, 140); break;
+    case 'fire': N(0.18, 0.14, 1400); T(320, 0.16, 'sawtooth', 0.06, 0, 120); break;
+    case 'frostShot': T(1300, 0.09, 'triangle', 0.05, 0, 900); T(1700, 0.07, 'sine', 0.04, 0.04, 1200); break;
+    case 'freezeCast': T(700, 0.3, 'sine', 0.05, 0, 1500); break;
+    case 'freeze': N(0.3, 0.12, 5200, 0, 3); T(1500, 0.28, 'sine', 0.07, 0, 500); T(2100, 0.2, 'triangle', 0.05, 0.05, 700); break;
+    case 'heal': [523, 659, 784, 1047].forEach((f, i) => T(f, 0.14, 'sine', 0.06, i * 0.06)); break;
+    case 'buff': [440, 554, 659, 880].forEach((f, i) => T(f, 0.12, 'square', 0.045, i * 0.05)); break;
+    case 'buffCast': T(520, 0.2, 'triangle', 0.05, 0, 1040); break;
+    case 'inferno': N(0.12, 0.08, 1800); T(180, 0.12, 'sawtooth', 0.05, 0, 340); break;
+    case 'breath': N(0.3, 0.16, 900, 0, 1.2); T(140, 0.28, 'sawtooth', 0.07, 0, 70); break;
+    case 'drone': T(900, 0.06, 'square', 0.03, 0, 1200); T(1200, 0.05, 'square', 0.025, 0.05, 900); break;
   }
 }
 
@@ -2474,7 +3215,8 @@ function cacheEls() {
    'crEnemy','crMe','elixirFill','elixirNum','handCards','nextCard','arenaIcon','arenaName','trophyNum','trophyNext',
    'trophyFill','statWins','statLoss','statStreak','statGold','statGems','chestFill','chestNum','deckPreview','diffRow',
    'btnBattle','btnDeck','btnMute','btnReset','deckBack','deckSave','deckSlots','deckHint','cardGrid','resBanner','resSub',
-   'resCrMine','resCrEnemy','resTrophy','chestTitle','rewardRow','btnAgain','btnLobby','toast','lobbyTip'
+   'resCrMine','resCrEnemy','resTrophy','chestTitle','rewardRow','btnAgain','btnLobby','toast','lobbyTip',
+   'lobbySlots','lobbyAvg','deckTabs','avgElix','deckCount','presetRow','btnRandomDeck'
   ].forEach(id => { el[id] = document.getElementById(id); });
 }
 
@@ -2531,6 +3273,12 @@ function renderLobby() {
     const c = CARDS[id];
     return '<div class="dp-card" style="--rar:' + RARITY[c.rarity].c + '">' + PORTRAIT[id] + '<span class="dp-cost">' + c.cost + '</span></div>';
   }).join('');
+  if (el.lobbySlots) {
+    el.lobbySlots.innerHTML = [0, 1, 2].map(i =>
+      '<button class="slot-tab' + (i === SAVE.activeSlot ? ' on' : '') + '" data-slot="' + i + '" aria-pressed="' + (i === SAVE.activeSlot) + '">덱 ' + (i + 1) + '</button>'
+    ).join('');
+    if (el.lobbyAvg) el.lobbyAvg.textContent = '⚡ ' + deckAvg(SAVE.deck).toFixed(1);
+  }
   const btns = el.diffRow.querySelectorAll('button');
   for (const b of btns) b.classList.toggle('on', b.dataset.diff === prog.difficulty);
   el.btnMute.textContent = SAVE.settings.muted ? '🔇 꺼짐' : '🔊 소리';
@@ -2540,12 +3288,35 @@ function renderLobby() {
 let deckWork = [];
 let deckTouched = '';
 function renderDeck() {
-  deckWork = SAVE.deck.slice();
+  deckWork = SAVE.decks[SAVE.activeSlot].slice();
   deckTouched = '';
   el.deckHint.textContent = '8장을 골라 덱을 만드세요. 카드를 누르면 추가/제거!';
   drawDeckUI();
 }
+function drawDeckTabs() {
+  el.deckTabs.innerHTML = [0, 1, 2].map(i =>
+    '<button class="deck-tab' + (i === SAVE.activeSlot ? ' on' : '') + '" data-slot="' + i + '" aria-pressed="' + (i === SAVE.activeSlot) + '">덱 ' + (i + 1) +
+    (i === SAVE.activeSlot && deckWork.length === 8 ? ' <span class="dt-avg">⚡' + deckAvg(deckWork).toFixed(1) + '</span>' : '') + '</button>'
+  ).join('');
+  el.deckTabs.querySelectorAll('.deck-tab').forEach(b => {
+    b.addEventListener('click', () => {
+      const i = +b.dataset.slot;
+      if (i === SAVE.activeSlot) return;
+      if (deckWork.length === 8) SAVE.decks[SAVE.activeSlot] = deckWork.slice();
+      setActiveSlot(i);
+      deckWork = SAVE.decks[i].slice();
+      deckTouched = '';
+      Sound.play('click');
+      el.deckHint.textContent = '덱 ' + (i + 1) + ' 선택! 이 덱으로 전투해요.';
+      drawDeckUI();
+    });
+  });
+}
 function drawDeckUI() {
+  drawDeckTabs();
+  const n = deckWork.length;
+  if (el.avgElix) el.avgElix.textContent = '⚡ 평균 엘릭서 ' + (n ? deckAvg(deckWork).toFixed(1) : '0.0');
+  if (el.deckCount) el.deckCount.textContent = n + '/8';
   let slots = '';
   for (let i = 0; i < 8; i++) {
     const id = deckWork[i];
@@ -2586,7 +3357,32 @@ function drawDeckUI() {
       onDeckChanged();
     });
   });
+  if (el.presetRow) {
+    el.presetRow.innerHTML = PRESETS.map((p, i) =>
+      '<button class="preset-btn" data-preset="' + i + '">' + p.icon + ' ' + p.name + '</button>'
+    ).join('');
+    el.presetRow.querySelectorAll('.preset-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const p = PRESETS[+b.dataset.preset];
+        deckWork = p.deck.slice();
+        deckTouched = p.icon + ' ' + p.name + ' 프리셋!';
+        applyDeckWork();
+        Sound.play('chest');
+        toast(p.name + ' 프리셋 덱 적용!');
+      });
+    });
+  }
   el.deckSave.disabled = deckWork.length !== 8;
+}
+function applyDeckWork() {
+  if (deckWork.length !== 8) return false;
+  SAVE.deck = deckWork.slice();
+  SAVE.decks[SAVE.activeSlot] = deckWork.slice();
+  SAVE.saveDeck();
+  drawDeckUI();
+  const n = deckWork.length;
+  el.deckHint.textContent = (deckTouched ? deckTouched + ' · ' : '') + '덱 ' + (SAVE.activeSlot + 1) + ' 저장됨 (' + n + '/8)';
+  return true;
 }
 function onDeckChanged() {
   drawDeckUI();
@@ -2807,10 +3603,28 @@ function init() {
     SAVE.prog.difficulty = b.dataset.diff; SAVE.saveProg(); Sound.play('click'); renderLobby();
   });
   el.btnDeck.addEventListener('click', () => { Sound.play('click'); showScreen('deck'); });
+  el.lobbySlots.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-slot]'); if (!b) return;
+    const i = +b.dataset.slot;
+    if (i === SAVE.activeSlot) return;
+    Sound.play('click');
+    setActiveSlot(i);
+    renderLobby();
+    toast('덱 ' + (i + 1) + ' 으로 전환!');
+  });
   el.deckBack.addEventListener('click', () => { Sound.play('click'); showScreen('lobby'); });
   el.deckSave.addEventListener('click', () => {
     if (deckWork.length !== 8) return;
-    SAVE.deck = deckWork.slice(); SAVE.saveDeck(); Sound.play('chest'); toast('덱을 저장했어요! 🃏'); showScreen('lobby');
+    deckTouched = '';
+    applyDeckWork();
+    Sound.play('chest'); toast('덱을 저장했어요! 🃏'); showScreen('lobby');
+  });
+  el.btnRandomDeck.addEventListener('click', () => {
+    deckWork = makeRandomDeck();
+    deckTouched = '🎲 랜덤 덱!';
+    applyDeckWork();
+    Sound.play('chest');
+    toast('🎲 랜덤 덱 완성!');
   });
   el.btnMute.addEventListener('click', () => {
     SAVE.settings.muted = !SAVE.settings.muted; Sound.muted = SAVE.settings.muted; SAVE.saveSettings(); renderLobby();
@@ -2820,7 +3634,9 @@ function init() {
     const t = Date.now();
     if (!G.resetArm || t - G.resetArm > 2500) { G.resetArm = t; toast('한 번 더 누르면 기록을 초기화해요!'); return; }
     G.resetArm = 0;
-    SAVE.deck = DEFAULT_DECK.slice();
+    SAVE.decks = [PRESETS[0].deck.slice(), PRESETS[1].deck.slice(), PRESETS[2].deck.slice()];
+    SAVE.activeSlot = 0;
+    SAVE.deck = SAVE.decks[0].slice();
     SAVE.prog = { trophies:0, wins:0, losses:0, streak:0, bestStreak:0, maxTrophies:0, chestWins:0, difficulty:'normal' };
     SAVE.res = { gold:0, gems:0, cards:{} };
     SAVE.saveDeck(); SAVE.saveProg(); SAVE.saveRes();
@@ -2869,8 +3685,10 @@ function init() {
         elixir: [+G.elixir[0].toFixed(2), +G.elixir[1].toFixed(2)], level: G.level,
         hand: G.player ? G.player.hand.slice() : [], next: G.player ? G.player.next : null,
         crowns: G.crowns.slice(), selected: G.selected,
-        towers: G.towers.map(t => ({ side: t.side, kind: t.kind, lane: t.lane, hp: Math.round(t.hp), alive: t.alive, active: t.active })),
-        units: G.units.map(u => ({ id: u.id, side: u.side, def: u.def.id, x: +u.x.toFixed(2), y: +u.y.toFixed(2), hp: Math.round(u.hp) })),
+        towers: G.towers.map(t => ({ side: t.side, kind: t.kind, lane: t.lane, hp: Math.round(t.hp), alive: t.alive, active: t.active, frozen: +(t.frozen || 0).toFixed(2) })),
+        units: G.units.map(u => ({ id: u.id, side: u.side, def: u.def.id, x: +u.x.toFixed(2), y: +u.y.toFixed(2), hp: Math.round(u.hp), maxHp: u.maxHp, radius: u.radius, frozen: +(u.frozen || 0).toFixed(2), buff: +(u.buffT || 0).toFixed(2), beamT: +(u.beamT || 0).toFixed(2), ttl: +(u.ttl || 0).toFixed(1), shield: Math.round(u.shield || 0) })),
+        zones: G.zones.map(z => ({ kind: z.kind, x: +z.x.toFixed(1), y: +z.y.toFixed(1), r: z.r, t: +z.t.toFixed(2) })),
+        decks: SAVE.decks.map(d => d.slice()), activeSlot: SAVE.activeSlot, avg: +deckAvg(SAVE.deck).toFixed(2),
         projectiles: G.projectiles.length,
         winner: G.winner === undefined ? null : G.winner,
         result: G.result ? { winner: G.result.winner, reason: G.result.reason, delta: G.result.delta, gold: G.result.gold, gems: G.result.gems, cards: G.result.cards.slice(), bonus: G.result.bonus } : null,
@@ -2895,8 +3713,15 @@ function init() {
     forfeit() { endBattle(1, 'surrender'); },
     toLogical(cx, cy) { return logicalFromClient(cx, cy); },
     canvasRect() { const r = R.canvas.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
-    forceDeck(d) { SAVE.deck = d.slice(); SAVE.saveDeck(); },
-    resetSave() { try { localStorage.removeItem(SAVE.keys.deck); localStorage.removeItem(SAVE.keys.prog); localStorage.removeItem(SAVE.keys.res); } catch (e) {} SAVE.load(); renderLobby(); },
+    forceDeck(d) { SAVE.deck = d.slice(); SAVE.decks[SAVE.activeSlot] = d.slice(); SAVE.put(SAVE.keys.deck, SAVE.deck); SAVE.saveDecks(); },
+    resetSave() { try { localStorage.removeItem(SAVE.keys.deck); localStorage.removeItem(SAVE.keys.decks); localStorage.removeItem(SAVE.keys.prog); localStorage.removeItem(SAVE.keys.res); } catch (e) {} SAVE.load(); renderLobby(); },
+    decksInfo() { return { active: SAVE.activeSlot, slots: SAVE.decks.map(d => d.slice()), avg: +deckAvg(SAVE.deck).toFixed(2) }; },
+    setSlot(i) { setActiveSlot(i); if (G.screen === 'lobby') renderLobby(); else if (G.screen === 'deck') { deckWork = SAVE.decks[SAVE.activeSlot].slice(); drawDeckUI(); } return SAVE.activeSlot; },
+    preset(i) { if (G.screen !== 'deck') showScreen('deck'); deckWork = PRESETS[i].deck.slice(); deckTouched = PRESETS[i].name; return applyDeckWork() ? deckWork.slice() : null; },
+    randomDeck() { if (G.screen !== 'deck') showScreen('deck'); deckWork = makeRandomDeck(); deckTouched = '랜덤'; return applyDeckWork() ? deckWork.slice() : null; },
+    avgElixir(d) { return +deckAvg(d || SAVE.deck).toFixed(2); },
+    cardList() { return CARD_IDS.slice(); },
+    cardCount() { return CARD_IDS.length; },
     soundLog() { return Sound.log.slice(); },
     hasAudio() { return !!Sound.ensure(); }
   };
