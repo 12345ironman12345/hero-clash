@@ -1239,7 +1239,7 @@ function destroyTower(tw) {
   tw.alive = false; tw.hp = 0;
   const other = 1 - tw.side;
   towerBurstFx(tw.x, tw.y, tw.kind === 'king');
-  addPop(tw.x, tw.y - (tw.kind === 'king' ? 2.4 : 1.9), tw.kind === 'king' ? '👑 격파!' : '💥 파괴!', '#ffe066', 1.15);
+  addPop(tw.x, tw.y + 0.55, tw.kind === 'king' ? '👑 격파!' : '💥 파괴!', '#ffe066', 1.05);
   playSound('towerDown');
   if (tw.kind === 'princess') {
     G.crowns[other] += 1;
