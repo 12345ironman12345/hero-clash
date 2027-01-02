@@ -325,6 +325,47 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 #achvToast small{display:block;font:700 9px/1 Jua,sans-serif;color:#7a5200;letter-spacing:.3px}
 #achvToast b{display:block;font:700 13px/1 Jua,sans-serif;color:#1c1440;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 
+/* ================= v2.7 추천 덱 · 엘릭서 구간 배지 · 전투 로그 타임라인 ================= */
+.deck-sec-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:1px 2px -4px}
+.deck-sec-head span{font:700 12px/1 Jua,sans-serif;color:#2a2350;white-space:nowrap}
+.deck-sec-head small{font:600 9.5px/1 Jua,sans-serif;color:#6b6288;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rec-btn{height:47px;border-radius:12px;border:2.5px solid #1c1440;background:linear-gradient(#e9f7ff,#bfe3ff);box-shadow:0 3px 0 #1c1440;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:0 3px;color:#1c1440;overflow:hidden}
+.rec-btn b{max-width:100%;font:700 12px/1 Jua,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-btn small{max-width:100%;font:700 9.5px/1 Jua,sans-serif;color:#28527a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+.rec-btn.picked{background:linear-gradient(#fff3c4,#ffe066)}
+.dm-left{display:flex;align-items:center;gap:5px;min-width:0}
+.elix-tier{flex:none;font:700 10.5px/1 Jua,sans-serif;border:2px solid #1c1440;border-radius:999px;padding:7px 8px;white-space:nowrap;box-shadow:0 2px 0 rgba(28,20,64,.4)}
+.elix-tier.light{background:linear-gradient(#d4fbe0,#7fe3a0);color:#0d3a1e}
+.elix-tier.balance{background:linear-gradient(#fff3c4,#ffd23f);color:#4a3200}
+.elix-tier.heavy{background:linear-gradient(#ffd7c2,#ff9a6a);color:#4a1800}
+.elix-tier.off{display:none}
+.sm-logs{border:2px solid #1c1440;border-radius:12px;background:#fff;overflow:hidden}
+.sm-logs-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 9px;border:0;background:linear-gradient(160deg,#37268a,#1c1440);color:#fff;font:700 12px/1 Jua,sans-serif;text-align:left}
+.sm-logs-head>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-logs-head .sl-meta{flex:none;font-size:10px;color:#c9c2ff}
+.sm-logs-head .sl-arw{flex:none;font-style:normal;font-size:11px;line-height:1;transition:transform .18s}
+.sm-logs.open .sl-arw{transform:rotate(180deg)}
+.sm-logs-body{padding:7px 7px 8px;display:flex;flex-direction:column;gap:6px}
+.sm-log-pick{display:flex;gap:4px}
+.sm-log-tab{flex:1 1 0;min-width:0;height:30px;border-radius:9px;border:2px solid #1c1440;background:#f1edff;font:700 9.5px/1.1 Jua,sans-serif;color:#3a3360;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-log-tab.on{background:linear-gradient(#ffe066,#ffb020);color:#1c1440}
+.sm-log-head2{display:flex;align-items:center;gap:5px;background:#f6f2ff;border:1.5px solid #d8cff5;border-radius:9px;padding:5px 7px;min-width:0}
+.sm-log-head2 .lg-badge{flex:none;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font:700 11px/1 Jua,sans-serif;border:1.5px solid #1c1440}
+.sm-log-head2 .lg-badge.w{background:#7ee08a}.sm-log-head2 .lg-badge.l{background:#ff9aa5}.sm-log-head2 .lg-badge.d{background:#ffe066}
+.sm-log-head2 .lg-txt{flex:1;min-width:0;font:700 10.5px/1.25 Jua,sans-serif;color:#2a2350;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-log-head2 .lg-txt small{display:block;font-weight:600;font-size:9px;color:#6b6288;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-log-list{display:flex;flex-direction:column;gap:3px;max-height:236px;overflow-y:auto;overflow-x:hidden;padding-right:1px}
+.sm-log-row{display:flex;align-items:center;gap:5px;min-width:0;background:#faf8ff;border:1.5px solid #ddd5f2;border-radius:8px;padding:4px 6px;font:600 10px/1.2 Jua,sans-serif;color:#2a2350}
+.sm-log-row.me{border-left:3px solid #3e9ae8}
+.sm-log-row.op{border-left:3px solid #ff6b81}
+.sm-log-row.big{background:#fff7d6;border-color:#f0cf6a}
+.sm-log-row .lr-t{flex:none;width:30px;font:700 9.5px/1 Jua,sans-serif;color:#6b6288;text-align:right}
+.sm-log-row .lr-ico{flex:none;width:14px;text-align:center;font-size:11px;line-height:1}
+.sm-log-row .lr-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-log-empty{text-align:center;font:600 11px/1.4 Jua,sans-serif;color:#6b6288;padding:8px 4px}
+
 @media (min-width:700px){
   .card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .logo-en{font-size:52px}
@@ -451,11 +492,17 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
       </div>
       <div class="deck-tabs" id="deckTabs"></div>
       <div class="deck-meta">
-        <span class="avg-elix" id="avgElix">⚡ 평균 엘릭서 0.0</span>
+        <div class="dm-left">
+          <span class="avg-elix" id="avgElix">⚡ 평균 엘릭서 0.0</span>
+          <span class="elix-tier off" id="elixTier"></span>
+        </div>
         <span class="deck-count" id="deckCount">0/8</span>
       </div>
       <div class="deck-slots" id="deckSlots"></div>
       <div class="deck-hint" id="deckHint">8장을 골라 덱을 만드세요.</div>
+      <div class="deck-sec-head"><span>🎯 추천 덱</span><small>탭하면 지금 덱에 바로 적용</small></div>
+      <div class="rec-row" id="recDeckRow" aria-label="추천 덱"></div>
+      <div class="deck-sec-head"><span>📦 기본 프리셋</span><small>4종</small></div>
       <div class="preset-row" id="presetRow"></div>
       <button id="btnRandomDeck" type="button">🎲 랜덤 덱</button>
       <div class="deck-chips" id="deckChips" aria-label="카드 필터·정렬"></div>
@@ -491,12 +538,20 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
     <div class="sm-panel">
       <div class="sm-head"><span class="sm-title">📊 전적 상세</span><button class="sm-close" id="smClose" type="button" aria-label="닫기">✕</button></div>
       <div class="sm-grid" id="smGrid"></div>
-      <div class="sm-achv-head"><span>🏅 업적 배지</span><span><b id="smAchvCount">0</b>/8 달성</span></div>
+      <div class="sm-achv-head"><span>🏅 업적 배지</span><span><b id="smAchvCount">0</b>/12 달성</span></div>
       <div class="achv-grid" id="smAchv"></div>
       <div class="sm-season" id="smSeason"></div>
       <div class="sm-sub">최근 10전</div>
       <div class="sm-form" id="smForm"></div>
       <div class="sm-list" id="smList"></div>
+      <div class="sm-logs" id="smLogs">
+        <button class="sm-logs-head" id="smLogsToggle" type="button" aria-expanded="false" aria-controls="smLogsBody"><span>📜 최근 전투 로그</span><span class="sl-meta" id="smLogsMeta">0판</span><i class="sl-arw" id="smLogsArw">▾</i></button>
+        <div class="sm-logs-body" id="smLogsBody" hidden>
+          <div class="sm-log-pick" id="smLogPick"></div>
+          <div class="sm-log-head2" id="smLogHead" hidden></div>
+          <div class="sm-log-list" id="smLogList"></div>
+        </div>
+      </div>
     </div>
   </div>
   <div id="shareSheet" role="dialog" aria-modal="true" aria-label="결과 공유">
@@ -674,6 +729,13 @@ const PRESETS = [
   { id:'mecha',   icon:'👑', name:'거대 메카 러시', deck:['shield','falcon','ant','buff','heal','dronefac','titanmecha','cosmicdragon'] }
 ];
 const DEFAULT_DECK = PRESETS[0].deck.slice();
+
+/* v2.7 추천 덱 3종 — 실제 카드 25장 중 유효한 8장 조합 (평균 엘릭서 구간: 가벼운 순환 / 황금 밸런스 / 묵직한 푸시) */
+const RECOMMEND_DECKS = [
+  { id:'rec_balance', icon:'⚖️', name:'밸런스',     tag:'황금 밸런스', deck:['shield','spider','rocket','firemage','star','titan','heal','ant'] },
+  { id:'rec_cycle',   icon:'🌀', name:'빠른 순환',   tag:'가벼운 순환', deck:['shield','falcon','frostgolem','heal','ant','spider','bomber','panther'] },
+  { id:'rec_heavy',   icon:'🐉', name:'헤비 푸시',   tag:'묵직한 푸시', deck:['shield','heal','star','firemage','thunder','portal','titan','cosmicdragon'] }
+];
 
 /* AI 덱: 난이도별로 여러 아키타입 중 매치마다 무작위 선택 */
 const AI_DECKS = {
@@ -1146,6 +1208,7 @@ function startBattle(level) {
   G.uid = 1; G.selected = -1; G.preview = null; G.drag = null; G.dragStart = null;
   G.result = null; G.aiState = {}; G.aiStats = {}; G.aiLog = []; G.stats = { played: 0 };
   G.match = { cards: {}, summons: 0, towers: 0 };
+  logStart();
   G.online = false; G.onlineSkipAI = false; G.onlineGuest = false;
   if (G.resultTimer) { clearTimeout(G.resultTimer); G.resultTimer = null; }
   const arenaIdx = arenaInfo(SAVE.prog.trophies).idx;
@@ -1220,6 +1283,8 @@ function playCard(side, slot, x, y) {
   p.nextPtr++;
   p.next = p.queue[p.nextPtr % 8];
   spawnCard(side, card, x, y);
+  /* v2.7 전투 로그: 카드 배치·스펠 시전 (양쪽 모두) */
+  if (G.log) logEvent(card.type === 'spell' ? 's' : 'c', side, card.id);
   if (side === 0 && card.type !== 'spell') recordSummon(card);
   /* v2.6: 플레이어 마법 카드 사용 횟수 → 업적 「마법 카드 10회」 */
   if (side === 0 && card.type === 'spell') recordSpellCast(card);
@@ -1363,7 +1428,9 @@ function destroyTower(tw) {
   if (!tw.alive) return;
   tw.alive = false; tw.hp = 0;
   const other = 1 - tw.side;
-  if (other === 0) recordTowerKill();
+  /* v2.7 전투 로그: 타워 파괴 (부순 쪽 기준) — 게스트는 online.js 스냅샷 훅에서 기록 */
+  if (G.log && !G.onlineGuest) logEvent('t', other, tw.kind === 'king' ? 'k' : 'p');
+  if (other === 0) recordTowerKill(tw.kind === 'king' ? 'k' : 'p');
   towerBurstFx(tw.x, tw.y, tw.kind === 'king');
   addPop(tw.x, tw.y + 0.55, tw.kind === 'king' ? '👑 격파!' : '💥 파괴!', '#ffe066', 1.05);
   playSound('towerDown');
@@ -1416,6 +1483,7 @@ function updateGame(dt) {
   G.time -= dt;
   if (!G.doubleShown && G.time <= 60) {
     G.double = true; G.doubleShown = true;
+    logPhase('d');
     showBanner('⚡ 2× 더블 엘릭서!', 'double');
     playSound('double');
   }
@@ -1445,6 +1513,7 @@ function handleTimerEnd() {
   if (!G.overtime) {
     if (G.crowns[0] === G.crowns[1]) {
       G.overtime = true; G.time = 60; G.double = true;
+      logPhase('o');
       showBanner('🔥 서든 데스 연장전!', 'overtime');
       playSound('overtime');
       return;
@@ -2172,13 +2241,17 @@ function updateAI(dt) {
 /* v2.5: battle highlight counters (player side only). G.match is reset in startBattle(). */
 function recordSummon(card) {
   if (!card || card.token) return;
+  /* v2.7: 온라인 게스트가 직접 낸 카드도 전투 로그에 남긴다 (로컬은 playCard에서 기록) */
+  if (G.onlineGuest && G.log) logEvent('c', 0, card.id);
   if (!G.match) G.match = { cards: {}, summons: 0, towers: 0 };
   const n = card.count || 1;
   G.match.cards[card.id] = (G.match.cards[card.id] || 0) + n;
   G.match.summons += n;
 }
-function recordTowerKill() {
+function recordTowerKill(kind) {
   if (!G.match) G.match = { cards: {}, summons: 0, towers: 0 };
+  /* v2.7: 온라인 게스트가 부순 적 타워도 전투 로그에 남긴다 (로컬은 destroyTower에서 기록) */
+  if (G.onlineGuest && G.log) logEvent('t', 0, kind === 'k' ? 'k' : 'p');
   G.match.towers++;
   /* v2.6: 적 타워 파괴 누적 → 업적 「타워 파괴 10개」 (전투 중 즉시 해금) */
   if (SAVE.achv) { SAVE.achv.counts.towers++; checkAchv(); }
@@ -2231,6 +2304,8 @@ function endBattle(winner, reason) {
   if (!G.online) prog.difficulty = lv;
   G.result = r;
   r.ms = matchSummary();
+  /* v2.7 전투 로그: 최종 결과 이벤트 + hc_logs_v1 저장 (최근 5판) */
+  try { logFinish(r); } catch (e) {}
   try { recordBattleStats(r); } catch (e) {}
   /* v2.6: 온라인 첫 승리 누적 + 업적 판정 (첫 승리·3연승·10판·왕관·강가 다리) */
   if (winner === 0 && G.online && SAVE.achv) SAVE.achv.counts.onlineWins++;
@@ -3729,8 +3804,8 @@ function render() {
    HERO CLASH — 저장 · 사운드 · UI 화면 · 포인터 입력 · 부팅
    ===================================================================== */
 const SAVE = {
-  keys: { deck:'hc_deck_v1', decks:'hc_decks_v2', prog:'hc_progress_v1', res:'hc_res_v1', set:'hc_settings_v1', stats:'hc_stats_v1', achv:'hc_achv_v1' },
-  deck: null, decks: null, activeSlot: 0, prog: null, res: null, settings: null, stats: null, achv: null,
+  keys: { deck:'hc_deck_v1', decks:'hc_decks_v2', prog:'hc_progress_v1', res:'hc_res_v1', set:'hc_settings_v1', stats:'hc_stats_v1', achv:'hc_achv_v1', logs:'hc_logs_v1' },
+  deck: null, decks: null, activeSlot: 0, prog: null, res: null, settings: null, stats: null, achv: null, logs: null,
   load() {
     const get = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
     const validDeck = (d) => Array.isArray(d) && d.length === 8 && !d.some(id => !CARDS[id] || CARDS[id].token) && new Set(d).size === 8;
@@ -3761,6 +3836,7 @@ const SAVE = {
     this.settings = Object.assign({ muted:false }, this.settings || {});
     this.stats = normStats(get(this.keys.stats), this.prog);
     this.achv = normAchv(get(this.keys.achv), this.stats, this.prog);
+    this.logs = normLogs(get(this.keys.logs));
     /* v2.6: 기존 기록만으로 이미 조건을 채운 배지는 조용히 자동 해금 */
     try { checkAchv({ silent: true }); } catch (e) {}
   },
@@ -3771,7 +3847,8 @@ const SAVE = {
   saveRes() { this.put(this.keys.res, this.res); },
   saveSettings() { this.put(this.keys.set, this.settings); },
   saveStats() { this.put(this.keys.stats, this.stats); },
-  saveAchv() { this.put(this.keys.achv, this.achv); }
+  saveAchv() { this.put(this.keys.achv, this.achv); },
+  saveLogs() { this.put(this.keys.logs, this.logs); }
 };
 
 /* ---------------- v2.5 전적 · 연승 · 시즌 기록 (hc_stats_v1) ----------------
@@ -3828,8 +3905,8 @@ function recordBattleStats(r) {
   SAVE.saveStats();
 }
 
-/* ---------------- v2.6 업적 · 도전과제 배지 8종 (hc_achv_v1) ----------------
-   기존 hc_stats_v1 / hc_progress_v1 누적치와 호환: 새 키가 없으면 전적(history)의
+/* ---------------- v2.6 업적 · 도전과제 배지 (hc_achv_v1) — v2.7에서 8종 → 12종으로 확장
+   기존 hc_stats_v1 / hc_progress_v1 / hc_achv_v1 구조와 100% 호환: 새 키가 없으면 전적(history)의
    타워 파괴 수·온라인 승리로 누적치를 이어받고, 이미 조건을 채운 배지는 자동 해금된다. */
 const ACHV_DEFS = [
   { id:'first_win',   icon:'🏆', name:'첫 승리',       desc:'첫 승리를 거둔다',            goal:1,   field:'wins' },
@@ -3839,7 +3916,12 @@ const ACHV_DEFS = [
   { id:'towers10',    icon:'💥', name:'타워 파괴 10개', desc:'적 타워를 누적 10개 부순다',   goal:10,  field:'towers' },
   { id:'online_win',  icon:'🌐', name:'온라인 첫 승리', desc:'실시간 1:1 대전에서 첫 승리',  goal:1,   field:'onlineWins' },
   { id:'spells10',    icon:'✨', name:'마법 카드 10회', desc:'마법 카드를 누적 10회 사용한다', goal:10, field:'spells' },
-  { id:'arena_river', icon:'🌉', name:'강가 다리 달성', desc:'트로피 100를 달성한다',       goal:100, field:'maxTrophies' }
+  { id:'arena_river', icon:'🌉', name:'강가 다리 달성', desc:'트로피 100를 달성한다',       goal:100, field:'maxTrophies' },
+  /* v2.7 추가 4종 */
+  { id:'streak_10',    icon:'🔟', name:'10연승',        desc:'10연승을 달성한다',            goal:10,  field:'bestStreak' },
+  { id:'crowns_50',    icon:'👑', name:'왕관 50개',     desc:'왕관을 누적 50개 획득한다',    goal:50,  field:'crowns' },
+  { id:'towers_30',    icon:'💣', name:'타워 파괴 30개', desc:'적 타워를 누적 30개 부순다',   goal:30,  field:'towers' },
+  { id:'arena_crystal', icon:'💎', name:'크리스탈 요새', desc:'트로피 300를 달성한다',      goal:300, field:'maxTrophies' }
 ];
 function zeroAchv() { return { v: 1, unlocked: {}, counts: { towers: 0, spells: 0, onlineWins: 0 } }; }
 function normAchv(raw, stats, prog) {
@@ -3918,9 +4000,154 @@ function checkAchv(opts) {
 }
 /* 플레이어가 마법 카드를 쓸 때마다 누적 (AI 전투 playCard + 온라인 게스트 guestPlace 훅) */
 function recordSpellCast(card) {
-  if (!card || card.type !== 'spell' || !SAVE.achv) return;
+  if (!card || card.type !== 'spell') return;
+  /* v2.7: 온라인 게스트가 직접 쓴 스펠도 전투 로그에 남긴다 (로컬은 playCard에서 기록) */
+  if (G.onlineGuest && G.log) logEvent('s', 0, card.id);
+  if (!SAVE.achv) return;
   SAVE.achv.counts.spells++;
   checkAchv();
+}
+
+/* ---------------- v2.7 전투 로그 타임라인 (hc_logs_v1, 최근 5판 · 판당 최대 40건) ----------------
+   경량 배열 이벤트 = [t(초), 코드, 진영, 값]
+     'c' 카드 배치(값=카드 id) · 's' 스펠 시전(값=카드 id) · 't' 타워 파괴(진영=부순 쪽, 값='p'|'k')
+     'd' 2× 엘릭서 시작 · 'o' 서든데스 돌입 · 'r' 최종 결과(진영=승자, 값=종료 사유)
+   저장 레코드 = { ts, d(초), r(0/1/-1), rs(사유), c:[내,상대], m('ai'|'online'), lv, a(아레나), e:이벤트[] } */
+const LOG_MAX_EVENTS = 40, LOG_MAX_BATTLES = 5;
+function zeroLogs() { return { v: 1, list: [] }; }
+function normLogs(raw) {
+  const o = zeroLogs();
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.list)) return o;
+  for (const b of raw.list.slice(-LOG_MAX_BATTLES)) {
+    if (!b || typeof b !== 'object') continue;
+    const ev = (Array.isArray(b.e) ? b.e : []).filter(x => Array.isArray(x) && x.length >= 2 && isFinite(x[0]) && typeof x[1] === 'string').slice(0, LOG_MAX_EVENTS)
+      .map(x => [Math.max(0, Math.round((+x[0] || 0) * 10) / 10), x[1], x[2] | 0, (typeof x[3] === 'string' || typeof x[3] === 'number') ? x[3] : 0]);
+    o.list.push({ ts: (typeof b.ts === 'number' && isFinite(b.ts) && b.ts > 0) ? Math.floor(b.ts) : Date.now(), d: Math.max(0, Math.round(+b.d || 0)), r: (b.r === 0 || b.r === 1) ? b.r : -1, rs: String(b.rs || 'time'),
+      c: Array.isArray(b.c) ? [clamp(b.c[0] | 0, 0, 3), clamp(b.c[1] | 0, 0, 3)] : [0, 0], m: b.m === 'online' ? 'online' : 'ai', lv: String(b.lv || 'normal'), a: b.a | 0, e: ev });
+  }
+  return o;
+}
+/* 경기 경과 초: 일반 180초 + 연장 60초 */
+function battleElapsed() {
+  const t = G.overtime ? (240 - G.time) : (180 - G.time);
+  return Math.max(0, Math.round(t * 10) / 10);
+}
+function logStart() { G.log = { ts: Date.now(), e: [], dbl: false, ot: false }; }
+function logEvent(code, side, val, tsec) {
+  const L = G.log; if (!L) return null;
+  const t = (tsec === undefined) ? battleElapsed() : tsec;
+  const ev = [Math.round(t * 10) / 10, code, side | 0, val === undefined ? 0 : val];
+  L.e.push(ev);
+  if (L.e.length > LOG_MAX_EVENTS) {
+    /* 상한을 넘으면 오래된 카드·스펠 기록부터 밀어낸다 — 2×·서든데스·타워·결과는 남긴다 */
+    let cut = -1;
+    for (let i = 0; i < L.e.length; i++) { const k = L.e[i][1]; if (k === 'c' || k === 's') { cut = i; break; } }
+    L.e.splice(cut >= 0 ? cut : 0, 1);
+  }
+  return ev;
+}
+/* 2× 엘릭서('d')·서든데스('o')는 판당 한 번만 */
+function logPhase(code) {
+  const L = G.log; if (!L) return;
+  if (code === 'd') { if (L.dbl) return; L.dbl = true; logEvent('d', 0, 0, undefined); }
+  else if (code === 'o') { if (L.ot) return; L.ot = true; logEvent('o', 0, 0, 180); }
+}
+/* 전투 종료 시 최종 결과 이벤트를 붙이고 hc_logs_v1에 최근 5판만 저장 */
+function logFinish(r) {
+  const L = G.log; if (!L || !r) return;
+  const winSide = r.winner === 0 ? 0 : (r.winner === 1 ? 1 : -1);
+  logEvent('r', winSide, String(r.reason || 'time'), undefined);
+  const rec = {
+    ts: L.ts || Date.now(), d: Math.min(600, Math.round(battleElapsed())), r: winSide, rs: String(r.reason || 'time'),
+    c: [clamp(G.crowns[0] | 0, 0, 3), clamp(G.crowns[1] | 0, 0, 3)], m: G.online ? 'online' : 'ai',
+    lv: G.online ? 'online' : (r.lv || G.level || 'normal'), a: G.arenaIdx | 0, e: L.e.slice(0, LOG_MAX_EVENTS)
+  };
+  const logs = SAVE.logs || (SAVE.logs = zeroLogs());
+  logs.list.push(rec);
+  while (logs.list.length > LOG_MAX_BATTLES) logs.list.shift();
+  try { SAVE.saveLogs(); } catch (e) {}
+  G.log = null;
+  logSel = -1;
+  if (el.statsModal && el.statsModal.classList.contains('on')) renderStatsModal();
+}
+function fmtLogTime(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function logReasonText(rs) {
+  switch (rs) {
+    case 'king': return '킹 타워 격퇴'; case 'time': return '시간 종료'; case 'overtime': return '연장전 종료';
+    case 'surrender': return '항복'; case 'disconnect': return '상대 접속 끊김'; case 'draw': return '무승부';
+  }
+  return '경기 종료';
+}
+function logEventRow(ev) {
+  const t = fmtLogTime(ev[0]), k = ev[1], s = ev[2] | 0, v = ev[3];
+  let ico = '•', tx = '', cls = '';
+  if (k === 'c' && CARDS[v]) { ico = '🃏'; tx = (s === 0 ? '' : '상대 ') + CARDS[v].name + ' 배치'; cls = s === 0 ? 'me' : 'op'; }
+  else if (k === 's' && CARDS[v]) { ico = '✨'; tx = (s === 0 ? '' : '상대 ') + CARDS[v].name + ' 시전'; cls = s === 0 ? 'me' : 'op'; }
+  else if (k === 't') {
+    const king = v === 'k';
+    if (s === 0) { ico = king ? '👑' : '💥'; tx = king ? '적 킹 타워 격퇴! +3 크라운' : '적 프린세스 타워 파괴! +1 크라운'; }
+    else { ico = king ? '💀' : '💢'; tx = king ? '내 킹 타워 함락…' : '내 프린세스 타워 파괴…'; }
+    cls = (s === 0 ? 'me ' : 'op ') + 'big';
+  }
+  else if (k === 'd') { ico = '⚡'; tx = '2× 더블 엘릭서 시작'; cls = 'big'; }
+  else if (k === 'o') { ico = '🔥'; tx = '서든 데스 연장전 돌입'; cls = 'big'; }
+  else if (k === 'r') { ico = s === 0 ? '🏆' : (s === 1 ? '🥀' : '🤝'); tx = (s === 0 ? '승리! ' : (s === 1 ? '패배… ' : '무승부 ')) + '(' + logReasonText(v) + ')'; cls = 'big'; }
+  else return '';
+  return '<div class="sm-log-row ' + cls + '"><span class="lr-t">' + t + '</span><span class="lr-ico">' + ico + '</span><span class="lr-tx">' + tx + '</span></div>';
+}
+let logOpen = false, logSel = -1;
+function renderLogsPanel() {
+  const list = (SAVE.logs && SAVE.logs.list) ? SAVE.logs.list : [];
+  const n = list.length;
+  if (el.smLogsMeta) el.smLogsMeta.textContent = n + '판';
+  if (el.smLogs) el.smLogs.classList.toggle('open', logOpen);
+  if (el.smLogsToggle) el.smLogsToggle.setAttribute('aria-expanded', logOpen ? 'true' : 'false');
+  if (el.smLogsBody) el.smLogsBody.hidden = !logOpen;
+  if (!logOpen) return;
+  if (logSel < 0 || logSel >= n) logSel = n - 1;
+  if (el.smLogPick) {
+    let h = '';
+    for (let i = n - 1; i >= 0; i--) {
+      const b = list[i];
+      const w = b.r === 0 ? '승' : (b.r === 1 ? '패' : '무');
+      h += '<button class="sm-log-tab' + (i === logSel ? ' on' : '') + '" type="button" data-log="' + i + '">' + (n - i) + '판 ' + w + '</button>';
+    }
+    el.smLogPick.innerHTML = h;
+    el.smLogPick.querySelectorAll('.sm-log-tab').forEach(b => {
+      b.addEventListener('click', () => { logSel = +b.dataset.log; Sound.play('click'); renderLogsPanel(); });
+    });
+  }
+  if (!n) {
+    if (el.smLogHead) { el.smLogHead.hidden = true; el.smLogHead.innerHTML = ''; }
+    if (el.smLogList) el.smLogList.innerHTML = '<div class="sm-log-empty">아직 전투 로그가 없어요.<br>전투를 마치면 여기에 기록돼요! 📜</div>';
+    return;
+  }
+  const b = list[logSel];
+  const word = b.r === 0 ? '승' : (b.r === 1 ? '패' : '무');
+  const cls = b.r === 0 ? 'w' : (b.r === 1 ? 'l' : 'd');
+  const mode = b.m === 'online' ? '온라인 1:1' : ((DIFF_NAME[b.lv] || '보통') + ' 난이도');
+  const arena = (ARENAS[b.a] || ARENAS[0]).name;
+  if (el.smLogHead) {
+    el.smLogHead.hidden = false;
+    const c = b.c || [0, 0];
+    el.smLogHead.innerHTML = '<span class="lg-badge ' + cls + '">' + word + '</span>' +
+      '<span class="lg-txt">' + c[0] + ' : ' + c[1] + ' · ' + mode + ' · ' + arena +
+      '<small>' + fmtHistDate(b.ts) + ' · ⏱ ' + fmtLogTime(b.d) + ' · ' + logReasonText(b.rs) + '</small></span>';
+  }
+  if (el.smLogList) {
+    const rows = (b.e || []).map(logEventRow).filter(Boolean).join('');
+    el.smLogList.innerHTML = rows || '<div class="sm-log-empty">이 판은 기록된 이벤트가 없어요.</div>';
+  }
+}
+function elixirTier(avg) {
+  if (!(avg > 0)) return null;
+  if (avg < 3.0) return { id: 'light', name: '가벼운 순환' };
+  if (avg < 4.0) return { id: 'balance', name: '황금 밸런스' };
+  return { id: 'heavy', name: '묵직한 푸시' };
 }
 
 function deckAvg(deck) {
@@ -4106,7 +4333,8 @@ function cacheEls() {
    'lobbySlots','lobbyAvg','deckTabs','avgElix','deckCount','presetRow','btnRandomDeck',
    'statsBar','sbGames','sbRate','sbBest','sbCrowns','statsModal','smGrid','smSeason','smForm','smList','smClose',
    'resHl','btnShare','shareSheet','sharePreview','shareText','ssClose','ssCopy','ssSave','deckChips',
-   'smAchv','smAchvCount','achvToast','achvToastIco','achvToastName'
+   'smAchv','smAchvCount','achvToast','achvToastIco','achvToastName',
+   'recDeckRow','elixTier','smLogs','smLogsToggle','smLogsMeta','smLogsArw','smLogsBody','smLogPick','smLogHead','smLogList'
   ].forEach(id => { el[id] = document.getElementById(id); });
 }
 
@@ -4233,6 +4461,7 @@ function renderStatsModal() {
     const dTxt = h.d > 0 ? '+' + h.d : String(h.d || 0);
     return '<div class="hl-row"><span class="hl-badge ' + cls + '">' + word + '</span><span class="hl-score">' + (c[0] | 0) + ' : ' + (c[1] | 0) + '</span><span class="hl-meta">' + histLabel(h) + '</span><span class="hl-delta">' + dTxt + '🏆</span></div>';
   }).join('') : '<div class="sm-empty">아직 전투 기록이 없어요.<br>첫 전투를 시작해 보세요! ⚔️</div>';
+  renderLogsPanel();
 }
 function openStatsModal() { renderStatsModal(); el.statsModal.classList.add('on'); }
 function closeStatsModal() { el.statsModal.classList.remove('on'); }
@@ -4322,6 +4551,12 @@ function drawDeckUI() {
   drawDeckTabs();
   const n = deckWork.length;
   if (el.avgElix) el.avgElix.innerHTML = '⚡ 평균 엘릭서 <b>' + (n ? deckAvg(deckWork).toFixed(1) : '0.0') + '</b>';
+  /* v2.7: 평균 엘릭서 구간 배지 (8장을 다 채웠을 때만: 가벼운 순환 / 황금 밸런스 / 묵직한 푸시) */
+  if (el.elixTier) {
+    const tr = n === 8 ? elixirTier(deckAvg(deckWork)) : null;
+    el.elixTier.textContent = tr ? tr.name : '';
+    el.elixTier.className = 'elix-tier ' + (tr ? tr.id : 'off');
+  }
   if (el.deckCount) el.deckCount.textContent = n + '/8';
   let slots = '';
   for (let i = 0; i < 8; i++) {
@@ -4364,6 +4599,23 @@ function drawDeckUI() {
       onDeckChanged();
     });
   });
+  if (el.recDeckRow) {
+    /* v2.7 추천 덱 3종 — 탭 시 현재 활성 덱 칸에 즉시 적용 + 토스트 */
+    const curKey = deckWork.length === 8 ? deckWork.slice().sort().join(',') : '';
+    el.recDeckRow.innerHTML = RECOMMEND_DECKS.map((p, i) =>
+      '<button class="rec-btn' + (curKey && curKey === p.deck.slice().sort().join(',') ? ' picked' : '') + '" type="button" data-rec="' + i + '"><b>' + p.icon + ' ' + p.name + '</b><small>⚡ ' + deckAvg(p.deck).toFixed(1) + ' · ' + p.tag + '</small></button>'
+    ).join('');
+    el.recDeckRow.querySelectorAll('.rec-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const p = RECOMMEND_DECKS[+b.dataset.rec]; if (!p) return;
+        deckWork = p.deck.slice();
+        deckTouched = p.icon + ' ' + p.name + ' 추천 덱!';
+        applyDeckWork();
+        Sound.play('chest');
+        toast('🎯 ' + p.name + ' 추천 덱 적용! (' + p.tag + ')');
+      });
+    });
+  }
   if (el.presetRow) {
     el.presetRow.innerHTML = PRESETS.map((p, i) =>
       '<button class="preset-btn" data-preset="' + i + '">' + p.icon + ' ' + p.name + '</button>'
@@ -4677,6 +4929,8 @@ function updateHUD() {
     el.timerBox.classList.toggle('ot', ot);
     el.timerSub.textContent = ot ? '🔥 연장전' : (dbl ? '⚡ 2× 엘릭서' : '일반 엘릭서');
   }
+  /* v2.7: 온라인 게스트는 호스트 스냅샷으로 전환을 받으므로 updateHUD에서 2×·서든데스를 기록 */
+  if (G.onlineGuest && G.log) { if (ot) logPhase('o'); else if (dbl) logPhase('d'); }
   const crKey = G.crowns[0] + '/' + G.crowns[1];
   if (G._hudCr !== crKey) {
     G._hudCr = crKey;
@@ -4887,7 +5141,8 @@ function init() {
     SAVE.res = { gold:0, gems:0, cards:{} };
     SAVE.stats = zeroStats();
     SAVE.achv = zeroAchv();
-    try { localStorage.removeItem(SAVE.keys.achv); } catch (e) {}
+    SAVE.logs = zeroLogs();
+    try { localStorage.removeItem(SAVE.keys.achv); localStorage.removeItem(SAVE.keys.logs); } catch (e) {}
     SAVE.saveDeck(); SAVE.saveProg(); SAVE.saveRes(); SAVE.saveStats();
     if (el.statsModal && el.statsModal.classList.contains('on')) renderStatsModal();
     renderLobby(); toast('기록을 초기화했어요');
@@ -4914,6 +5169,8 @@ function init() {
   el.statsBar.addEventListener('click', () => { Sound.play('click'); openStatsModal(); });
   el.smClose.addEventListener('click', () => { Sound.play('click'); closeStatsModal(); });
   el.statsModal.addEventListener('click', (ev) => { if (ev.target === el.statsModal) closeStatsModal(); });
+  /* v2.7 전투 로그 아코디언 */
+  if (el.smLogsToggle) el.smLogsToggle.addEventListener('click', () => { logOpen = !logOpen; Sound.play('click'); renderLogsPanel(); });
   /* v2.5 결과 공유 */
   el.btnShare.addEventListener('click', () => { Sound.play('click'); el.btnShare.textContent = '📤 공유 준비 중…'; doShare().then(() => { el.btnShare.textContent = '📤 결과 공유'; }).catch(() => { el.btnShare.textContent = '📤 결과 공유'; toast('⚠️ 공유에 실패했어요'); }); });
   el.ssClose.addEventListener('click', () => { Sound.play('click'); el.shareSheet.classList.remove('on'); });
@@ -4994,7 +5251,7 @@ function init() {
     toLogical(cx, cy) { return logicalFromClient(cx, cy); },
     canvasRect() { const r = R.canvas.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
     forceDeck(d) { SAVE.deck = d.slice(); SAVE.decks[SAVE.activeSlot] = d.slice(); SAVE.put(SAVE.keys.deck, SAVE.deck); SAVE.saveDecks(); },
-    resetSave() { try { localStorage.removeItem(SAVE.keys.deck); localStorage.removeItem(SAVE.keys.decks); localStorage.removeItem(SAVE.keys.prog); localStorage.removeItem(SAVE.keys.res); localStorage.removeItem(SAVE.keys.stats); localStorage.removeItem(SAVE.keys.achv); } catch (e) {} SAVE.load(); renderLobby(); },
+    resetSave() { try { localStorage.removeItem(SAVE.keys.deck); localStorage.removeItem(SAVE.keys.decks); localStorage.removeItem(SAVE.keys.prog); localStorage.removeItem(SAVE.keys.res); localStorage.removeItem(SAVE.keys.stats); localStorage.removeItem(SAVE.keys.achv); localStorage.removeItem(SAVE.keys.logs); } catch (e) {} SAVE.load(); renderLobby(); },
     /* v2.5 검증용 API — 전적·하이라이트·공유·덱 필터 */
     stats() { return JSON.parse(JSON.stringify(SAVE.stats)); },
     /* v2.6 검증용 API — 업적·아레나 환경·AI 판단 */
@@ -5008,6 +5265,25 @@ function init() {
     arenaFx() { const i = G.arenaIdx | 0; return { idx: i, name: ARENAS[i].name, particles: ENV_FX_N[i], label: ENV_FX_NAME[i], bgKey: R.bgKey }; },
     forceTrophies(n) { SAVE.prog.trophies = Math.max(0, n | 0); SAVE.prog.maxTrophies = Math.max(SAVE.prog.maxTrophies || 0, SAVE.prog.trophies); SAVE.saveProg(); renderLobby(); checkAchv(); return SAVE.prog.trophies; },
     setAchvCounts(o) { if (o && SAVE.achv) { for (const k in o) if (k in SAVE.achv.counts) SAVE.achv.counts[k] = Math.max(0, o[k] | 0); achvSave(); } return JSON.parse(JSON.stringify(SAVE.achv)); },
+    /* v2.7 검증용 API — 전투 로그 · 추천 덱 · 엘릭서 구간 */
+    logs() {
+      const l = (SAVE.logs && SAVE.logs.list) ? SAVE.logs.list : [];
+      return { count: l.length, open: logOpen, sel: logSel, list: JSON.parse(JSON.stringify(l)),
+        ui: { meta: el.smLogsMeta ? el.smLogsMeta.textContent : '', expanded: el.smLogsToggle ? el.smLogsToggle.getAttribute('aria-expanded') : '',
+          bodyHidden: el.smLogsBody ? el.smLogsBody.hidden : null, tabs: el.smLogPick ? el.smLogPick.querySelectorAll('.sm-log-tab').length : 0,
+          rows: el.smLogList ? el.smLogList.querySelectorAll('.sm-log-row').length : 0,
+          header: el.smLogHead && !el.smLogHead.hidden ? el.smLogHead.textContent : '',
+          texts: el.smLogList ? Array.from(el.smLogList.querySelectorAll('.sm-log-row')).map(r => r.textContent) : [] } };
+    },
+    logToggle(on) { logOpen = (on === undefined) ? !logOpen : !!on; renderLogsPanel(); return logOpen; },
+    logSelect(i) { logSel = i | 0; renderLogsPanel(); return logSel; },
+    logClear() { SAVE.logs = zeroLogs(); try { localStorage.removeItem(SAVE.keys.logs); } catch (e) {} logSel = -1; renderLogsPanel(); return true; },
+    recDecks() {
+      return RECOMMEND_DECKS.map(p => ({ id: p.id, name: p.name, tag: p.tag, avg: +deckAvg(p.deck).toFixed(2), tier: (elixirTier(deckAvg(p.deck)) || {}).name || '', deck: p.deck.slice(),
+        valid: p.deck.length === 8 && new Set(p.deck).size === 8 && p.deck.every(id => !!CARDS[id] && !CARDS[id].token) }));
+    },
+    applyRec(i) { if (G.screen !== 'deck') showScreen('deck'); const p = RECOMMEND_DECKS[i]; if (!p) return null; deckWork = p.deck.slice(); deckTouched = p.name; return applyDeckWork() ? deckWork.slice() : null; },
+    elixirTierInfo(v) { const a = (v === undefined) ? deckAvg(deckWork) : +v; const tr = a > 0 ? elixirTier(a) : null; return { avg: +(+a).toFixed(2), id: tr ? tr.id : null, name: tr ? tr.name : null, ui: el.elixTier ? el.elixTier.textContent : '', cls: el.elixTier ? el.elixTier.className : '' }; },
     highlight() { return highlightText(G.result && G.result.ms ? G.result.ms : matchSummary()); },
     shareInfo() {
       if (!G.result) return null;
@@ -5034,6 +5310,6 @@ function init() {
 
 init();
 </script>
-<script src="online.js?v=2.6"></script>
+<script src="online.js?v=2.7"></script>
 </body>
 </html>
