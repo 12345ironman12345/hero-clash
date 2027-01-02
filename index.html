@@ -253,6 +253,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 #statsModal{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;background:rgba(12,10,35,.8);padding:14px}
 #statsModal.on{display:flex}
 .sm-panel{width:100%;max-width:362px;max-height:100%;overflow-y:auto;overflow-x:hidden;background:linear-gradient(165deg,#fffdf6,#efeaff);border:3px solid #1c1440;border-radius:20px;box-shadow:0 6px 0 #1c1440;padding:12px 11px 13px;color:#1c1440;display:flex;flex-direction:column;gap:8px}
+/* v2.9: 업적 16종(4×4)으로 내용이 길어져도 패널이 스크롤되도록 자식은 줄어들지 않게 고정 */
+.sm-panel>*{flex:none}
 .sm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sm-title{font:900 19px/1 "Black Han Sans",Jua,sans-serif;letter-spacing:.4px}
 .sm-close{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid #1c1440;background:#fff;font:700 14px/1 Jua,sans-serif;box-shadow:0 2px 0 #1c1440}
@@ -404,6 +406,68 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 .cs-desc span{display:block;font:700 9.5px/1 Jua,sans-serif;color:#ffe066;margin-bottom:4px}
 .cs-desc p{margin:0;font:600 12px/1.5 Jua,sans-serif;color:#e6ecff;word-break:keep-all}
 
+/* ================= v2.9 초보자 전술 팁 · 카드 2장 비교 · 업적 4×4(16종) ================= */
+.stats-row-wrap{display:flex;align-items:stretch;gap:6px;min-width:0}
+.stats-row-wrap .stats-bar{flex:1;width:auto;min-width:0}
+#btnTip{flex:none;width:40px;height:38px;border-radius:12px;border:2.5px solid #1c1440;background:linear-gradient(160deg,#fffdf6,#ffe9a8);color:#1c1440;font:700 15px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;display:flex;align-items:center;justify-content:center;padding:0}
+#btnTip:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+#tipModal{position:fixed;inset:0;z-index:58;display:none;align-items:center;justify-content:center;background:rgba(12,10,35,.8);padding:14px}
+#tipModal.on{display:flex}
+.tm-panel{width:100%;max-width:352px;max-height:100%;overflow-y:auto;overflow-x:hidden;background:linear-gradient(165deg,#fffdf6,#efeaff);border:3px solid #1c1440;border-radius:20px;box-shadow:0 6px 0 #1c1440;padding:12px 11px 13px;color:#1c1440;display:flex;flex-direction:column;gap:8px}
+.tm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tm-title{font:900 18px/1 "Black Han Sans",Jua,sans-serif;letter-spacing:.3px}
+.tm-close{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid #1c1440;background:#fff;color:#1c1440;font:700 14px/1 Jua,sans-serif;box-shadow:0 2px 0 #1c1440}
+.tm-cards{display:flex;flex-direction:column;gap:6px}
+.tip-card{display:flex;align-items:flex-start;gap:8px;background:#fff;border:2px solid #1c1440;border-radius:13px;padding:8px 9px;min-width:0}
+.tc-num{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #1c1440;background:linear-gradient(#ffe066,#ffb020);display:flex;align-items:center;justify-content:center;font:700 11px/1 Jua,sans-serif;color:#1c1440}
+.tc-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tc-title{display:block;font:700 13px/1.2 Jua,sans-serif;color:#1c1440;word-break:keep-all}
+.tc-text{display:block;font:600 11px/1.45 Jua,sans-serif;color:#4a4470;word-break:keep-all}
+.tip-bonus{display:flex;align-items:flex-start;gap:6px;background:linear-gradient(160deg,#37268a,#1c1440);border-radius:12px;padding:8px 9px;font:600 10.5px/1.45 Jua,sans-serif;color:#e9d5ff;word-break:keep-all}
+.tip-bonus .tb-ico{flex:none;font-size:14px;line-height:1.1}
+.tip-bonus b{color:#ffe066;font-weight:700}
+.tm-foot{font:600 10px/1.35 Jua,sans-serif;color:#6b6288;text-align:center;word-break:keep-all}
+.tm-ok{flex:none;height:42px;border-radius:13px;border:2.5px solid #1c1440;background:linear-gradient(#ffcf3f,#ff8a1f);color:#fff;font:700 15px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+#hcFirstTip{position:absolute;left:8px;right:8px;bottom:46px;margin:0 auto;width:-moz-fit-content;width:fit-content;z-index:11;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:6px 6px 6px 10px;border-radius:999px;background:rgba(16,12,40,.94);border:1.5px solid #ffe066;box-shadow:0 4px 12px rgba(0,0,0,.45);color:#fff;font:700 11.5px/1.3 Jua,sans-serif;pointer-events:none}
+#hcFirstTip[hidden]{display:none}
+#hcFirstTip .ft-ico{flex:none;font-size:13px;line-height:1}
+#hcFirstTip .ft-txt{flex:0 1 auto;min-width:0;text-align:left;word-break:keep-all}
+#hcFirstTipClose{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #1c1440;background:#ffe066;color:#1c1440;font:700 11px/1 Jua,sans-serif;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:0}
+.cs-cmp-btn{width:100%;height:40px;flex:none;border-radius:12px;border:2px solid #1c1440;background:linear-gradient(#ffe066,#ffb020);color:#1c1440;font:700 13px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440}
+.cs-cmp-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
+.cmp-head{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:5px;align-items:center}
+.cmp-side{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:5px 3px 6px}
+.cmp-side.a{border-color:#7f6bff}
+.cmp-side.b{border-color:#ffb020}
+.cmp-art{width:46px;height:46px;border-radius:11px;border:2px solid var(--rar,#9fb3c8);background:linear-gradient(165deg,#fffef9,#dbe4f2);display:flex;align-items:center;justify-content:center;padding:1px;overflow:hidden}
+.cmp-art svg{width:100%;height:100%}
+.cmp-name{font:700 11.5px/1.15 Jua,sans-serif;color:#fff;text-align:center;word-break:keep-all;max-width:100%}
+.cmp-cost{font:700 9.5px/1 Jua,sans-serif;color:#ffe066}
+.cmp-vs{font:900 13px/1 "Black Han Sans",Jua,sans-serif;color:#ffe066;text-align:center}
+.cmp-score{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 8px;font:700 10px/1.1 Jua,sans-serif;color:#c9c2ff;white-space:nowrap;overflow:hidden}
+.cmp-score b{color:#ffe066;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cmp-score .cs-win{color:#7dffb0;font-size:12px}
+.cmp-table{display:flex;flex-direction:column;gap:4px}
+.cmp-row{display:grid;grid-template-columns:58px minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:stretch}
+.cmp-label{display:flex;align-items:center;justify-content:flex-start;font:700 9.5px/1.15 Jua,sans-serif;color:#b9c4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cmp-cell{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;min-height:34px;padding:5px 4px;border-radius:10px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);font:700 11.5px/1.2 Jua,sans-serif;color:#fff;word-break:keep-all;overflow-wrap:anywhere}
+.cmp-cell.win{background:linear-gradient(160deg,#1a8a4c,#2fc46e);border-color:#8dffbe;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.cmp-cell.win::after{content:'▲';position:absolute;top:1px;right:3px;font-size:6.5px;line-height:1;color:#e6ffee}
+.cmp-cell.tie{color:#c9c2ff}
+.cmp-note{font:600 9.5px/1.35 Jua,sans-serif;color:#b9c4ee;text-align:center;word-break:keep-all}
+.cmp-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cmp-btn{height:38px;border-radius:11px;border:2px solid #1c1440;background:linear-gradient(#ffe066,#ffb020);color:#1c1440;font:700 12px/1 Jua,sans-serif;box-shadow:0 2px 0 #1c1440;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.cmp-pick-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font:700 11.5px/1.25 Jua,sans-serif;color:#e6ecff;word-break:keep-all}
+.cmp-pick-top b{color:#ffe066}
+.cmp-mini{flex:none;height:28px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:700 10px/1 Jua,sans-serif;padding:0 9px;white-space:nowrap}
+.cmp-pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cmp-pick-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 2px 5px;border-radius:11px;border:2px solid var(--rar,#9fb3c8);background:linear-gradient(165deg,#fffef9,#dbe4f2);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cmp-pick-item:active{transform:translateY(2px);box-shadow:none}
+.cpi-art{width:42px;height:42px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cpi-art svg{width:100%;height:100%}
+.cpi-name{font:700 10px/1.15 Jua,sans-serif;color:#1c1440;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpi-cost{font:700 9px/1 Jua,sans-serif;color:#7a4b00}
+
 @media (min-width:700px){
   .card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .logo-en{font-size:52px}
@@ -431,6 +495,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
         </div>
         <div id="hcBubbleOpp" class="hc-bubble"></div>
         <div id="hcBubbleMe" class="hc-bubble"></div>
+        <div id="hcFirstTip" hidden><span class="ft-ico">💡</span><span class="ft-txt">엘릭서는 아끼고, 막은 뒤 반대편으로 역습!</span><button id="hcFirstTipClose" type="button" aria-label="팁 닫기">✕</button></div>
       </div>
     </div>
     <div id="bottomBar">
@@ -468,10 +533,13 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
         <div class="stat"><b id="statGold">0</b><span>🪙 골드</span></div>
         <div class="stat"><b id="statGems">0</b><span>💎 보석</span></div>
       </div>
-      <button class="stats-bar" id="statsBar" type="button" aria-label="전적 상세 보기">
-        <span class="sb-main"><span class="sb-ico">📊</span> <b id="sbGames">0</b>판 · 승률 <b id="sbRate">0%</b></span>
-        <span class="sb-right">최고 <b id="sbBest">0</b>연승 · 👑<b id="sbCrowns">0</b><i class="sb-more">상세 ›</i></span>
-      </button>
+      <div class="stats-row-wrap">
+        <button class="stats-bar" id="statsBar" type="button" aria-label="전적 상세 보기">
+          <span class="sb-main"><span class="sb-ico">📊</span> <b id="sbGames">0</b>판 · 승률 <b id="sbRate">0%</b></span>
+          <span class="sb-right">최고 <b id="sbBest">0</b>연승 · 👑<b id="sbCrowns">0</b><i class="sb-more">상세 ›</i></span>
+        </button>
+        <button id="btnTip" type="button" aria-label="초보자 전술 팁" aria-haspopup="dialog">❓</button>
+      </div>
       <div class="chest-row">🎁 승리 상자 <div class="chest-bar"><div id="chestFill"></div></div> <b id="chestNum">0</b>/5</div>
       <!-- ============ ONLINE 1:1 PvP ============ -->
       <div class="online-panel" id="hcOnlinePanel">
@@ -579,7 +647,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
     <div class="sm-panel">
       <div class="sm-head"><span class="sm-title">📊 전적 상세</span><button class="sm-close" id="smClose" type="button" aria-label="닫기">✕</button></div>
       <div class="sm-grid" id="smGrid"></div>
-      <div class="sm-achv-head"><span>🏅 업적 배지</span><span><b id="smAchvCount">0</b>/12 달성</span></div>
+      <div class="sm-achv-head"><span>🏅 업적 배지</span><span><b id="smAchvCount">0</b>/16 달성</span></div>
       <div class="achv-grid" id="smAchv"></div>
       <div class="sm-season" id="smSeason"></div>
       <div class="sm-sub">최근 10전</div>
@@ -611,9 +679,18 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
     </div>
   </div>
 
+  <div id="tipModal" role="dialog" aria-modal="true" aria-label="초보자 전술 팁">
+    <div class="tm-panel">
+      <div class="tm-head"><span class="tm-title">💡 초보자 전술 팁</span><button class="tm-close" id="tmClose" type="button" aria-label="닫기">✕</button></div>
+      <div class="tm-cards" id="tmCards"></div>
+      <div class="tip-bonus" id="tmBonus"></div>
+      <div class="tm-foot">이 팁은 로비의 ❓ 버튼으로 언제든 다시 볼 수 있어요</div>
+      <button class="tm-ok" id="tmOk" type="button">확인</button>
+    </div>
+  </div>
   <div id="cardSheet" role="dialog" aria-modal="true" aria-label="카드 상세">
     <div class="cs-panel">
-      <div class="cs-head"><span class="cs-title">🃏 카드 상세</span><button class="cs-close" id="csClose" type="button" aria-label="닫기">✕</button></div>
+      <div class="cs-head"><span class="cs-title" id="csTitle">🃏 카드 상세</span><button class="cs-close" id="csClose" type="button" aria-label="닫기">✕</button></div>
       <div id="csBody"></div>
     </div>
   </div>
@@ -1288,6 +1365,8 @@ function startBattle(level) {
   requestAnimationFrame(() => { if (G.screen === 'battle') fitCanvas(); });
   showBanner('⚔️ 전투 시작!', 'mini');
   playSound('start');
+  /* v2.9: 첫 전투 1줄 안내 팁 (hc_tip_seen_v1 이 없을 때만) */
+  try { maybeShowFirstTip(); } catch (e) {}
 }
 
 function makeTufts() {
@@ -3977,9 +4056,14 @@ const ACHV_DEFS = [
   { id:'streak_10',    icon:'🔟', name:'10연승',        desc:'10연승을 달성한다',            goal:10,  field:'bestStreak' },
   { id:'crowns_50',    icon:'👑', name:'왕관 50개',     desc:'왕관을 누적 50개 획득한다',    goal:50,  field:'crowns' },
   { id:'towers_30',    icon:'💣', name:'타워 파괴 30개', desc:'적 타워를 누적 30개 부순다',   goal:30,  field:'towers' },
-  { id:'arena_crystal', icon:'💎', name:'크리스탈 요새', desc:'트로피 300를 달성한다',      goal:300, field:'maxTrophies' }
+  { id:'arena_crystal', icon:'💎', name:'크리스탈 요새', desc:'트로피 300를 달성한다',      goal:300, field:'maxTrophies' },
+  /* v2.9 추가 4종 (12종 → 16종, 4×4) */
+  { id:'crowns_100',  icon:'👑', name:'왕관 100개',   desc:'왕관을 누적 100개 획득한다',     goal:100, field:'crowns' },
+  { id:'arena_magma', icon:'🔥', name:'마그마 아레나', desc:'트로피 600를 달성한다',          goal:600, field:'maxTrophies' },
+  { id:'games_30',    icon:'🎖️', name:'30판 플레이',  desc:'총 30판을 플레이한다',           goal:30,  field:'games' },
+  { id:'emotes_10',   icon:'😊', name:'이모트 10회',  desc:'전투 이모트를 누적 10회 보낸다',  goal:10,  field:'emotes' }
 ];
-function zeroAchv() { return { v: 1, unlocked: {}, counts: { towers: 0, spells: 0, onlineWins: 0 } }; }
+function zeroAchv() { return { v: 1, unlocked: {}, counts: { towers: 0, spells: 0, onlineWins: 0, emotes: 0 } }; }
 function normAchv(raw, stats, prog) {
   const a = zeroAchv();
   const n = (v) => (typeof v === 'number' && isFinite(v) && v > 0) ? Math.floor(v) : 0;
@@ -3989,6 +4073,8 @@ function normAchv(raw, stats, prog) {
     }
     const c = (raw.counts && typeof raw.counts === 'object') ? raw.counts : {};
     a.counts.towers = n(c.towers); a.counts.spells = n(c.spells); a.counts.onlineWins = n(c.onlineWins);
+    /* v2.9: emotes 카운트 추가 — 기존 v2.8 이하 저장에는 없으므로 0에서 시작 */
+    a.counts.emotes = n(c.emotes);
   } else {
     /* v2.5 이하 기록 호환: 남아 있는 최근 전적으로 누적치를 이어받는다 */
     const hist = (stats && Array.isArray(stats.history)) ? stats.history : [];
@@ -4012,6 +4098,7 @@ function achvValue(field, achv) {
     case 'towers': return a.counts.towers | 0;
     case 'onlineWins': return a.counts.onlineWins | 0;
     case 'spells': return a.counts.spells | 0;
+    case 'emotes': return a.counts.emotes | 0;
   }
   return 0;
 }
@@ -4054,6 +4141,14 @@ function checkAchv(opts) {
   }
   return n;
 }
+/* v2.9: 플레이어가 전투 이모트를 보낼 때마다 누적 (AI·온라인 공통 emoteSend 성공 시) */
+function recordEmoteSent() {
+  if (!SAVE.achv) return;
+  if (typeof SAVE.achv.counts.emotes !== 'number') SAVE.achv.counts.emotes = 0;
+  SAVE.achv.counts.emotes++;
+  checkAchv();
+}
+
 /* 플레이어가 마법 카드를 쓸 때마다 누적 (AI 전투 playCard + 온라인 게스트 guestPlace 훅) */
 function recordSpellCast(card) {
   if (!card || card.type !== 'spell') return;
@@ -4428,6 +4523,73 @@ function playSound(name) {
   }
 }
 
+/* ---------------- v2.9 초보자 3줄 전술 팁 + 로비 ❓ 팁 모달 + 첫 전투 1줄 안내 ----------------
+   TIP_CARDS 3장 + 보너스 1줄(이모트 소통). 첫 전투 시작 시에만 1줄 팁을 띄우고,
+   ✕로 닫으면 localStorage hc_tip_seen_v1 에 기록해 다시 자동 표시하지 않는다. */
+const TIP_CARDS = [
+  { icon:'⚡', title:'엘릭서 아끼기 & 역습', text:'엘릭서는 10까지 아끼고, 상대 공격을 막은 직후 남는 엘릭서로 반대편 다리를 역습!' },
+  { icon:'🌉', title:'두 다리 균형 방어', text:'한쪽 다리만 지키면 반대쪽이 뚫려요. 두 다리를 번갈아 지켜요.' },
+  { icon:'🎯', title:'마무리 마법 타이밍', text:'적 타워 체력이 낮아지면 메테오·리펄서로 마무리! 킹 타워를 먼저 노려요.' }
+];
+const TIP_BONUS = { icon:'😊', title:'이모트 소통', text:'전투 중 😊 버튼으로 👍 멋져요 · 🔥 파이팅을 보내요 (2.5초 쿨타임)' };
+const TIP_FIRST = { icon:'💡', text:'엘릭서는 아끼고, 막은 뒤 반대편으로 역습!' };
+const TIP_SEEN_KEY = 'hc_tip_seen_v1';
+const TIP_FIRST_MS = 12000;
+let tipModalOpen = false;
+const firstTip = { shown: false, visible: false, hideTO: 0 };
+function renderTipModal() {
+  if (el.tmCards) el.tmCards.innerHTML = TIP_CARDS.map((t, i) =>
+    '<div class="tip-card"><span class="tc-num">' + (i + 1) + '</span><div class="tc-body"><b class="tc-title">' + t.icon + ' ' + t.title + '</b><span class="tc-text">' + t.text + '</span></div></div>').join('');
+  if (el.tmBonus) el.tmBonus.innerHTML = '<span class="tb-ico">' + TIP_BONUS.icon + '</span><span><b>' + TIP_BONUS.title + '</b> — ' + TIP_BONUS.text + '</span>';
+}
+function openTipModal() {
+  renderTipModal(); tipModalOpen = true;
+  if (el.tipModal) el.tipModal.classList.add('on');
+  return true;
+}
+function closeTipModal() {
+  tipModalOpen = false;
+  if (el.tipModal) el.tipModal.classList.remove('on');
+  return true;
+}
+function tipSeen() { try { return !!localStorage.getItem(TIP_SEEN_KEY); } catch (e) { return false; } }
+function markTipSeen() { try { localStorage.setItem(TIP_SEEN_KEY, JSON.stringify({ v: 1, ts: Date.now() })); } catch (e) {} }
+function hideFirstTip() {
+  clearTimeout(firstTip.hideTO); firstTip.hideTO = 0; firstTip.visible = false;
+  if (el.hcFirstTip) el.hcFirstTip.hidden = true;
+}
+function showFirstTip() {
+  if (!el.hcFirstTip || tipSeen()) return false;
+  el.hcFirstTip.hidden = false;
+  firstTip.shown = true; firstTip.visible = true;
+  clearTimeout(firstTip.hideTO);
+  firstTip.hideTO = setTimeout(hideFirstTip, TIP_FIRST_MS);
+  return true;
+}
+/* ✕로 닫으면 다시 보지 않는다 */
+function dismissFirstTip() { hideFirstTip(); markTipSeen(); return true; }
+function maybeShowFirstTip() { if (tipSeen()) { hideFirstTip(); return false; } return showFirstTip(); }
+function firstTipInfo() {
+  const node = el.hcFirstTip;
+  const r = node ? node.getBoundingClientRect() : null;
+  let raw = null; try { raw = localStorage.getItem(TIP_SEEN_KEY); } catch (e) {}
+  return { seen: tipSeen(), raw: raw, hidden: node ? node.hidden : null, visible: firstTip.visible, shown: firstTip.shown,
+    text: node && node.querySelector('.ft-txt') ? node.querySelector('.ft-txt').textContent : '',
+    display: node ? getComputedStyle(node).display : '',
+    rect: r ? { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) } : null,
+    docSW: document.documentElement.scrollWidth };
+}
+function tipsInfo() {
+  const p = el.tipModal ? el.tipModal.querySelector('.tm-panel') : null;
+  return { cards: TIP_CARDS.map(t => ({ icon: t.icon, title: t.title, text: t.text })), bonus: { icon: TIP_BONUS.icon, title: TIP_BONUS.title, text: TIP_BONUS.text },
+    first: { icon: TIP_FIRST.icon, text: TIP_FIRST.text, seenKey: TIP_SEEN_KEY },
+    open: tipModalOpen, modalOn: el.tipModal ? el.tipModal.classList.contains('on') : false,
+    cardCount: el.tmCards ? el.tmCards.querySelectorAll('.tip-card').length : 0,
+    title: el.tipModal && el.tipModal.querySelector('.tm-title') ? el.tipModal.querySelector('.tm-title').textContent : '',
+    bodyText: el.tipModal ? el.tipModal.innerText : '',
+    panelSW: p ? p.scrollWidth : 0, panelCW: p ? p.clientWidth : 0, docSW: document.documentElement.scrollWidth };
+}
+
 /* ---------------- DOM refs ---------------- */
 Sound.play = function (n) { playSound(n); };
 const el = {};
@@ -4442,7 +4604,8 @@ function cacheEls() {
    'resHl','btnShare','shareSheet','sharePreview','shareText','ssClose','ssCopy','ssSave','deckChips',
    'smAchv','smAchvCount','achvToast','achvToastIco','achvToastName',
    'recDeckRow','elixTier','smLogs','smLogsToggle','smLogsMeta','smLogsArw','smLogsBody','smLogPick','smLogHead','smLogList',
-   'smLogHeadRow','smLogCopy','hcEmoteBtn','hcEmotePop','hcBubbleMe','hcBubbleOpp','cardSheet','csBody','csClose'
+   'smLogHeadRow','smLogCopy','hcEmoteBtn','hcEmotePop','hcBubbleMe','hcBubbleOpp','cardSheet','csBody','csClose',
+   'btnTip','tipModal','tmClose','tmOk','tmCards','tmBonus','csTitle','hcFirstTip','hcFirstTipClose'
   ].forEach(id => { el[id] = document.getElementById(id); });
 }
 
@@ -4680,19 +4843,126 @@ function cardInfoHTML(id) {
       stat('⚡', '엘릭서 코스트', String(c.cost)) +
       stat('🛡', '공격 대상', s.targets, true) +
     '</div>' +
-    '<div class="cs-desc"><span>📖 설명</span><p>' + (s.desc || '설명이 없어요.') + '</p></div>';
+    '<div class="cs-desc"><span>📖 설명</span><p>' + (s.desc || '설명이 없어요.') + '</p></div>' +
+    '<button id="csCmpBtn" class="cs-cmp-btn" type="button">⚖️ 다른 카드와 비교</button>';
 }
 let cardInfoId = null;
 function openCardInfo(id) {
   if (!CARDS[id]) return false;
   cardInfoId = id;
+  cardCmp = { base: id, target: null, view: 'detail' };
+  if (el.csTitle) el.csTitle.textContent = '🃏 카드 상세';
   if (el.csBody) el.csBody.innerHTML = cardInfoHTML(id);
   if (el.cardSheet) el.cardSheet.classList.add('on');
   return true;
 }
 function closeCardInfo() {
   cardInfoId = null;
+  cardCmp.view = null;
   if (el.cardSheet) el.cardSheet.classList.remove('on');
+}
+/* ---------------- v2.9 카드 2장 나란히 비교 모드 ----------------
+   카드 상세 시트 하단 `⚖️ 다른 카드와 비교` → 비교 대상 선택(24장 그리드) → 2열 비교 뷰.
+   HP·공격력·DPS·사거리·이동속도·엘릭서 코스트 6개 항목, 우위 수치를 초록으로 강조.
+   ⚡ 코스트는 낮을수록 유리, 숫자가 같은 항목은 강조하지 않는다. */
+const CMP_ROWS = [
+  { key:'hp',    ico:'❤️', label:'체력' },
+  { key:'dmg',   ico:'⚔️', label:'공격력' },
+  { key:'dps',   ico:'💥', label:'DPS' },
+  { key:'range', ico:'🎯', label:'사거리' },
+  { key:'speed', ico:'👟', label:'이동속도' },
+  { key:'cost',  ico:'⚡', label:'코스트' }
+];
+let cardCmp = { base: null, target: null, view: null };
+/* 항목별 비교용 숫자 — 표시 문자열은 cardStatInfo, 우열 판정은 이 숫자로 한다 */
+function cardCompareNums(id) {
+  const c = CARDS[id]; if (!c) return null;
+  const cnt = (c.count > 1) ? c.count : 1;
+  let hp = null, dmg = null, dps = null, range = null, speed = null;
+  if (c.hp !== undefined) hp = c.hp * cnt;
+  if (c.id === 'heal') { dmg = c.healTick; dps = (c.healEvery > 0) ? c.healTick / c.healEvery : null; }
+  else if (c.id === 'buff') { dmg = null; dps = null; }
+  else if (c.dmgMax && c.dmgMax > (c.dmg || 0)) { dmg = c.dmgMax; dps = (c.hitSpeed > 0) ? c.dmgMax / c.hitSpeed : null; }
+  else if (c.dmg > 0) { dmg = c.dmg; dps = (c.hitSpeed > 0) ? c.dmg / c.hitSpeed : null; }
+  if (c.type === 'spell') { if (c.radius) range = c.radius; else if (c.width) range = c.width; }
+  else if (c.range > 0) range = c.range;
+  if (c.speed > 0) speed = c.speed;
+  return { hp: hp, dmg: dmg, dps: dps, range: range, speed: speed, cost: c.cost };
+}
+function compareRows(aId, bId) {
+  const na = cardCompareNums(aId), nb = cardCompareNums(bId);
+  const sa = cardStatInfo(aId), sb = cardStatInfo(bId);
+  if (!na || !nb || !sa || !sb) return [];
+  return CMP_ROWS.map(r => {
+    const va = na[r.key], vb = nb[r.key];
+    let winner = null;
+    if (va !== null && va !== undefined && vb !== null && vb !== undefined && isFinite(va) && isFinite(vb)) {
+      if (Math.abs(va - vb) < 1e-9) winner = 'tie';
+      else if (r.key === 'cost') winner = va < vb ? 'a' : 'b';
+      else winner = va > vb ? 'a' : 'b';
+    }
+    return { key: r.key, label: r.ico + ' ' + r.label, aText: r.key === 'cost' ? ('⚡ ' + sa.cost) : sa[r.key], bText: r.key === 'cost' ? ('⚡ ' + sb.cost) : sb[r.key],
+      aNum: va, bNum: vb, winner: winner, aWin: winner === 'a', bWin: winner === 'b' };
+  });
+}
+function comparePickerHTML(baseId) {
+  const c = CARDS[baseId]; if (!c) return '';
+  const items = CARD_IDS.filter(id => id !== baseId).map(id => {
+    const x = CARDS[id];
+    return '<button class="cmp-pick-item" type="button" data-id="' + id + '" style="--rar:' + RARITY[x.rarity].c + '" aria-label="' + x.name + '와 비교">' +
+      '<span class="cpi-art">' + PORTRAIT[id] + '</span><span class="cpi-name">' + x.name + '</span><span class="cpi-cost">⚡ ' + x.cost + '</span></button>';
+  }).join('');
+  return '<div class="cmp-pick-top"><span>⚖️ <b>' + c.name + '</b>와 비교할 카드 선택</span><button id="cmpBackBtn" class="cmp-mini" type="button">↩ 상세로</button></div>' +
+    '<div class="cmp-pick-grid" id="cmpPickGrid">' + items + '</div>';
+}
+function compareHTML(aId, bId) {
+  const ca = CARDS[aId], cb = CARDS[bId]; if (!ca || !cb) return '';
+  const rows = compareRows(aId, bId);
+  const aWins = rows.filter(r => r.winner === 'a').length, bWins = rows.filter(r => r.winner === 'b').length;
+  const side = (c, cls) => '<div class="cmp-side ' + cls + '"><div class="cmp-art" style="--rar:' + RARITY[c.rarity].c + '">' + PORTRAIT[c.id] + '</div>' +
+    '<div class="cmp-name">' + c.name + '</div><div class="cmp-cost">⚡ ' + c.cost + (c.count > 1 ? ' · ×' + c.count : '') + '</div></div>';
+  const table = rows.map(r =>
+    '<div class="cmp-row" data-key="' + r.key + '"><div class="cmp-label">' + r.label + '</div>' +
+    '<div class="cmp-cell a' + (r.aWin ? ' win' : (r.winner === 'tie' ? ' tie' : '')) + '" data-side="a">' + r.aText + '</div>' +
+    '<div class="cmp-cell b' + (r.bWin ? ' win' : (r.winner === 'tie' ? ' tie' : '')) + '" data-side="b">' + r.bText + '</div></div>').join('');
+  return '<div class="cmp-head">' + side(ca, 'a') + '<div class="cmp-vs">VS</div>' + side(cb, 'b') + '</div>' +
+    '<div class="cmp-score"><b>' + ca.name + '</b> <span class="cs-win">' + aWins + '</span> : <span class="cs-win">' + bWins + '</span> <b>' + cb.name + '</b></div>' +
+    '<div class="cmp-table" id="cmpTable">' + table + '</div>' +
+    '<div class="cmp-note">초록 = 더 유리한 수치 (⚡ 코스트는 낮을수록 유리 · 같은 수치는 강조 없음)</div>' +
+    '<div class="cmp-btns"><button id="cmpAgainBtn" class="cmp-btn" type="button">🔄 다른 카드와 비교</button><button id="cmpBackBtn" class="cmp-btn" type="button">↩ 카드 상세로</button></div>';
+}
+/* targetId가 없으면 비교 대상 고르기, 있으면 2열 비교 뷰 */
+function openCardCompare(baseId, targetId) {
+  const base = baseId || cardCmp.base || cardInfoId;
+  if (!CARDS[base]) return false;
+  const target = (targetId && CARDS[targetId] && targetId !== base) ? targetId : null;
+  cardInfoId = base; cardCmp = { base: base, target: target, view: target ? 'compare' : 'pick' };
+  if (el.csTitle) el.csTitle.textContent = target ? '⚖️ 카드 비교' : '⚖️ 비교할 카드';
+  if (el.csBody) el.csBody.innerHTML = target ? compareHTML(base, target) : comparePickerHTML(base);
+  if (el.cardSheet) el.cardSheet.classList.add('on');
+  return true;
+}
+function cardCompareInfo() {
+  const base = cardCmp.base, target = cardCmp.target;
+  const rows = (base && target && cardCmp.view === 'compare') ? compareRows(base, target) : [];
+  const aWins = rows.filter(r => r.winner === 'a').length, bWins = rows.filter(r => r.winner === 'b').length;
+  const body = el.csBody;
+  const winEl = body ? body.querySelector('.cmp-cell.win') : null;
+  const ws = winEl ? getComputedStyle(winEl) : null;
+  const panel = el.cardSheet ? el.cardSheet.querySelector('.cs-panel') : null;
+  return { open: el.cardSheet ? el.cardSheet.classList.contains('on') : false, view: cardCmp.view, base: base, target: target,
+    baseName: CARDS[base] ? CARDS[base].name : '', targetName: CARDS[target] ? CARDS[target].name : '',
+    title: el.csTitle ? el.csTitle.textContent : '', rows: rows, aWins: aWins, bWins: bWins,
+    pickCount: body ? body.querySelectorAll('.cmp-pick-item').length : 0,
+    rowCount: body ? body.querySelectorAll('.cmp-row').length : 0,
+    winCount: body ? body.querySelectorAll('.cmp-cell.win').length : 0,
+    winBg: ws ? ws.backgroundImage : '', winColor: ws ? ws.color : '',
+    hasCmpBtn: body ? !!body.querySelector('#csCmpBtn') : false,
+    hasAgainBtn: body ? !!body.querySelector('#cmpAgainBtn') : false, hasBackBtn: body ? !!body.querySelector('#cmpBackBtn') : false,
+    sw: el.cardSheet ? el.cardSheet.scrollWidth : 0, cw: el.cardSheet ? el.cardSheet.clientWidth : 0,
+    panelSW: panel ? panel.scrollWidth : 0, panelCW: panel ? panel.clientWidth : 0,
+    bodySW: body ? body.scrollWidth : 0, bodyCW: body ? body.clientWidth : 0,
+    docSW: document.documentElement.scrollWidth };
 }
 function drawDeckChips() {
   if (!el.deckChips) return;
@@ -5206,6 +5476,8 @@ function emoteSend(emoji) {
     emote.cdTimer = setTimeout(() => { emote.cdTimer = 0; if (el.hcEmoteBtn) el.hcEmoteBtn.classList.remove('cooling'); }, EMOTE_CD_MS);
   }
   showEmoteBubble('me', emoji, { sound: true });
+  /* v2.9: 이모트 발송 카운트 → 업적 😊 이모트 10회 */
+  try { recordEmoteSent(); } catch (e) {}
   if (G.online && window.HCOnline && HCOnline.sendEmote) { try { HCOnline.sendEmote(emoji); } catch (e) {} }
   return true;
 }
@@ -5514,6 +5786,20 @@ function init() {
   if (el.hcEmoteBtn) el.hcEmoteBtn.addEventListener('click', () => { Sound.play('click'); emotePop(); });
   if (el.csClose) el.csClose.addEventListener('click', () => { Sound.play('click'); closeCardInfo(); });
   if (el.cardSheet) el.cardSheet.addEventListener('click', (ev) => { if (ev.target === el.cardSheet) closeCardInfo(); });
+  /* v2.9 전술 팁 모달 · 첫 전투 1줄 팁 · 카드 2장 비교 */
+  if (el.btnTip) el.btnTip.addEventListener('click', () => { Sound.play('click'); openTipModal(); });
+  if (el.tmClose) el.tmClose.addEventListener('click', () => { Sound.play('click'); closeTipModal(); });
+  if (el.tmOk) el.tmOk.addEventListener('click', () => { Sound.play('click'); closeTipModal(); });
+  if (el.tipModal) el.tipModal.addEventListener('click', (ev) => { if (ev.target === el.tipModal) closeTipModal(); });
+  if (el.hcFirstTipClose) el.hcFirstTipClose.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); Sound.play('click'); dismissFirstTip(); });
+  if (el.csBody) el.csBody.addEventListener('click', (ev) => {
+    const b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
+    if (b.id === 'csCmpBtn') { Sound.play('click'); openCardCompare(cardCmp.base || cardInfoId); }
+    else if (b.classList.contains('cmp-pick-item')) { Sound.play('click'); openCardCompare(cardCmp.base || cardInfoId, b.dataset.id); }
+    else if (b.id === 'cmpAgainBtn') { Sound.play('click'); openCardCompare(cardCmp.base || cardInfoId); }
+    else if (b.id === 'cmpBackBtn') { Sound.play('click'); openCardInfo(cardCmp.base || cardInfoId); }
+  });
+  renderTipModal();
   buildEmotes();
   /* v2.5 결과 공유 */
   el.btnShare.addEventListener('click', () => { Sound.play('click'); el.btnShare.textContent = '📤 공유 준비 중…'; doShare().then(() => { el.btnShare.textContent = '📤 결과 공유'; }).catch(() => { el.btnShare.textContent = '📤 결과 공유'; toast('⚠️ 공유에 실패했어요'); }); });
@@ -5643,6 +5929,16 @@ function init() {
     emoteResetCd() { emote.cdUntil = 0; clearTimeout(emote.cdTimer); emote.cdTimer = 0; if (el.hcEmoteBtn) el.hcEmoteBtn.classList.remove('cooling'); return true; },
     emoteBot(kind) { emote.botNext = 0; return aiEmoteReact(kind || 'player_tower_down', true); },
     cardInfo(id) { return cardStatInfo(id); },
+    /* v2.9 검증용 API — 전술 팁 · 첫 전투 팁 · 카드 2장 비교 */
+    tips() { return tipsInfo(); },
+    tipOpen(on) { return (on === false) ? closeTipModal() : openTipModal(); },
+    tipClose() { return closeTipModal(); },
+    firstTip() { return firstTipInfo(); },
+    firstTipClose() { return dismissFirstTip(); },
+    compareStart(id) { return openCardCompare(id || cardCmp.base || cardInfoId); },
+    comparePick(id) { return openCardCompare(cardCmp.base || cardInfoId, id); },
+    compareBack() { return openCardInfo(cardCmp.base || cardInfoId); },
+    compareInfo() { return cardCompareInfo(); },
     cardInfoHTML(id) { return cardInfoHTML(id); },
     openCardInfo(id) { return openCardInfo(id); },
     closeCardInfo() { closeCardInfo(); return true; },
@@ -5680,6 +5976,6 @@ function init() {
 
 init();
 </script>
-<script src="online.js?v=2.8"></script>
+<script src="online.js?v=2.9"></script>
 </body>
 </html>
