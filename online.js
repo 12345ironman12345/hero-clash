@@ -760,6 +760,7 @@
           try { if (typeof towerBurstFx === 'function') towerBurstFx(p.x, p.y, kind === 'king'); else addExplosion(p.x, p.y - 0.6, Math.max(1.2, d.radius * 1.3), '#ffb347', 22); } catch (e) {}
           try { G.shake = Math.max(G.shake, 0.7); playSound('towerDown'); } catch (e) {}
           try { showBanner(gs === 1 ? '👑 적 타워 파괴!' : '💥 아군 타워 파괴!', 'mini'); } catch (e) {}
+          if (gs === 1) { try { if (window.__hcRecordTower) window.__hcRecordTower(); } catch (e) {} }
         }
       }
       nextTowers.push(Object.assign(prev || {}, { id: id, side: gs, kind: kind, lane: glane, x: p.x, y: p.y, hp: hp, maxHp: d.hp, dmg: d.dmg, hitSpeed: d.hitSpeed, range: d.range, radius: d.radius, alive: alive, active: active, atkCd: 0.5, think: 0, target: null, flash: flash, recoil: recoil, frozen: frozenT ? 0.3 : 0 }));
@@ -906,6 +907,8 @@
     roomSend('req', { kind: 'deploy', cardId: id, x: 18 - x, y: 32 - y, ts: nowMs(), clientId: O.cid });
     // optimistic local feedback (host snapshot corrects state right after)
     G.elixir[0] = Math.max(0, G.elixir[0] - c.cost);
+    /* v2.5: guest highlight counter — same G.match tracking as the host/local playCard path */
+    try { if (c.type !== 'spell' && window.__hcRecordSummon) window.__hcRecordSummon(c); } catch (e) {}
     try {
       Sound.ensure(); playSound('deploy');
       G.rings.push({ x: x, y: y, r: (c.radius || 0.4) * 0.9, grow: 2.0, life: 0.45, max: 0.45, color: '#7ec8ff' });
