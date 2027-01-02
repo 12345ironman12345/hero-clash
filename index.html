@@ -46,8 +46,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 .elix-label{font-size:15px;line-height:1}
 #elixirBar{position:relative;flex:1;height:16px;border-radius:999px;background:#120c2e;border:2px solid #0a0718;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
 #elixirFill{height:100%;width:50%;border-radius:999px;background:linear-gradient(90deg,#c026d3,#e879f9 60%,#f5d0fe)}
-#elixirFill.dbl{background:linear-gradient(90deg,#f59e0b,#f0abfc 50%,#a855f7);animation:elixGlow .55s ease-in-out infinite alternate}
-@keyframes elixGlow{from{filter:brightness(1)}to{filter:brightness(1.3)}}
+#elixirFill.dbl{background:linear-gradient(90deg,#f59e0b,#f0abfc 50%,#a855f7);animation:elixGlow .55s ease-in-out infinite alternate;will-change:opacity}
+@keyframes elixGlow{from{opacity:.8}to{opacity:1}}
 #elixirTicks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.5) calc(10% - 2px) 10%)}
 #elixirNum{width:30px;height:24px;border-radius:8px;background:radial-gradient(circle at 35% 25%,#f0abfc,#7e22ce 75%);border:2px solid #2e1065;color:#fff;font:700 16px/20px Jua,sans-serif;text-align:center;box-shadow:0 2px 0 #1e0b45}
 #handRow{display:flex;gap:5px;align-items:flex-end;min-width:0}
@@ -211,7 +211,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 #app [hidden]{display:none!important}
 
 /* countdown + battle online UI */
-#hcCountdown{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(10,8,32,.72);backdrop-filter:blur(2px);pointer-events:auto}
+#hcCountdown{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(10,8,32,.8);pointer-events:auto}
 #hcCountdown.on{display:flex}
 #hcCountNum{font-family:"Black Han Sans",Jua,sans-serif;font-size:110px;line-height:1;color:#ffd23f;-webkit-text-stroke:3px #1c1440;text-shadow:0 8px 0 #1c1440}
 #hcCountNum.pop{animation:countPop .55s cubic-bezier(.2,1.7,.4,1)}
@@ -301,7 +301,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
         <div class="op-net" id="hcNetStatus" data-st="wait">⏳ 온라인 연결 중…</div>
         <div class="op-nick-row">
           <label for="hcNick">닉네임</label>
-          <input id="hcNick" maxlength="12" placeholder="플레이어" autocomplete="off" spellcheck="false">
+          <input id="hcNick" maxlength="12" placeholder="닉네임 입력 (기본: 플레이어)" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="done">
         </div>
         <button class="op-quick" id="hcQuickBtn" type="button">⚔️ 빠른 매칭</button>
         <div class="op-quick-status" id="hcQuickStatus" hidden><span id="hcQuickStatusText">상대를 찾는 중…</span></div>
@@ -969,7 +969,7 @@ const G = {
   level: 'normal', time: 180, overtime: false, double: false, doubleShown: false,
   elixir: [5, 5], crowns: [0, 0], shake: 0,
   units: [], towers: [], projectiles: [], particles: [], popups: [], beams: [], rings: [], zaps: [], warn: [], decals: [],
-  zones: [], onlineFx: [], fxSeq: 0,
+  zones: [], onlineFx: [], fxSeq: 0, bgSeq: 0,
   uid: 1, player: null, enemy: null, pal: PALETTES[0],
   selected: -1, preview: null, drag: null, dragStart: null,
   aiTimer: 2, aiState: {}, stats: { played: 0 }, result: null, resultTimer: null, wakeTimer: 0,
@@ -1022,6 +1022,7 @@ function startBattle(level) {
   const arenaIdx = arenaInfo(SAVE.prog.trophies).idx;
   G.pal = PALETTES[arenaIdx];
   G.tufts = makeTufts();
+  G.bgSeq = (G.bgSeq || 0) + 1;
 
   const mkSide = (side, deck) => {
     const q = shuffle(deck);
@@ -1033,7 +1034,7 @@ function startBattle(level) {
   G.enemy = mkSide(1, aiDeck);
   G.aiTimer = level === 'easy' ? 2.2 : (level === 'normal' ? 1.4 : 0.7);
 
-  G._hudT = ''; G._hudDbl = ''; G._hudCr = ''; G._hudEdbl = null; G._hudE = -1;
+  G._hudT = ''; G._hudDbl = ''; G._hudCr = ''; G._hudEdbl = null; G._hudE = -1; G._hudEw = -1;
   G.screen = 'battle';
   showScreen('battle');
   renderHand();
@@ -1405,6 +1406,7 @@ function triggerSpell(w) {
     G.decals.push({ x: w.x, y: w.y, r: w.r * 0.85, life: 6, max: 6 });
     G.shake = Math.max(G.shake, 0.6);
     playSound('meteor');
+    pushOnlineFx('meteor', w);
   } else if (w.kind === 'repulsor') {
     const bw = w.r;
     for (const u of G.units) {
@@ -1417,6 +1419,7 @@ function triggerSpell(w) {
     for (let i = 0; i < 14; i++) addSparks(w.x + rand(-bw, bw), rand(2, FH - 2), 2, '#8ff3ff');
     G.shake = Math.max(G.shake, 0.32);
     playSound('beamBig');
+    pushOnlineFx('repulsor', w);
   }
 }
 
@@ -1968,7 +1971,20 @@ function endBattle(winner, reason) {
 /* =====================================================================
    HERO CLASH — 캔버스 렌더링 (아레나 · 타워 · 히어로 · 이펙트 · HUD)
    ===================================================================== */
-const R = { canvas: null, ctx: null, dpr: 1, k: 1, cw: 0, ch: 0, wrap: null, fit: null };
+const R = { canvas: null, ctx: null, dpr: 1, k: 1, cw: 0, ch: 0, wrap: null, fit: null, bg: null, bgKey: '', ox: 0, oy: 0 };
+
+/* CanvasGradient objects are coordinate-agnostic paint objects — build each one ONCE and reuse
+   (they used to be re-created every frame: river + every tower = 7 createLinearGradient/frame). */
+const GRADS = new Map();
+function linGrad(ctx, key, x0, y0, x1, y1, stops) {
+  let g = GRADS.get(key);
+  if (!g) {
+    g = ctx.createLinearGradient(x0, y0, x1, y1);
+    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    GRADS.set(key, g);
+  }
+  return g;
+}
 
 function fitCanvas() {
   if (!R.canvas) {
@@ -1988,18 +2004,30 @@ function fitCanvas() {
   R.canvas.style.width = cw + 'px'; R.canvas.style.height = ch + 'px';
   R.fit.style.width = cw + 'px'; R.fit.style.height = ch + 'px';
   R.canvas.style.borderRadius = Math.max(0, Math.min(16, k * 0.8)) + 'px';
+  R.bgKey = '';
+  HERO_SPRITES.clear();
 }
 
-function rr(ctx, x, y, w, h, r) {
-  r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
+/* rounded rect path. Native ctx.roundRect (Safari 16+/Chrome 99+) draws the exact same
+   geometry with ONE canvas call instead of 10 — big win, hero bodies call rr() ~80×/frame. */
+const rr = typeof CanvasRenderingContext2D !== 'undefined' && CanvasRenderingContext2D.prototype.roundRect
+  ? function rr(ctx, x, y, w, h, r) {
+      r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+      if (r < 0) r = 0;
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+    }
+  : function rr(ctx, x, y, w, h, r) {
+      r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    };
 
 function drawCrown(ctx, x, y, s, color) {
   ctx.fillStyle = color;
@@ -2014,15 +2042,19 @@ function drawCrown(ctx, x, y, s, color) {
   ctx.closePath(); ctx.fill();
 }
 
+/* HP bar: axis-aligned fillRects (no path, no AA). It was 3 rounded-rect paths = 30 canvas ops per
+   bar; with 60+ units that was ~190 curved fills per frame. Bars are ~6 px tall on a phone, so the
+   corner radius difference is invisible while the raster cost drops sharply. */
 function drawHpBar(ctx, cx, y, w, h, pct, color) {
+  const x0 = cx - w / 2;
   ctx.fillStyle = 'rgba(8,10,24,0.78)';
-  rr(ctx, cx - w / 2, y, w, h, h * 0.45); ctx.fill();
+  ctx.fillRect(x0, y, w, h);
   const fw = Math.max(0, (w - 0.08) * clamp(pct, 0, 1));
   if (fw > 0.04) {
     ctx.fillStyle = color;
-    rr(ctx, cx - w / 2 + 0.04, y + 0.04, fw, h - 0.08, (h - 0.08) * 0.45); ctx.fill();
+    ctx.fillRect(x0 + 0.04, y + 0.04, fw, h - 0.08);
     ctx.fillStyle = 'rgba(255,255,255,0.28)';
-    rr(ctx, cx - w / 2 + 0.06, y + 0.05, Math.max(0.01, fw - 0.04), (h - 0.08) * 0.34, 0.03); ctx.fill();
+    ctx.fillRect(x0 + 0.06, y + 0.05, Math.max(0.01, fw - 0.04), (h - 0.08) * 0.34);
   }
 }
 
@@ -2053,16 +2085,20 @@ function drawArena(ctx, t) {
   }
 }
 
-function drawRiver(ctx, t) {
+/* static river bed (gradient + banks + highlight) — painted once into the cached background */
+function drawRiverBase(ctx) {
   const pal = G.pal;
   const y0 = RIVER_Y - RIVER_HW, y1 = RIVER_Y + RIVER_HW;
-  const g = ctx.createLinearGradient(0, y0, 0, y1);
-  g.addColorStop(0, pal.riv1); g.addColorStop(0.45, pal.riv2); g.addColorStop(1, pal.riv1);
+  const g = linGrad(ctx, 'riv|' + pal.riv1 + '|' + pal.riv2, 0, y0, 0, y1, [[0, pal.riv1], [0.45, pal.riv2], [1, pal.riv1]]);
   ctx.fillStyle = g; ctx.fillRect(0, y0, FW, RIVER_HW * 2);
   // banks
   ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(0, y0 - 0.14, FW, 0.14); ctx.fillRect(0, y1, FW, 0.14);
   ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(0, y0, FW, 0.07);
-  // flowing waves
+}
+
+/* animated river overlay: flowing waves + drifting sparkles (cheap strokes only) */
+function drawRiverAnim(ctx, t) {
+  const y0 = RIVER_Y - RIVER_HW;
   ctx.lineCap = 'round';
   for (let i = 0; i < 3; i++) {
     const wy = y0 + 0.52 + i * 0.5 + Math.sin(t * 2.0 + i * 1.4) * 0.08;
@@ -2084,6 +2120,8 @@ function drawRiver(ctx, t) {
     ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.02, ss), 0, 6.283); ctx.fill();
   }
 }
+
+function drawRiver(ctx, t) { drawRiverBase(ctx); drawRiverAnim(ctx, t); }
 
 function drawBridge(ctx, bx, t) {
   const y0 = RIVER_Y - RIVER_HW - 0.38, y1 = RIVER_Y + RIVER_HW + 0.38, w = BRIDGE_HW;
@@ -2120,10 +2158,12 @@ function drawDecals(ctx) {
 }
 
 /* ---------------- towers ---------------- */
+const TEAM_COLORS = [
+  { main:'#2f8bff', dark:'#1a5fd0', lite:'#9fd0ff', bar:'#4fb3ff' },
+  { main:'#ff4d5a', dark:'#c22a3a', lite:'#ff9aa5', bar:'#ff5a64' }
+];
 function drawTower(ctx, tw, t) {
-  const team = tw.side === 0
-    ? { main:'#2f8bff', dark:'#1a5fd0', lite:'#9fd0ff', bar:'#4fb3ff' }
-    : { main:'#ff4d5a', dark:'#c22a3a', lite:'#ff9aa5', bar:'#ff5a64' };
+  const team = TEAM_COLORS[tw.side === 0 ? 0 : 1];
   const r = tw.radius;
   if (!tw.alive) {
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
@@ -2147,8 +2187,7 @@ function drawTower(ctx, tw, t) {
   ctx.fillStyle = '#8f8f99'; rr(ctx, tw.x - r * 1.05, tw.y - 0.25, r * 2.1, 0.55, 0.14); ctx.fill();
   ctx.fillStyle = '#6c6c78'; rr(ctx, tw.x - r * 1.05, tw.y + 0.1, r * 2.1, 0.2, 0.08); ctx.fill();
   // body
-  const g = ctx.createLinearGradient(tw.x - r, 0, tw.x + r, 0);
-  g.addColorStop(0, '#b4b4c2'); g.addColorStop(0.4, '#f6f6fa'); g.addColorStop(1, '#a2a2b2');
+  const g = linGrad(ctx, 'tw|' + (tw.x - r) + '|' + (tw.x + r), tw.x - r, 0, tw.x + r, 0, [[0, '#b4b4c2'], [0.4, '#f6f6fa'], [1, '#a2a2b2']]);
   ctx.fillStyle = g;
   rr(ctx, tw.x - r * 0.82 - rec, tw.y - h, r * 1.64, h + 0.05, 0.12); ctx.fill();
   // stone joints
@@ -2232,16 +2271,20 @@ function drawUnit(ctx, u, t) {
 
   ctx.save();
   ctx.translate(u.x, u.y + fy);
+  let ax = u.x, ay = u.y + fy;
   // lunge
   if (u.atkAnim > 0 && u.target) {
     const kk = Math.sin((1 - u.atkAnim / 0.3) * Math.PI) * 0.34;
     const ang = Math.atan2(u.target.y - u.y, u.target.x - u.x);
-    ctx.translate(Math.cos(ang) * kk, Math.sin(ang) * kk);
+    const lx = Math.cos(ang) * kk, ly = Math.sin(ang) * kk;
+    ctx.translate(lx, ly);
+    ax += lx; ay += ly;
   }
-  ctx.translate(0, Math.sin(t * 6 + u.bob) * 0.03);
-  ctx.scale(r, r);
+  const bobY = Math.sin(t * 6 + u.bob) * 0.03;
+  ctx.translate(0, bobY);
+  ay += bobY;
   if (u.deploy > 0) ctx.globalAlpha = 0.55 + 0.45 * (1 - u.deploy);
-  drawHeroBody(ctx, def, t, u);
+  drawHeroArt(ctx, def, t, u, r, ax, ay);
   ctx.globalAlpha = 1;
   ctx.restore();
 
@@ -2741,6 +2784,82 @@ function drawHeroBody(ctx, def, t, u) {
   }
 }
 
+/* =====================================================================
+   HERO BODY SPRITE CACHE (performance)
+   drawHeroBody issues 8–16 fills/strokes per unit per frame (1,700+ canvas fills/frame in a
+   crowded arena — the main source of lag on phones). Bodies that only pulse/flap with a
+   SINGLE sine frequency are pre-rendered per animation phase into small offscreen canvases
+   at the exact device pixel size of that unit and blitted with ONE drawImage.
+   - Static bodies: 1 sprite.
+   - Single-frequency animated bodies: 8 phase frames (mid-frame sampled).
+   - Bodies that depend on the attack swing (thunder, panther) or several incommensurate
+     frequencies (arc, inferno, cosmicdragon) keep the original vector path, unchanged.
+   ===================================================================== */
+const HERO_ANIM = {
+  iron: { f: 22, bob: 1 }, portal: { f: 8 }, falcon: { f: 14, bob: 1 },
+  icewiz: { f: 7 }, firemage: { f: 9, bob: 1 }, bomber: { f: 20 },
+  dronefac: { f: 5 }, titanmecha: { f: 8 }, minidrone: { f: 30, bob: 1 }
+};
+const HERO_VECTOR = { arc: 1, inferno: 1, cosmicdragon: 1 };
+/* these two animate their weapon with the attack swing (atkAnim) — vector while swinging, cached
+   static sprite for the >80 % of the time they are not attacking (visually identical) */
+const HERO_HIT = { thunder: 1, panther: 1 };
+const SPRITE_HALF = 2.2;      /* logical units from centre to sprite edge (max body reach ≈ 2.05) */
+const SPRITE_FRAMES = 8;
+const SPRITE_TAU = 6.283185307179586;
+const HERO_SPRITES = new Map();
+
+function heroSprite(def, t, u, r) {
+  if (HERO_VECTOR[def.id] || window.__hcNoSprites) return null;
+  if (HERO_HIT[def.id] && u.atkAnim > 0) return null;
+  const anim = HERO_ANIM[def.id];
+  const size = Math.max(24, Math.ceil(SPRITE_HALF * 2 * R.k * R.dpr * r));
+  let frame = 0;
+  if (anim) {
+    const ph = anim.f * t + (anim.bob ? u.bob : 0);
+    frame = Math.floor((((ph / SPRITE_TAU) % 1 + 1) % 1) * SPRITE_FRAMES) % SPRITE_FRAMES;
+  }
+  const key = def.id + '|' + frame + '|' + size;
+  let cv = HERO_SPRITES.get(key);
+  if (!cv) {
+    if (HERO_SPRITES.size > 420) HERO_SPRITES.clear();   /* screen size changed → old sizes stale */
+    cv = document.createElement('canvas');
+    cv.width = size; cv.height = size;
+    const c = cv.getContext('2d');
+    const S = size / (SPRITE_HALF * 2);
+    c.translate(size / 2, size / 2);
+    c.scale(S, S);
+    let tt = 0, bob = 0;
+    if (anim) {
+      const phase = (frame + 0.5) * (SPRITE_TAU / SPRITE_FRAMES);
+      if (anim.bob) bob = phase; else tt = phase / anim.f;
+    }
+    drawHeroBody(c, def, tt, { bob: bob, atkAnim: 0, def: def });
+    HERO_SPRITES.set(key, cv);
+  }
+  return cv;
+}
+
+/* ctx is already translated to the unit's feet (+ bobbing) — logical coordinate space.
+   Sprite path: 1:1 device-pixel blit (identity transform, integer destination) — no resampling,
+   which is the fast path both in software rasterizers and on mobile GPUs. */
+function drawHeroArt(ctx, def, t, u, r, ax, ay) {
+  const sp = heroSprite(def, t, u, r);
+  if (sp) {
+    const S = R.dpr * R.k;
+    const sz = sp.width;
+    const dx = Math.round(ax * S + R.ox * R.dpr - sz / 2);
+    const dy = Math.round(ay * S + R.oy * R.dpr - sz / 2);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(sp, dx, dy);
+    ctx.restore();
+  } else {
+    ctx.scale(r, r);
+    drawHeroBody(ctx, def, t, u);
+  }
+}
+
 /* ---------------- effects ---------------- */
 function drawProjectiles(ctx) {
   for (const p of G.projectiles) {
@@ -2916,12 +3035,23 @@ function drawParticles(ctx) {
   ctx.globalAlpha = 1;
 }
 
+/* popup font strings are rebuilt only when the size changes (string concat + ctx.font parsing
+   every popup every frame was measurable during heavy fights) */
+const POPUP_FONTS = new Map();
+function popupFont(size) {
+  const key = Math.round(size * 100);
+  let f = POPUP_FONTS.get(key);
+  if (!f) { f = '700 ' + (0.62 * key / 100) + 'px Jua, Pretendard, sans-serif'; POPUP_FONTS.set(key, f); }
+  return f;
+}
 function drawPopups(ctx) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let curFont = '';
   for (const p of G.popups) {
     const a = clamp(p.life / p.max * 1.8, 0, 1);
     ctx.globalAlpha = a;
-    ctx.font = '700 ' + (0.62 * p.size) + 'px Jua, Pretendard, sans-serif';
+    const f = popupFont(p.size);
+    if (f !== curFont) { ctx.font = f; curFont = f; }
     ctx.lineWidth = 0.16; ctx.strokeStyle = 'rgba(20,12,44,0.9)'; ctx.lineJoin = 'round';
     ctx.strokeText(p.text, p.x, p.y);
     ctx.fillStyle = p.color;
@@ -2977,23 +3107,46 @@ function drawPreview(ctx, t) {
   }
 }
 
-/* ---------------- main render ---------------- */
+/* ---------------- cached static background ----------------
+   arena checkerboard (72 fillRects) + grass tufts (~90 strokes) + river bed + 2 bridges never
+   change during a battle. Paint them ONCE into an offscreen canvas (same device resolution) and
+   blit it with a single drawImage per frame instead of re-issuing ~170 canvas calls every frame. */
+function ensureBg() {
+  const w = R.canvas.width, h = R.canvas.height;
+  if (!R.bg) R.bg = document.createElement('canvas');
+  const key = w + 'x' + h + '|' + (G.bgSeq || 0);
+  if (R.bgKey === key) return R.bg;
+  if (R.bg.width !== w) R.bg.width = w;
+  if (R.bg.height !== h) R.bg.height = h;
+  const b = R.bg.getContext('2d');
+  const pe = R.dpr * R.k;
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.clearRect(0, 0, w, h);
+  b.setTransform(pe, 0, 0, pe, 0, 0);
+  drawArena(b, 0);
+  drawRiverBase(b);
+  drawBridge(b, BRIDGE_X[0], 0);
+  drawBridge(b, BRIDGE_X[1], 0);
+  R.bgKey = key;
+  return R.bg;
+}
+
 function render() {
   const ctx = R.ctx; if (!ctx) return;
   const k = R.k, dpr = R.dpr;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, R.canvas.width, R.canvas.height);
   let ox = 0, oy = 0;
   if (G.shake > 0.001) {
     const s = G.shake * k * 2.2;
     ox = (Math.random() * 2 - 1) * s; oy = (Math.random() * 2 - 1) * s;
   }
+  const bg = ensureBg();
+  R.ox = ox; R.oy = oy;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (ox || oy) ctx.clearRect(0, 0, R.canvas.width, R.canvas.height);
+  ctx.drawImage(bg, ox * dpr, oy * dpr);
   ctx.setTransform(dpr * k, 0, 0, dpr * k, ox * dpr, oy * dpr);
   const t = G.t;
-  drawArena(ctx, t);
-  drawRiver(ctx, t);
-  drawBridge(ctx, BRIDGE_X[0], t);
-  drawBridge(ctx, BRIDGE_X[1], t);
+  drawRiverAnim(ctx, t);
   drawDecals(ctx);
   drawPreviewZone(ctx, t);
   drawZones(ctx, t);
@@ -3136,18 +3289,23 @@ const Sound = {
   noise(dur, vol, freq, delay, q) {
     const c = this.ctx; if (!c) return;
     const t0 = c.currentTime + (delay || 0);
-    const len = Math.max(1, Math.floor(c.sampleRate * dur));
-    const buf = c.createBuffer(1, len, c.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const src = c.createBufferSource(); src.buffer = buf;
+    /* one shared 1.2 s white-noise buffer, reused with a random offset — used to allocate and
+       fill a fresh Float32Array (sampleRate × dur random samples) on EVERY hit sound */
+    if (!this._noiseBuf || this._noiseBuf.sampleRate !== c.sampleRate) {
+      const len = Math.max(1, Math.floor(c.sampleRate * 1.2));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this._noiseBuf = buf;
+    }
+    const src = c.createBufferSource(); src.buffer = this._noiseBuf;
     const f = c.createBiquadFilter(); f.type = 'lowpass';
     f.frequency.setValueAtTime(freq || 1200, t0); f.Q.value = q || 0.8;
     const g = c.createGain();
     g.gain.setValueAtTime(Math.max(0.0002, vol || 0.15), t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     src.connect(f); f.connect(g); g.connect(c.destination);
-    src.start(t0); src.stop(t0 + dur + 0.03);
+    src.start(t0, Math.random() * 0.4, dur + 0.03);
   }
 };
 
@@ -3444,7 +3602,10 @@ function updateHUD() {
     setCrowns(el.crEnemy, G.crowns[1]);
   }
   const e = G.elixir[0];
-  el.elixirFill.style.width = (e / 10 * 100).toFixed(1) + '%';
+  /* the elixir bar regenerates every frame — write the style only when the width visually
+     changes (0.5 % steps), not 60×/s (each write = style recalc + repaint on iPhone) */
+  const ew = Math.round(e * 20);
+  if (G._hudEw !== ew) { G._hudEw = ew; el.elixirFill.style.width = (e / 10 * 100).toFixed(1) + '%'; }
   const isDbl = G.double || G.overtime;
   if (G._hudEdbl !== isDbl) { G._hudEdbl = isDbl; el.elixirFill.classList.toggle('dbl', isDbl); }
   const en = Math.floor(e + 1e-6);
@@ -3476,11 +3637,14 @@ function renderHand() {
 
 function updateHandState() {
   if (!G.handEls || !G.player) return;
-  G.handEls.forEach((b, i) => {
-    const c = CARDS[b.dataset.card];
-    b.classList.toggle('sel', G.selected === i);
-    b.classList.toggle('poor', G.elixir[0] + 1e-6 < c.cost);
-  });
+  /* called from updateHUD 60×/s — only touch the DOM for cards whose state actually flipped */
+  const els = G.handEls, e0 = G.elixir[0] + 1e-6;
+  for (let i = 0; i < els.length; i++) {
+    const b = els[i], c = CARDS[b.dataset.card]; if (!c) continue;
+    const sel = G.selected === i, poor = e0 < c.cost;
+    if (b._sel !== sel) { b._sel = sel; b.classList.toggle('sel', sel); }
+    if (b._poor !== poor) { b._poor = poor; b.classList.toggle('poor', poor); }
+  }
 }
 
 /* ---------------- pointer input ---------------- */
@@ -3685,7 +3849,7 @@ function init() {
         elixir: [+G.elixir[0].toFixed(2), +G.elixir[1].toFixed(2)], level: G.level,
         hand: G.player ? G.player.hand.slice() : [], next: G.player ? G.player.next : null,
         crowns: G.crowns.slice(), selected: G.selected,
-        towers: G.towers.map(t => ({ side: t.side, kind: t.kind, lane: t.lane, hp: Math.round(t.hp), alive: t.alive, active: t.active, frozen: +(t.frozen || 0).toFixed(2) })),
+        towers: G.towers.map(t => ({ side: t.side, kind: t.kind, lane: t.lane, x: +t.x.toFixed(1), y: +t.y.toFixed(1), hp: Math.round(t.hp), alive: t.alive, active: t.active, frozen: +(t.frozen || 0).toFixed(2) })),
         units: G.units.map(u => ({ id: u.id, side: u.side, def: u.def.id, x: +u.x.toFixed(2), y: +u.y.toFixed(2), hp: Math.round(u.hp), maxHp: u.maxHp, radius: u.radius, frozen: +(u.frozen || 0).toFixed(2), buff: +(u.buffT || 0).toFixed(2), beamT: +(u.beamT || 0).toFixed(2), ttl: +(u.ttl || 0).toFixed(1), shield: Math.round(u.shield || 0) })),
         zones: G.zones.map(z => ({ kind: z.kind, x: +z.x.toFixed(1), y: +z.y.toFixed(1), r: z.r, t: +z.t.toFixed(2) })),
         decks: SAVE.decks.map(d => d.slice()), activeSlot: SAVE.activeSlot, avg: +deckAvg(SAVE.deck).toFixed(2),
@@ -3729,6 +3893,6 @@ function init() {
 
 init();
 </script>
-<script src="online.js"></script>
+<script src="online.js?v=2.1"></script>
 </body>
 </html>

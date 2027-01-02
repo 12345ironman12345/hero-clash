@@ -48,9 +48,12 @@
   function log(s) { O.log.push(String(s)); if (O.log.length > 80) O.log.shift(); }
   function nowMs() { return Date.now(); }
   function fmtNum(n) { try { return Number(n || 0).toLocaleString('ko-KR'); } catch (e) { return String(n || 0); } }
+  function rawNick(s) {
+    /* strips forbidden chars, trims, caps at 12 chars — returns '' when empty (NO '플레이어' substitute) */
+    return String(s == null ? '' : s).replace(/[<>"'`\\]/g, '').trim().slice(0, 12);
+  }
   function cleanNick(s) {
-    s = String(s == null ? '' : s).replace(/[<>"'`\\]/g, '').trim().slice(0, 12);
-    return s || '플레이어';
+    return rawNick(s) || '플레이어';
   }
   function randId(n) {
     var s = '';
@@ -222,9 +225,15 @@
     return v;
   }
   function getNick() {
-    var n = cleanNick(loadLS(NICK_KEY, ''));
-    if (!loadLS(NICK_KEY, '')) saveLS(NICK_KEY, n);
-    return n;
+    /* Read-only: an empty nickname stays empty in storage (never force-save '플레이어').
+       Only in-memory O.nick falls back to '플레이어' for network presence. */
+    var saved = rawNick(loadLS(NICK_KEY, ''));
+    if (!saved || saved === '플레이어') {
+      /* older builds force-saved the placeholder — clear that stale value */
+      try { if (localStorage.getItem(NICK_KEY) === '플레이어') localStorage.removeItem(NICK_KEY); } catch (e) {}
+      return '플레이어';
+    }
+    return saved;
   }
 
   function connectOnline() {
@@ -272,11 +281,15 @@
   }
 
   function updateOnlineCount() {
+    /* The lobby counter badge lives on the lobby screen — while a battle is on screen it is
+       hidden, so skip the presence scan + DOM write completely (was every 1.2 s during battle) */
+    if (typeof G !== 'undefined' && G && G.screen === 'battle') return;
     var players = presPlayers(O.lobbyCh);
     var n = Object.keys(players).length;
     if (n < 1) n = 1;
     O.onlineCount = n;
-    var el = byId('hcOnlineNum'); if (el) el.textContent = String(n);
+    var el = byId('hcOnlineNum');
+    if (el && el.textContent !== String(n)) el.textContent = String(n);
   }
 
   function fetchVisits() {
@@ -300,6 +313,7 @@
      QUICK MATCH QUEUE
      ===================================================================== */
   function quickStart() {
+    flushNick();
     if (!O.ready) { try { toast('온라인 연결 중이에요…'); } catch (e) {} return; }
     if (O.quick.waiting) { quickCancel(); return; }
     if (O.room.code) leaveRoom();
@@ -388,6 +402,7 @@
   var ROOM_EVENTS = ['start', 'ack', 'state', 'req', 'deploy', 'emote', 'over', 'surrender', 'leave'];
 
   function enterRoom(code, role, extra) {
+    flushNick();
     code = String(code || '').trim().toUpperCase();
     extra = extra || {};
     if (!/^[A-Z0-9]{4}$/.test(code)) { try { toast('방 코드는 4글자예요!'); } catch (e) {} return false; }
@@ -621,19 +636,22 @@
     renderPanel();
   }
 
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function r1(v) { return Math.round(v * 10) / 10; }
   function buildSnap() {
+    /* runs ~11×/s on the host: plain Math.round instead of (+x.toFixed(n)) string round-trips */
     return {
-      t: +G.time.toFixed(2), ot: G.overtime ? 1 : 0, dbl: G.double ? 1 : 0,
-      el: [+G.elixir[0].toFixed(2), +G.elixir[1].toFixed(2)],
+      t: r2(G.time), ot: G.overtime ? 1 : 0, dbl: G.double ? 1 : 0,
+      el: [r2(G.elixir[0]), r2(G.elixir[1])],
       cr: [G.crowns[0], G.crowns[1]],
       hand: (G.enemy && G.enemy.hand) ? G.enemy.hand.slice() : [],
       next: (G.enemy && G.enemy.next) || null,
       towers: G.towers.map(function (t) { return [t.id, t.side, t.kind, t.lane, Math.round(t.hp), t.alive ? 1 : 0, t.active ? 1 : 0, (t.frozen || 0) > 0 ? 1 : 0]; }),
       units: G.units.map(function (u) {
-        return [u.id, u.side, u.def.id, +u.x.toFixed(2), +u.y.toFixed(2), Math.round(u.hp), Math.round(u.maxHp), u.deploy > 0 ? 1 : 0, u.stun > 0 ? 1 : 0, Math.round(u.shield || 0), +(u.life || 0).toFixed(1), (u.frozen || 0) > 0 ? 1 : 0, (u.buffT || 0) > 0 ? 1 : 0];
+        return [u.id, u.side, u.def.id, r2(u.x), r2(u.y), Math.round(u.hp), Math.round(u.maxHp), u.deploy > 0 ? 1 : 0, u.stun > 0 ? 1 : 0, Math.round(u.shield || 0), r1(u.life || 0), (u.frozen || 0) > 0 ? 1 : 0, (u.buffT || 0) > 0 ? 1 : 0];
       }),
-      zn: (G.zones || []).map(function (z) { return [z.kind === 'heal' ? 0 : 1, +z.x.toFixed(1), +z.y.toFixed(1), +z.r.toFixed(1)]; }),
-      bm: G.beams.filter(function (b) { return b.kind === 'line' && b.life > 0; }).slice(-8).map(function (b) { return [+b.x1.toFixed(1), +b.y1.toFixed(1), +b.x2.toFixed(1), +b.y2.toFixed(1), b.color, +(b.w || 0.2).toFixed(2)]; }),
+      zn: (G.zones || []).map(function (z) { return [z.kind === 'heal' ? 0 : 1, r1(z.x), r1(z.y), r1(z.r)]; }),
+      bm: G.beams.filter(function (b) { return (b.kind === 'line' || b.kind === 'pillar') && b.life > 0; }).slice(-8).map(function (b) { return [r1(b.x1), r1(b.y1), r1(b.x2), r1(b.y2), b.color, r2(b.w || 0.2), b.kind === 'pillar' ? 1 : 0]; }),
       fx: (G.onlineFx || []).slice(-8).map(function (f) { return [f.id, f.k, f.x, f.y, f.r]; }),
       seq: ++O.battle.seq, ts: nowMs()
     };
@@ -701,22 +719,27 @@
     if (!G.onlineGuest || G.screen !== 'battle') return;
     O.battle.lastSnap = snap; O.battle.lastSnapAt = nowMs();
 
-    /* towers: host side s → guest side 1-s, positions from guest TOWER_POS */
+    /* towers: guest view = host board rotated 180° (x' = 18 - x, y' = 32 - y).
+       A 180° rotation swaps LEFT/RIGHT lanes: host's LEFT princess tower (lane 0, x=4.3)
+       is the guest's RIGHT princess tower (lane 1, x=13.7) and vice versa. Earlier builds kept
+       the host's lane index, so the guest saw the wrong tower lose HP when attacking the tower
+       right in front of it. */
     var myTowers = {};
     G.towers.forEach(function (t) { myTowers[(t.side === 0 ? 'me' : 'op') + ':' + t.kind + ':' + t.lane] = t; });
     var nextTowers = [];
     (snap.towers || []).forEach(function (a) {
       var id = a[0], side = a[1], kind = a[2], lane = a[3], hp = a[4], alive = !!a[5], active = !!a[6], frozenT = !!a[7];
       var gs = 1 - side;
+      var glane = (kind === 'princess') ? (lane === 0 ? 1 : 0) : lane;
       var p = null;
       for (var i = 0; i < TOWER_POS.length; i++) {
         var tp = TOWER_POS[i];
-        if (tp.side === gs && tp.kind === kind && tp.lane === lane) { p = tp; break; }
+        if (tp.side === gs && tp.kind === kind && tp.lane === glane) { p = tp; break; }
       }
       if (!p) for (var j = 0; j < TOWER_POS.length; j++) { var tq = TOWER_POS[j]; if (tq.side === gs && tq.kind === kind) { p = tq; break; } }
       if (!p) return;
       var d = TOWER_DEF[kind];
-      var prev = myTowers[(gs === 0 ? 'me' : 'op') + ':' + kind + ':' + lane];
+      var prev = myTowers[(gs === 0 ? 'me' : 'op') + ':' + kind + ':' + glane];
       var flash = 0, recoil = 0;
       if (prev) {
         if (hp < prev.hp) flash = 0.14;
@@ -729,7 +752,7 @@
           try { showBanner(gs === 1 ? '👑 적 타워 파괴!' : '💥 아군 타워 파괴!', 'mini'); } catch (e) {}
         }
       }
-      nextTowers.push({ id: id, side: gs, kind: kind, lane: lane, x: p.x, y: p.y, hp: hp, maxHp: d.hp, dmg: d.dmg, hitSpeed: d.hitSpeed, range: d.range, radius: d.radius, alive: alive, active: active, atkCd: 0.5, think: 0, target: null, flash: flash, recoil: recoil, frozen: frozenT ? 0.3 : 0 });
+      nextTowers.push(Object.assign(prev || {}, { id: id, side: gs, kind: kind, lane: glane, x: p.x, y: p.y, hp: hp, maxHp: d.hp, dmg: d.dmg, hitSpeed: d.hitSpeed, range: d.range, radius: d.radius, alive: alive, active: active, atkCd: 0.5, think: 0, target: null, flash: flash, recoil: recoil, frozen: frozenT ? 0.3 : 0 }));
     });
     G.towers = nextTowers;
 
@@ -802,9 +825,13 @@
     G.zones = (snap.zn || []).map(function (z) {
       return { kind: z[0] === 0 ? 'heal' : 'buff', x: 18 - z[1], y: 32 - z[2], r: z[3], t: 1, total: 1, tick: 999 };
     });
-    /* beams (inferno / breath / laser) */
+    /* beams (inferno / breath / laser / repulsor pillar) — host coordinates → guest 180° rotation */
     (snap.bm || []).forEach(function (b) {
-      try { G.beams.push({ x1: 18 - b[0], y1: 32 - b[1], x2: 18 - b[2], y2: 32 - b[3], life: 0.18, max: 0.18, color: b[4], w: b[5], kind: 'line' }); } catch (e) {}
+      try {
+        var pillar = !!b[6];
+        var blife = pillar ? 0.42 : 0.18;
+        G.beams.push({ x1: 18 - b[0], y1: 32 - b[1], x2: 18 - b[2], y2: 32 - b[3], life: blife, max: blife, color: b[4], w: b[5], kind: pillar ? 'pillar' : 'line' });
+      } catch (e) {}
     });
     /* one-shot spell fx events (freeze / heal / buff) */
     (snap.fx || []).forEach(function (f) {
@@ -815,6 +842,8 @@
         if (f[1] === 'freeze') { G.rings.push({ x: fx, y: fy, r: fr * 0.3, grow: fr * 1.8, life: 0.6, max: 0.6, color: '#8fe8ff' }); addSparks(fx, fy, 8, '#dff8ff'); addPop(fx, fy - 1.2, '동결!', '#9fe8ff', 1.0); playSound('freeze'); }
         else if (f[1] === 'heal') { G.rings.push({ x: fx, y: fy, r: fr * 0.4, grow: fr * 1.6, life: 0.55, max: 0.55, color: '#6ee7a0' }); playSound('heal'); }
         else if (f[1] === 'buff') { G.rings.push({ x: fx, y: fy, r: fr * 0.4, grow: fr * 1.6, life: 0.55, max: 0.55, color: '#ffd23f' }); playSound('buff'); }
+        else if (f[1] === 'meteor') { G.decals.push({ x: fx, y: fy, r: fr * 0.85, life: 6, max: 6 }); addExplosion(fx, fy, fr, '#ff8a1f', 26); G.shake = Math.max(G.shake, 0.55); playSound('meteor'); }
+        else if (f[1] === 'repulsor') { G.shake = Math.max(G.shake, 0.3); playSound('beamBig'); }
       } catch (e) {}
     });
   }
@@ -1102,26 +1131,66 @@
     } catch (e) {}
   }
 
+  /* =====================================================================
+     NICKNAME INPUT
+     - The field is NEVER rewritten while the user is typing or when it is
+       empty (it used to snap back to '플레이어' after 300ms and during Korean
+       IME composition on iPhone Safari).
+     - '' in the field / in localStorage means "use the default 플레이어".
+     ===================================================================== */
+  var _nickEl = null;
+  var _nickComposing = false;
+  var _nickTmr = 0;
+
+  function storeNickRaw(raw) {
+    try { if (raw) localStorage.setItem(NICK_KEY, raw); else localStorage.removeItem(NICK_KEY); } catch (e) {}
+  }
+
+  function retrackNick() {
+    if (O.lobbyCh && O.ready) { try { O.lobbyCh.track({ id: O.cid, nick: O.nick, at: nowMs() }); } catch (e) {} }
+    if (O.queueCh) { try { O.queueCh.track({ id: O.cid, nick: O.nick, want: true, at: nowMs() }); } catch (e) {} }
+    if (O.roomCh) trackRoom();
+  }
+
+  function applyNickFromInput(normalize) {
+    if (!_nickEl) return;
+    var raw = rawNick(_nickEl.value);
+    /* normalize = strip forbidden chars / slice to 12 — never fill in a placeholder */
+    if (normalize && _nickEl.value !== raw) _nickEl.value = raw;
+    storeNickRaw(raw);
+    var next = raw || '플레이어';
+    if (next !== O.nick) { O.nick = next; retrackNick(); }
+  }
+
+  function flushNick() {
+    if (_nickTmr) { clearTimeout(_nickTmr); _nickTmr = 0; }
+    if (!_nickEl) return;
+    applyNickFromInput(!_nickComposing);
+  }
+
+  function scheduleNickSave() {
+    if (_nickTmr) clearTimeout(_nickTmr);
+    _nickTmr = setTimeout(function () {
+      _nickTmr = 0;
+      if (_nickComposing) return;
+      applyNickFromInput(false);
+    }, 300);
+  }
+
   function bindUI() {
     var nick = byId('hcNick');
     if (nick) {
-      nick.value = O.nick;
-      var tmr = 0;
-      var onNick = function () {
-        clearTimeout(tmr);
-        tmr = setTimeout(function () {
-          var nv = cleanNick(nick.value);
-          if (nv !== nick.value) nick.value = nv;
-          if (nv !== O.nick) {
-            O.nick = nv; saveLS(NICK_KEY, nv);
-            if (O.lobbyCh && O.ready) { try { O.lobbyCh.track({ id: O.cid, nick: O.nick, at: nowMs() }); } catch (e) {} }
-            if (O.roomCh) trackRoom();
-          }
-        }, 300);
-      };
-      nick.addEventListener('input', onNick);
-      nick.addEventListener('change', onNick);
-      nick.addEventListener('blur', onNick);
+      _nickEl = nick;
+      var savedRaw = rawNick(loadLS(NICK_KEY, ''));
+      nick.value = (savedRaw && savedRaw !== '플레이어') ? savedRaw : '';
+      nick.addEventListener('compositionstart', function () { _nickComposing = true; });
+      nick.addEventListener('compositionend', function () { _nickComposing = false; scheduleNickSave(); });
+      nick.addEventListener('input', function (ev) {
+        if (_nickComposing || (ev && ev.isComposing)) return;
+        scheduleNickSave();
+      });
+      nick.addEventListener('change', function () { flushNick(); });
+      nick.addEventListener('blur', function () { flushNick(); });
     }
     var qb = byId('hcQuickBtn');
     if (qb) qb.addEventListener('click', function () { try { Sound.play('click'); } catch (e) {} quickStart(); });
@@ -1189,7 +1258,14 @@
     joinRoom: function (code) { return enterRoom(code, 'guest', {}); },
     leaveRoom: leaveRoom,
     sendEmote: sendEmote,
-    setNick: function (n) { O.nick = cleanNick(n); saveLS(NICK_KEY, O.nick); var el = byId('hcNick'); if (el) el.value = O.nick; if (O.lobbyCh && O.ready) { try { O.lobbyCh.track({ id: O.cid, nick: O.nick, at: nowMs() }); } catch (e) {} } },
+    flushNick: flushNick,
+    setNick: function (n) {
+      var raw = rawNick(n);
+      O.nick = raw || '플레이어';
+      storeNickRaw(raw);
+      if (_nickEl) _nickEl.value = raw;
+      retrackNick();
+    },
     copyLink: function () { return location.origin + location.pathname + '?room=' + O.room.code; }
   };
 
