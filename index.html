@@ -36,10 +36,15 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 #timerBox.ot #timerSub{color:#ffb3b3}
 #banner{position:absolute;left:50%;top:21%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font:900 27px/1.1 "Black Han Sans",Jua,sans-serif;color:#fff;text-align:center;white-space:nowrap;z-index:6;text-shadow:0 2px 0 #1c1440,0 0 12px rgba(0,0,0,.5)}
 #banner.show{animation:bannerPop 1.55s ease-out forwards}
-#banner.double{font-size:24px;color:#f7d4ff}
-#banner.overtime{font-size:23px;color:#ffd0d0}
+/* v2.4: 2× 엘릭서·서든데스 전환 배너 — 얇은 유리 펄 배지 (transform/opacity만 애니메이션, backdrop-filter 금지) */
+#banner.double,#banner.overtime{font:900 17.5px/1 Jua,sans-serif;letter-spacing:.7px;color:#fff;padding:10px 22px;border-radius:999px;border:1.5px solid rgba(255,255,255,.78);background:linear-gradient(100deg,rgba(109,40,217,.97),rgba(217,70,239,.97) 52%,rgba(147,51,234,.97));box-shadow:0 0 0 4px rgba(255,255,255,.14),0 0 26px rgba(232,121,249,.6),0 6px 14px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(59,7,100,.85)}
+#banner.overtime{background:linear-gradient(100deg,rgba(153,27,27,.97),rgba(234,88,12,.97) 52%,rgba(185,28,28,.97));box-shadow:0 0 0 4px rgba(255,255,255,.14),0 0 28px rgba(255,107,74,.65),0 6px 14px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(80,10,10,.9)}
 #banner.mini{font-size:18px}
 @keyframes bannerPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1)}}
+#banner.show.double{animation:bannerPhase 1.95s cubic-bezier(.22,1,.36,1) forwards}
+#banner.show.overtime{animation:bannerPhaseOt 2.05s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes bannerPhase{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.62) scaleY(.9)}12%{opacity:1;transform:translate(-50%,-50%) scaleX(1.05) scaleY(1.02)}22%{transform:translate(-50%,-50%) scaleX(1) scaleY(1)}74%{opacity:1;transform:translate(-50%,-50%) scaleX(1) scaleY(1)}100%{opacity:0;transform:translate(-50%,-56%) scaleX(.96) scaleY(.96)}}
+@keyframes bannerPhaseOt{0%{opacity:0;transform:translate(-50%,-50%) scale(.78)}9%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}15%{transform:translate(-50%,-50%) scale(.975)}20%{transform:translate(-50%,-50%) scale(1.04)}26%{transform:translate(-50%,-50%) scale(1)}74%{opacity:1;transform:translate(-50%,-50%) scale(1)}81%{transform:translate(-50%,-50%) scale(1.035)}100%{opacity:0;transform:translate(-50%,-56%) scale(.98)}}
 #btnQuit{position:absolute;right:6px;top:34px;width:32px;height:32px;border-radius:50%;background:rgba(16,12,40,.62);color:#fff;font-size:14px;line-height:32px;text-align:center;z-index:5;opacity:.8}
 #bottomBar{flex:none;background:linear-gradient(#231a4d,#161033);padding:6px 8px calc(7px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;width:100%;max-width:480px;margin:0 auto;border-top:2px solid rgba(255,255,255,.12)}
 #elixirRow{display:flex;align-items:center;gap:6px}
@@ -112,17 +117,19 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 .slot{position:relative;aspect-ratio:.8;border-radius:7px;border:2px dashed rgba(28,20,64,.4);display:flex;align-items:center;justify-content:center;font:700 12px Jua,sans-serif;color:rgba(28,20,64,.45);cursor:pointer;overflow:hidden;padding:0;background:rgba(255,255,255,.55)}
 .slot.filled{border:2px solid var(--rar);background:linear-gradient(165deg,#fffef9,#dbe4f2)}
 .slot svg{width:100%;height:100%}
-.deck-hint{font:600 12px/1.45 Jua,sans-serif;text-align:center;color:#2d3d66;min-height:18px}
-.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.gcard{position:relative;border-radius:12px;border:3px solid var(--rar);background:linear-gradient(165deg,#fffef9,#e4ecf8 60%,#cdd9ea);padding:4px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 rgba(28,20,64,.55);transition:transform .08s;text-align:center;min-width:0;overflow:hidden}
+.deck-hint{font:600 12.5px/1.45 Jua,sans-serif;text-align:center;color:#243459;min-height:18px;padding:0 2px}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.gcard{position:relative;border-radius:13px;border:3px solid var(--rar);background:linear-gradient(165deg,#fffef9,#e8eef8 60%,#d3deee);padding:5px 5px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 3px 0 rgba(28,20,64,.55);transition:transform .08s;text-align:center;min-width:0;overflow:hidden}
 .gcard:active{transform:scale(.97)}
-.gcard-art{width:100%;aspect-ratio:1.15;display:flex;align-items:center;justify-content:center}
+.gcard-art{width:100%;aspect-ratio:1.15;display:flex;align-items:center;justify-content:center;padding:1px 0 0}
 .gcard-art svg{width:100%;height:100%}
-.gcard-cost{position:absolute;top:2px;left:2px;width:22px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f5c2ff,#8b2be2 72%);border:2px solid #3b0f78;color:#fff;font:700 13px/20px Jua,sans-serif;text-align:center}
-.gcard-name{font:700 12px/1.1 Jua,sans-serif}
-.gcard-role{font:600 9.5px/1.15 Jua,sans-serif;color:#46547c}
-.gcard-own{font:700 9.5px/1 Jua,sans-serif;color:#7a4b00}
-.gcard .in-flag{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#22c55e;border:2px solid #14532d;color:#fff;font:700 11px/16px Jua,sans-serif;display:none}
+.gcard-cost{position:absolute;top:3px;left:3px;width:25px;height:27px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f9d4ff,#7c22d6 72%);border:2px solid #2e1065;color:#fff;font:700 15px/23px Jua,sans-serif;text-align:center;box-shadow:0 2px 0 #24084d,0 0 0 1.5px rgba(255,255,255,.55)}
+.gcard-name{font:700 13px/1.15 Jua,sans-serif;color:#1c1440;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard-role{font:700 10px/1.2 Jua,sans-serif;color:#1c2a55;background:rgba(28,20,64,.11);border-radius:999px;padding:2px 7px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard-own{font:700 10px/1 Jua,sans-serif;color:#6b4a00;background:rgba(255,210,63,.32);border-radius:999px;padding:2px 7px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard.in .gcard-role{background:rgba(28,20,64,.17)}
+.gcard.in .gcard-own{background:rgba(120,70,0,.14);color:#4a3200}
+.gcard .in-flag{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#22c55e;border:2px solid #14532d;color:#fff;font:700 12px/18px Jua,sans-serif;display:none;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .gcard.in .in-flag{display:block}
 .gcard.in{background:linear-gradient(165deg,#fffbe0,#ffe680 65%,#ffc93c)}
 
@@ -159,17 +166,18 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 .slot-tab{height:44px;border-radius:11px;border:2.5px solid #1c1440;background:rgba(255,253,246,.92);font:700 12.5px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;transition:transform .08s}
 .slot-tab.on{background:linear-gradient(#ffe066,#ffb020)}
 .slot-tab:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
-.avg-badge{flex:none;font:700 11.5px/1 Jua,sans-serif;background:#1c1440;color:#f5d0fe;border-radius:999px;padding:8px 10px;white-space:nowrap}
+.avg-badge{flex:none;font:700 13px/1 Jua,sans-serif;background:linear-gradient(160deg,#37268a,#1c1440 80%);color:#f5d0fe;border:2px solid #1c1440;border-radius:999px;padding:9px 13px;white-space:nowrap;box-shadow:0 3px 0 #1c1440;letter-spacing:.2px}
 .deck-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .deck-tab{height:44px;border-radius:12px;border:2.5px solid #1c1440;background:rgba(255,253,246,.92);font:700 13px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
 .deck-tab.on{background:linear-gradient(#ffe066,#ffb020)}
 .deck-tab:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
-.dt-avg{font:700 10px/1 Jua,sans-serif;background:rgba(28,20,64,.85);color:#ffe066;border-radius:999px;padding:2px 5px}
+.dt-avg{font:700 11px/1 Jua,sans-serif;background:rgba(28,20,64,.88);color:#ffe066;border-radius:999px;padding:3px 6px}
 .deck-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.avg-elix{font:700 13px/1 Jua,sans-serif;background:#1c1440;color:#f5d0fe;border-radius:999px;padding:6px 12px;white-space:nowrap}
-.deck-count{font:700 12px/1 Jua,sans-serif;color:#2d3d66;background:rgba(255,255,255,.7);border-radius:999px;padding:5px 10px}
+.avg-elix{font:700 14.5px/1 Jua,sans-serif;background:linear-gradient(160deg,#37268a,#1c1440 80%);color:#e9d5ff;border:2px solid #1c1440;border-radius:999px;padding:8px 14px;white-space:nowrap;box-shadow:0 2px 0 rgba(28,20,64,.4)}
+.avg-elix b{font-size:17px;color:#ffe066;margin-left:3px}
+.deck-count{font:700 13px/1 Jua,sans-serif;color:#1c1440;background:#fffdf6;border:2px solid #1c1440;border-radius:999px;padding:7px 12px;white-space:nowrap}
 .preset-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.preset-btn{height:44px;border-radius:12px;border:2.5px solid #1c1440;background:#fffdf6;font:700 12.5px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.preset-btn{height:44px;border-radius:12px;border:2.5px solid #1c1440;background:#fffdf6;font:700 13px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .preset-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
 #btnRandomDeck{width:100%;height:44px;border-radius:12px;border:2.5px solid #1c1440;background:linear-gradient(#c4b5fd,#8b5cf6);color:#fff;font:700 14px/1 Jua,sans-serif;box-shadow:0 3px 0 #1c1440;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 #btnRandomDeck:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1440}
@@ -967,7 +975,7 @@ const G = {
   t: 0, lastT: 0, screen: 'lobby',
   active: false, ended: false, paused: false, timeScale: 1,
   level: 'normal', time: 180, overtime: false, double: false, doubleShown: false,
-  elixir: [5, 5], crowns: [0, 0], shake: 0,
+  elixir: [5, 5], crowns: [0, 0], shake: 0, hitFlash: 0,
   units: [], towers: [], projectiles: [], particles: [], popups: [], beams: [], rings: [], zaps: [], warn: [], decals: [],
   zones: [], onlineFx: [], fxSeq: 0, bgSeq: 0,
   uid: 1, player: null, enemy: null, pal: PALETTES[0],
@@ -1011,7 +1019,7 @@ function startBattle(level) {
   G.level = level;
   G.active = true; G.ended = false; G.paused = false; G.timeScale = 1;
   G.time = 180; G.overtime = false; G.double = false; G.doubleShown = false;
-  G.elixir = [5, 5]; G.crowns = [0, 0]; G.shake = 0;
+  G.elixir = [5, 5]; G.crowns = [0, 0]; G.shake = 0; G.hitFlash = 0;
   G.units = []; G.towers = makeTowers(); G.projectiles = []; G.particles = []; G.popups = [];
   G.beams = []; G.rings = []; G.zaps = []; G.warn = []; G.decals = [];
   G.zones = []; G.onlineFx = []; G.fxSeq = 0;
@@ -1204,13 +1212,34 @@ function damageTower(tw, amt) {
   if (tw.hp <= 0) destroyTower(tw);
 }
 
+/* v2.4 tower destruction burst: capped debris chunks + double ring + strong shake + short hit flash.
+   All particles share the global cap (300 / 340 for king) so a 4×-throttled phone never stalls. */
+function addDebris(x, y, n, colors, isKing) {
+  const cap = isKing ? 340 : 300;
+  if (G.particles.length >= cap) return;
+  const cnt = Math.min(n, cap - G.particles.length);
+  for (let i = 0; i < cnt; i++) {
+    const a = rand(0, 6.283), sp = rand(1.6, isKing ? 7.2 : 5.6);
+    G.particles.push({ x: x + rand(-0.55, 0.55), y: y + rand(-0.55, 0.3), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - rand(1.0, 2.4),
+      life: rand(0.45, 0.9), max: 0.9, size: rand(0.11, 0.28), color: colors[i % colors.length], shape: i % 3 === 0 ? 'chunk' : 'dot', drag: 1.6 });
+  }
+}
+function towerBurstFx(x, y, isKing) {
+  const R0 = isKing ? 2.4 : 1.6;
+  addExplosion(x, y - 0.6, Math.max(1.2, R0 * 0.9), '#ffb347', isKing ? 30 : 22);
+  G.rings.push({ x, y, r: 0.3, grow: R0 * 3.0, life: 0.5, max: 0.5, color: '#fff3c4' });
+  addDebris(x, y - 0.5, isKing ? 42 : 28, ['#f6f6fa', '#b4b4c2', '#8f8f99', '#ffd23f', '#ff8a3d', '#ffffff'], isKing);
+  G.particles.push({ x, y, vx: 0, vy: 0, life: 0.55, max: 0.55, size: R0 * 2.2, color: 'rgba(255,255,255,.85)', shape: 'ring' });
+  G.shake = Math.max(G.shake, isKing ? 1.45 : 1.0);
+  G.hitFlash = Math.max(G.hitFlash, isKing ? 1.0 : 0.8);
+}
+
 function destroyTower(tw) {
   if (!tw.alive) return;
   tw.alive = false; tw.hp = 0;
   const other = 1 - tw.side;
-  addExplosion(tw.x, tw.y - 0.6, Math.max(1.2, tw.radius * 1.3), '#ffb347', 22);
-  G.particles.push({ x:tw.x, y:tw.y, vx:0, vy:0, life:0.55, max:0.55, size:tw.radius*2.4, color:'rgba(255,255,255,.85)', shape:'ring' });
-  G.shake = Math.max(G.shake, 0.75);
+  towerBurstFx(tw.x, tw.y, tw.kind === 'king');
+  addPop(tw.x, tw.y - (tw.kind === 'king' ? 2.4 : 1.9), tw.kind === 'king' ? '👑 격파!' : '💥 파괴!', '#ffe066', 1.15);
   playSound('towerDown');
   if (tw.kind === 'princess') {
     G.crowns[other] += 1;
@@ -1291,7 +1320,7 @@ function handleTimerEnd() {
     if (G.crowns[0] === G.crowns[1]) {
       G.overtime = true; G.time = 60; G.double = true;
       showBanner('🔥 서든 데스 연장전!', 'overtime');
-      playSound('double');
+      playSound('overtime');
       return;
     }
     endBattle(G.crowns[0] > G.crowns[1] ? 0 : 1, 'time');
@@ -1326,6 +1355,7 @@ function updateFx(dt) {
   for (const d of G.decals) d.life -= dt;
   if (G.decals.length && G.decals.some(d => d.life <= 0)) G.decals = G.decals.filter(d => d.life > 0);
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 1.9);
+  if (G.hitFlash > 0) G.hitFlash = Math.max(0, G.hitFlash - dt * 5.2);
 }
 
 function updateWarn(dt) {
@@ -2618,6 +2648,7 @@ function drawHeroBody(ctx, def, t, u) {
       ctx.fillStyle = '#455a64'; rr(ctx, -1.0, 0.2, 2.0, 0.8, 0.2); ctx.fill();
       ctx.fillStyle = '#607d8b'; rr(ctx, -1.0, 0.2, 2.0, 0.24, 0.12); ctx.fill();
       const bl = 0.5 + 0.5 * Math.sin(t * 6);
+      /* v2.4: single-frequency phases so the body can be cached as 8 phase sprites */
       ctx.fillStyle = 'rgba(74,222,128,' + (0.5 + 0.5 * bl) + ')'; ctx.beginPath(); ctx.arc(-0.55, 0.62, 0.15, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#7ef9ff'; ctx.beginPath(); ctx.arc(0, 0.62, 0.15, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0.55, 0.62, 0.15, 0, 6.283); ctx.fill();
@@ -2631,7 +2662,7 @@ function drawHeroBody(ctx, def, t, u) {
       ctx.fillStyle = '#e1f5fe'; ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 0.08;
       ctx.beginPath(); ctx.arc(0, -1.08, 0.28, 0, 6.283); ctx.fill(); ctx.stroke();
       // arcs
-      ctx.strokeStyle = 'rgba(255,224,102,' + (0.5 + 0.5 * Math.sin(t * 18)) + ')'; ctx.lineWidth = 0.09; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(255,224,102,' + (0.5 + 0.5 * Math.sin(t * 6 + 1.3)) + ')'; ctx.lineWidth = 0.09; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(-0.22, -1.05); ctx.lineTo(-0.55, -1.25); ctx.lineTo(-0.75, -1.05); ctx.lineTo(-1.0, -1.2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0.22, -1.05); ctx.lineTo(0.55, -1.25); ctx.lineTo(0.75, -1.05); ctx.lineTo(1.0, -1.2); ctx.stroke();
       break;
@@ -2678,7 +2709,7 @@ function drawHeroBody(ctx, def, t, u) {
       ctx.fillStyle = 'rgba(255,179,71,' + (0.6 + 0.4 * gl) + ')'; ctx.beginPath(); ctx.arc(0, -0.55, 0.2, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(0, -0.55, 0.1, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#ff8a1f'; rr(ctx, -0.7, 0.4, 0.34, 0.4, 0.08); ctx.fill(); rr(ctx, 0.36, 0.4, 0.34, 0.4, 0.08); ctx.fill();
-      ctx.fillStyle = 'rgba(255,120,31,' + (0.55 + 0.3 * Math.sin(t * 14)) + ')';
+      ctx.fillStyle = 'rgba(255,120,31,' + (0.55 + 0.3 * Math.sin(t * 12 + 1.5)) + ')';
       ctx.beginPath(); ctx.moveTo(-0.2, -0.9); ctx.lineTo(0, -1.45 - 0.12 * gl); ctx.lineTo(0.2, -0.9); ctx.closePath(); ctx.fill();
       break;
     }
@@ -2760,7 +2791,7 @@ function drawHeroBody(ctx, def, t, u) {
       ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(0, -0.42, 0.26, 0.13, 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#e0f7ff'; ctx.beginPath(); ctx.moveTo(-0.18, -0.5); ctx.lineTo(-0.1, -0.34); ctx.lineTo(-0.02, -0.5); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(0.02, -0.5); ctx.lineTo(0.1, -0.34); ctx.lineTo(0.18, -0.5); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(103,232,249,' + (0.5 + 0.4 * Math.sin(t * 6)) + ')';
+      ctx.fillStyle = 'rgba(103,232,249,' + (0.5 + 0.4 * Math.sin(t * 7 + u.bob + 1.4)) + ')';
       ctx.beginPath(); ctx.arc(-0.7, 0.7, 0.09, 0, 6.283); ctx.fill();
       ctx.beginPath(); ctx.arc(0.75, -0.4, 0.08, 0, 6.283); ctx.fill();
       break;
@@ -2787,39 +2818,44 @@ function drawHeroBody(ctx, def, t, u) {
 /* =====================================================================
    HERO BODY SPRITE CACHE (performance)
    drawHeroBody issues 8–16 fills/strokes per unit per frame (1,700+ canvas fills/frame in a
-   crowded arena — the main source of lag on phones). Bodies that only pulse/flap with a
-   SINGLE sine frequency are pre-rendered per animation phase into small offscreen canvases
-   at the exact device pixel size of that unit and blitted with ONE drawImage.
+   crowded arena — the main source of lag on phones). Every hero body is pre-rendered per
+   animation phase into small offscreen canvases at the exact device pixel size of that unit
+   and blitted with ONE drawImage.
    - Static bodies: 1 sprite.
    - Single-frequency animated bodies: 8 phase frames (mid-frame sampled).
-   - Bodies that depend on the attack swing (thunder, panther) or several incommensurate
-     frequencies (arc, inferno, cosmicdragon) keep the original vector path, unchanged.
+   - v2.4: arc / inferno / cosmicdragon are now single-frequency (harmonised pulse phases) so
+     they are cached too; thunder / panther attack swings use 8 cached hit-swing frames.
+     No hero body falls back to the per-frame vector path anymore.
    ===================================================================== */
 const HERO_ANIM = {
   iron: { f: 22, bob: 1 }, portal: { f: 8 }, falcon: { f: 14, bob: 1 },
   icewiz: { f: 7 }, firemage: { f: 9, bob: 1 }, bomber: { f: 20 },
-  dronefac: { f: 5 }, titanmecha: { f: 8 }, minidrone: { f: 30, bob: 1 }
+  dronefac: { f: 5 }, titanmecha: { f: 8 }, minidrone: { f: 30, bob: 1 },
+  thunder: {}, panther: {},
+  arc: { f: 6 }, inferno: { f: 12 }, cosmicdragon: { f: 7, bob: 1 }
 };
-const HERO_VECTOR = { arc: 1, inferno: 1, cosmicdragon: 1 };
-/* these two animate their weapon with the attack swing (atkAnim) — vector while swinging, cached
-   static sprite for the >80 % of the time they are not attacking (visually identical) */
+/* these two swing their weapon with atkAnim — cached as 8 attack-swing frames while attacking,
+   static sprite for the >80 % of the time they are not attacking */
 const HERO_HIT = { thunder: 1, panther: 1 };
 const SPRITE_HALF = 2.2;      /* logical units from centre to sprite edge (max body reach ≈ 2.05) */
 const SPRITE_FRAMES = 8;
+const HIT_FRAMES = 8;
 const SPRITE_TAU = 6.283185307179586;
 const HERO_SPRITES = new Map();
 
 function heroSprite(def, t, u, r) {
-  if (HERO_VECTOR[def.id] || window.__hcNoSprites) return null;
-  if (HERO_HIT[def.id] && u.atkAnim > 0) return null;
+  if (window.__hcNoSprites) return null;
   const anim = HERO_ANIM[def.id];
   const size = Math.max(24, Math.ceil(SPRITE_HALF * 2 * R.k * R.dpr * r));
-  let frame = 0;
-  if (anim) {
+  let frame = 0, hitFrame = -1;
+  if (HERO_HIT[def.id] && u.atkAnim > 0) {
+    const prog = clamp(1 - u.atkAnim / 0.3, 0, 0.999999);
+    hitFrame = Math.floor(prog * HIT_FRAMES);
+  } else if (anim && anim.f) {
     const ph = anim.f * t + (anim.bob ? u.bob : 0);
     frame = Math.floor((((ph / SPRITE_TAU) % 1 + 1) % 1) * SPRITE_FRAMES) % SPRITE_FRAMES;
   }
-  const key = def.id + '|' + frame + '|' + size;
+  const key = def.id + '|' + (hitFrame >= 0 ? 'h' + hitFrame : 'f' + frame) + '|' + size;
   let cv = HERO_SPRITES.get(key);
   if (!cv) {
     if (HERO_SPRITES.size > 420) HERO_SPRITES.clear();   /* screen size changed → old sizes stale */
@@ -2829,12 +2865,14 @@ function heroSprite(def, t, u, r) {
     const S = size / (SPRITE_HALF * 2);
     c.translate(size / 2, size / 2);
     c.scale(S, S);
-    let tt = 0, bob = 0;
-    if (anim) {
+    let tt = 0, bob = 0, atk = 0;
+    if (hitFrame >= 0) {
+      atk = 0.3 * (1 - (hitFrame + 0.5) / HIT_FRAMES);
+    } else if (anim && anim.f) {
       const phase = (frame + 0.5) * (SPRITE_TAU / SPRITE_FRAMES);
       if (anim.bob) bob = phase; else tt = phase / anim.f;
     }
-    drawHeroBody(c, def, tt, { bob: bob, atkAnim: 0, def: def });
+    drawHeroBody(c, def, tt, { bob: bob, atkAnim: atk, def: def });
     HERO_SPRITES.set(key, cv);
   }
   return cv;
@@ -2980,19 +3018,28 @@ function drawRings(ctx) {
   }
 }
 
+const PILLAR_GRADS = new Map();
 function drawBeams(ctx) {
   for (const b of G.beams) {
     const a = clamp(b.life / b.max, 0, 1);
     if (b.kind === 'pillar') {
-      const g = ctx.createLinearGradient(b.x1 - b.w / 2, 0, b.x1 + b.w / 2, 0);
-      g.addColorStop(0, 'rgba(140,240,255,0)');
-      g.addColorStop(0.22, 'rgba(120,230,255,' + 0.5 * a + ')');
-      g.addColorStop(0.42, 'rgba(230,252,255,' + 0.95 * a + ')');
-      g.addColorStop(0.5, 'rgba(255,255,255,' + a + ')');
-      g.addColorStop(0.58, 'rgba(230,252,255,' + 0.95 * a + ')');
-      g.addColorStop(0.78, 'rgba(120,230,255,' + 0.5 * a + ')');
-      g.addColorStop(1, 'rgba(140,240,255,0)');
-      ctx.fillStyle = g; ctx.fillRect(b.x1 - b.w / 2, 0, b.w, FH);
+      /* v2.4: pillar gradient cached per width; alpha variation via globalAlpha (was 1 createLinearGradient/frame) */
+      let g = PILLAR_GRADS.get(b.w);
+      if (!g) {
+        g = ctx.createLinearGradient(-b.w / 2, 0, b.w / 2, 0);
+        g.addColorStop(0, 'rgba(140,240,255,0)');
+        g.addColorStop(0.22, 'rgba(120,230,255,0.5)');
+        g.addColorStop(0.42, 'rgba(230,252,255,0.95)');
+        g.addColorStop(0.5, 'rgba(255,255,255,1)');
+        g.addColorStop(0.58, 'rgba(230,252,255,0.95)');
+        g.addColorStop(0.78, 'rgba(120,230,255,0.5)');
+        g.addColorStop(1, 'rgba(140,240,255,0)');
+        PILLAR_GRADS.set(b.w, g);
+      }
+      ctx.save();
+      ctx.globalAlpha = a; ctx.translate(b.x1, 0);
+      ctx.fillStyle = g; ctx.fillRect(-b.w / 2, 0, b.w, FH);
+      ctx.restore();
     } else {
       ctx.lineCap = 'round';
       ctx.strokeStyle = b.color; ctx.globalAlpha = a; ctx.lineWidth = b.w * 2.2;
@@ -3027,6 +3074,10 @@ function drawParticles(ctx) {
     if (p.shape === 'ring') {
       ctx.strokeStyle = p.color; ctx.lineWidth = 0.1 + (1 - a) * 0.1;
       ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.05, p.size * (0.5 + (1 - a) * 0.6)), 0, 6.283); ctx.stroke();
+    } else if (p.shape === 'chunk') {
+      const s = p.size * 2.1;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
     } else {
       ctx.fillStyle = p.color;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.283); ctx.fill();
@@ -3166,6 +3217,10 @@ function render() {
   drawParticles(ctx);
   drawPopups(ctx);
   drawPreview(ctx, t);
+  if (G.hitFlash > 0.001) {
+    ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, G.hitFlash * 0.5) + ')';
+    ctx.fillRect(0, 0, FW, FH);
+  }
   ctx.lineWidth = 0.32; ctx.strokeStyle = 'rgba(0,0,0,0.35)';
   ctx.strokeRect(0.16, 0.16, FW - 0.32, FH - 0.32);
 }
@@ -3344,7 +3399,28 @@ function playSound(name) {
     case 'launch': N(0.14, 0.1, 1600); T(210, 0.14, 'sawtooth', 0.05, 0, 440); break;
     case 'web': T(1150, 0.07, 'triangle', 0.04, 0, 720); break;
     case 'towerDown': N(0.7, 0.3, 300); T(72, 0.7, 'sine', 0.18, 0, 36); N(0.3, 0.16, 1900, 0.06); break;
-    case 'double': [660, 880, 1100, 1320].forEach((f, i) => T(f, 0.16, 'triangle', 0.09, i * 0.07)); break;
+    case 'double': {
+      /* v2.4: kick drum + rising crystal chime + airy shimmer (2× elixir entry) */
+      T(150, 0.16, 'sine', 0.15, 0, 46); N(0.05, 0.08, 3200, 0, 1.2);
+      T(140, 0.14, 'sine', 0.11, 0.15, 50);
+      [880, 1108.73, 1318.51, 1760].forEach((f, i) => {
+        T(f, 0.24, 'triangle', 0.065, 0.05 + i * 0.055);
+        T(f * 2, 0.12, 'sine', 0.022, 0.05 + i * 0.055);
+      });
+      N(0.3, 0.045, 6200, 0.04, 1.4);
+      break;
+    }
+    case 'overtime': {
+      /* v2.4: 서든데스 — drum roll into a deep boom + tense saw swell + high chime */
+      for (let i = 0; i < 4; i++) T(122, 0.14, 'sine', 0.13 + i * 0.015, i * 0.11, 46);
+      T(98, 0.5, 'sine', 0.16, 0.46, 38);
+      N(0.09, 0.13, 2600, 0.44, 1);
+      T(220, 0.5, 'sawtooth', 0.032, 0.02, 330);
+      [659.25, 987.77, 1318.51].forEach((f, i) => T(f, 0.4, 'triangle', 0.065, 0.48 + i * 0.05));
+      T(1760, 0.5, 'sine', 0.038, 0.64);
+      N(0.45, 0.055, 5200, 0.5, 1.2);
+      break;
+    }
     case 'elixirFull': T(1250, 0.09, 'triangle', 0.06); T(1700, 0.12, 'triangle', 0.05, 0.07); break;
     case 'start': [392, 523, 659, 784].forEach((f, i) => T(f, 0.16, 'triangle', 0.08, i * 0.09)); break;
     case 'win': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => T(f, i === 5 ? 0.5 : 0.2, 'triangle', 0.11, i * 0.11)); N(0.2, 0.06, 4000, 0.66); break;
@@ -3473,7 +3549,7 @@ function drawDeckTabs() {
 function drawDeckUI() {
   drawDeckTabs();
   const n = deckWork.length;
-  if (el.avgElix) el.avgElix.textContent = '⚡ 평균 엘릭서 ' + (n ? deckAvg(deckWork).toFixed(1) : '0.0');
+  if (el.avgElix) el.avgElix.innerHTML = '⚡ 평균 엘릭서 <b>' + (n ? deckAvg(deckWork).toFixed(1) : '0.0') + '</b>';
   if (el.deckCount) el.deckCount.textContent = n + '/8';
   let slots = '';
   for (let i = 0; i < 8; i++) {
@@ -3893,6 +3969,6 @@ function init() {
 
 init();
 </script>
-<script src="online.js?v=2.3"></script>
+<script src="online.js?v=2.4"></script>
 </body>
 </html>

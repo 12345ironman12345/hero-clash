@@ -705,6 +705,7 @@
     G.player = { side: 0, deck: (SAVE.deck || DEFAULT_DECK).slice(), queue: [], nextPtr: 0, hand: [], next: null };
     G.enemy = { side: 1, deck: (cfg.hostDeck || DEFAULT_DECK).slice(), queue: [], nextPtr: 0, hand: [], next: null };
     G.units = []; G.crowns = [0, 0]; G.elixir = [5, 5]; G.time = 180; G.overtime = false; G.double = false;
+    G._snapOt = false; G._snapDbl = false; G.hitFlash = 0;
     G.selected = -1; G.preview = null; G.drag = null; G.dragStart = null;
     G.handEls = [];
     try { el.handCards.innerHTML = ''; } catch (e) {}
@@ -755,8 +756,8 @@
         else if (prev.flash > 0) flash = Math.max(0, prev.flash - 0.08);
         if (prev.recoil > 0) recoil = Math.max(0, prev.recoil - 0.1);
         if (prev.alive && !alive) {
-          // tower destroyed!
-          try { addExplosion(p.x, p.y - 0.6, Math.max(1.2, d.radius * 1.3), '#ffb347', 22); } catch (e) {}
+          // tower destroyed! (v2.4: shared burst fx — debris, double ring, strong shake, hit flash)
+          try { if (typeof towerBurstFx === 'function') towerBurstFx(p.x, p.y, kind === 'king'); else addExplosion(p.x, p.y - 0.6, Math.max(1.2, d.radius * 1.3), '#ffb347', 22); } catch (e) {}
           try { G.shake = Math.max(G.shake, 0.7); playSound('towerDown'); } catch (e) {}
           try { showBanner(gs === 1 ? '👑 적 타워 파괴!' : '💥 아군 타워 파괴!', 'mini'); } catch (e) {}
         }
@@ -767,8 +768,15 @@
 
     /* crowns: host view → guest view */
     G.crowns = [snap.cr[1], snap.cr[0]];
-    /* timer / phases */
+    /* timer / phases (v2.4: guest also announces 2× elixir / sudden-death transitions) */
+    var wasOt = !!G._snapOt, wasDbl = !!G._snapDbl;
     G.time = snap.t; G.overtime = !!snap.ot; G.double = !!snap.dbl;
+    if (G.overtime && !wasOt) {
+      try { showBanner('🔥 서든 데스 연장전!', 'overtime'); playSound('overtime'); } catch (e) {}
+    } else if (G.double && !G.overtime && !wasDbl) {
+      try { showBanner('⚡ 2× 더블 엘릭서!', 'double'); playSound('double'); } catch (e) {}
+    }
+    G._snapOt = G.overtime; G._snapDbl = G.double;
     /* elixir: guest is host's side 1 */
     G.elixir[0] = snap.el[1]; G.elixir[1] = snap.el[0];
 
