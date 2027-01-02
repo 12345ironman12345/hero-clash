@@ -26,10 +26,11 @@
   var NICK_KEY = 'hc_nick_v1';
   var ANON_KEY = 'hc_anon_v1';
   var CID_KEY = 'hc_cid_v1';
-  /* Persistent visit counter (optional): set true AFTER running
-     work/supabase_hero_clash_visits.sql on the Supabase project (or open ?visits=1).
-     Left off by default so the page makes zero 404 console noise before that SQL exists. */
-  var VISITS_RPC = false;
+  /* Persistent visit counter: ON. The SQL (work/supabase_hero_clash_visits.sql:
+     schema hero_clash / table hero_clash.hc_visits / rpc public.hc_visit_hit) is applied
+     on the Supabase project, so every lobby visit is counted (👥 누적 방문 · 오늘).
+     ?visits=1 is no longer needed but still harmless. */
+  var VISITS_RPC = true;
 
   var O = {
     ready: false, mode: '', client: null, raw: null,
