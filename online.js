@@ -909,6 +909,8 @@
     G.elixir[0] = Math.max(0, G.elixir[0] - c.cost);
     /* v2.5: guest highlight counter — same G.match tracking as the host/local playCard path */
     try { if (c.type !== 'spell' && window.__hcRecordSummon) window.__hcRecordSummon(c); } catch (e) {}
+    /* v2.6: guest spell cast counts toward the spell achievement (same as the host/local playCard path) */
+    try { if (c.type === 'spell' && window.__hcRecordSpell) window.__hcRecordSpell(c); } catch (e) {}
     try {
       Sound.ensure(); playSound('deploy');
       G.rings.push({ x: x, y: y, r: (c.radius || 0.4) * 0.9, grow: 2.0, life: 0.45, max: 0.45, color: '#7ec8ff' });
