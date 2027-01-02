@@ -2066,8 +2066,8 @@ function updateAI(dt) {
     return;
   }
 
-  /* ---- v2.6 스펠 마무리: 저체력 적 타워를 스펠로 끝낸다 (보통·어려움 봇) ---- */
-  if (smart >= 0.5 && Math.random() < 0.35 + smart * 0.5) {
+  /* ---- v2.6 스펠 마무리: 저체력 적 타워를 스펠로 끝낸다 (보통·어려움 봇, 조건 충족 시 확정) ---- */
+  if (smart >= 0.5) {
     const fin = aiFindFinisher();
     if (fin && playCard(1, fin.slot, fin.x, fin.y)) {
       aiNote('spell_finish', { card: fin.card, tower: fin.tower, hp: fin.hp });
@@ -2132,6 +2132,9 @@ function updateAI(dt) {
   }
 
   if (elix >= 9.2) {
+    /* v2.6: 엘릭서가 넘칠 때도 저체력 적 타워가 스펠 사거리 안이면 아무 카드나 던지지 않고 마무리 스펠 우선 */
+    const fin = aiFindFinisher();
+    if (fin && playCard(1, fin.slot, fin.x, fin.y)) { aiNote('spell_finish', { card: fin.card, tower: fin.tower, hp: fin.hp, via: 'elix_dump' }); return; }
     const pool = afford.filter(i => !isSupport(CARDS[ai.hand[i]]));
     const pick = (pool.length ? pool : afford).slice().sort((a, b) => CARDS[ai.hand[b]].cost - CARDS[ai.hand[a]].cost)[0];
     const c = CARDS[ai.hand[pick]];
