@@ -26,10 +26,11 @@
   var NICK_KEY = 'hc_nick_v1';
   var ANON_KEY = 'hc_anon_v1';
   var CID_KEY = 'hc_cid_v1';
-  /* Persistent visit counter: ON. The SQL (work/supabase_hero_clash_visits.sql:
+  /* Persistent visit counter: ON, silent-only (v2.3). The SQL (work/supabase_hero_clash_visits.sql:
      schema hero_clash / table hero_clash.hc_visits / rpc public.hc_visit_hit) is applied
-     on the Supabase project, so every lobby visit is counted (👥 누적 방문 · 오늘).
-     ?visits=1 is no longer needed but still harmless. */
+     on the Supabase project, so every lobby visit is still counted in the background, but the
+     number is NEVER shown to players (private — reported only in the owner's morning brief).
+     ?visits=1 no longer shows anything either. */
   var VISITS_RPC = true;
 
   var O = {
@@ -293,6 +294,13 @@
     if (el && el.textContent !== String(n)) el.textContent = String(n);
   }
 
+  function hideVisits() {
+    var v = byId('hcVisits');
+    if (v && !v.hidden) v.hidden = true;
+    var vt = byId('hcVisitsText');
+    if (vt && vt.textContent) vt.textContent = '';
+  }
+
   function fetchVisits() {
     var enabled = VISITS_RPC;
     try { if (/[?&]visits=1/.test(location.search || '')) enabled = true; } catch (e) {}
@@ -305,7 +313,7 @@
         headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ p_anon_id: anon })
       }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        if (j && j.ok) { O.visits = j; renderPanel(); }
+        if (j && j.ok) { O.visits = j; hideVisits(); }
       }).catch(function () {});
     } catch (e) {}
   }
@@ -1091,11 +1099,8 @@
       else st = (O.room.hostNick ? (O.room.hostNick + ' 님의 방') : '방 입장 중…') + ' · 상대를 기다리는 중';
       setText('hcRoomStatus', st);
     }
-    var v = byId('hcVisits');
-    if (v) {
-      if (O.visits && O.visits.ok) { v.hidden = false; setText('hcVisitsText', '👥 누적 방문 ' + fmtNum(O.visits.total) + ' · 오늘 ' + fmtNum(O.visits.today)); }
-      else v.hidden = true;
-    }
+    /* Visitor count is private (v2.3, silent-only): the badge never shows for players. */
+    hideVisits();
     var mo = byId('hcMakeBtn'), jb = byId('hcJoinBtn');
     if (mo) mo.disabled = !O.ready;
     if (jb) jb.disabled = !O.ready || inRoom;
@@ -1251,7 +1256,7 @@
         battle: { role: O.battle.role, active: O.battle.active, oppId: O.battle.oppId, oppNick: O.battle.oppNick, seq: O.battle.seq, lastSnapAt: O.battle.lastSnapAt, overSent: O.battle.overSent },
         countdown: O.count.active,
         lastEmote: O.lastEmote, lastEmoteOut: O.lastEmoteOut, emotes: O.emotes.slice(-10),
-        visits: O.visits, log: O.log.slice(-30)
+        log: O.log.slice(-30)
       };
     },
     quickStart: quickStart, quickCancel: quickCancel,
