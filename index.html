@@ -2417,6 +2417,7 @@ function drawArenaEnv(ctx) {
       const top = i % 2 === 0;
       const x = 0.6 + r() * (FW - 1.2);
       const y = top ? RIVER_Y - RIVER_HW - 0.1 - r() * 0.55 : RIVER_Y + RIVER_HW + 0.1 + r() * 0.55;
+      if (onBridge(x)) continue;
       const s = 0.09 + r() * 0.1;
       ctx.fillStyle = i % 2 ? 'rgba(150,160,170,0.55)' : 'rgba(110,120,134,0.5)';
       ctx.beginPath(); ctx.ellipse(x, y, s * 1.3, s * 0.8, 0, 0, 6.283); ctx.fill();
@@ -2438,7 +2439,7 @@ function drawArenaEnv(ctx) {
   } else if (idx === 2) {
     /* 크리스탈 요새 — 수정 파편 군집 8곳 + 결정 광채 18 */
     const r = envRng(0xc2a571);
-    const cl = [[1.5, 2.2, 1], [16.5, 2.4, -1], [1.6, 29.6, 1], [16.4, 29.4, -1], [9, 1.2, 1], [9, 30.8, -1], [1.3, 15.0, 1], [16.7, 17.0, -1]];
+    const cl = [[1.5, 2.2, 1], [16.5, 2.4, -1], [1.6, 29.6, 1], [16.4, 29.4, -1], [9, 1.2, 1], [9, 30.8, -1], [1.4, 14.5, 1], [16.6, 17.5, -1]];
     for (let c = 0; c < cl.length; c++) {
       const cx = cl[c][0], cy = cl[c][1], dirx = cl[c][2];
       for (let i = 0; i < 4; i++) {
@@ -3666,10 +3667,11 @@ function ensureBg() {
   b.clearRect(0, 0, w, h);
   b.setTransform(pe, 0, 0, pe, 0, 0);
   drawArena(b, 0);
-  drawArenaEnv(b);
   drawRiverBase(b);
   drawBridge(b, BRIDGE_X[0], 0);
   drawBridge(b, BRIDGE_X[1], 0);
+  /* v2.6: 아레나 장식은 물·다리 위에 그려야 수련잎·강변 디테일이 가려지지 않는다 */
+  drawArenaEnv(b);
   R.bgKey = key;
   return R.bg;
 }
