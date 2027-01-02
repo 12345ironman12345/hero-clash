@@ -22,7 +22,8 @@
   var QUEUE_CH = 'hc_queue_v1';
   var ROOM_PREFIX = 'hc_room_';
   var CODE_AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var EMOTES = ['👍', '😂', '🔥', '😭'];
+  /* v2.8: 4종 이모트 (👍 멋져요 · 🔥 파이팅 · 😂 앗ㅋㅋ · 😅 땀) — UI는 index.html이 그린다 */
+  var EMOTES = ['👍', '🔥', '😂', '😅'];
   var NICK_KEY = 'hc_nick_v1';
   var ANON_KEY = 'hc_anon_v1';
   var CID_KEY = 'hc_cid_v1';
@@ -981,42 +982,27 @@
      EMOTES
      ===================================================================== */
   function renderEmotes() {
-    var bar = byId('hcEmotes');
-    if (!bar) return;
-    if (bar.dataset.built) return;
-    bar.innerHTML = '';
-    EMOTES.forEach(function (em) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'hc-emote'; b.dataset.em = em; b.textContent = em; b.setAttribute('aria-label', '이모트 ' + em);
-      b.addEventListener('click', function (ev) { ev.preventDefault(); sendEmote(em); });
-      bar.appendChild(b);
-    });
-    bar.dataset.built = '1';
-  }
-  function showBubble(who, emoji) {
-    var node = byId(who === 'me' ? 'hcBubbleMe' : 'hcBubbleOpp');
-    if (!node) return;
-    node.textContent = emoji;
-    node.classList.remove('show'); void node.offsetWidth; node.classList.add('show');
-    clearTimeout(node._to);
-    node._to = setTimeout(function () { node.classList.remove('show'); }, 2200);
+    /* v2.8: 이모트 HUD(😊 토글 + 4종 팝 + 말풍선)는 index.html이 소유한다 */
+    try { if (window.__hcBuildEmotes) window.__hcBuildEmotes(); } catch (e) {}
   }
   function sendEmote(emoji) {
-    if (!O.battle.active || G.screen !== 'battle') return;
+    /* v2.8: 로컬 말풍선·사운드는 index.html emoteSend가 그리고, 여기서는 방 채널로 브로드캐스트만 한다 */
+    if (!O.battle.active || G.screen !== 'battle') return false;
+    if (EMOTES.indexOf(emoji) < 0) return false;
     var ts = nowMs();
-    showBubble('me', emoji);
     O.lastEmoteOut = { emoji: emoji, at: ts };
     O.emotes.push({ dir: 'out', emoji: emoji, ts: ts });
     if (O.emotes.length > 30) O.emotes.shift();
     roomSend('emote', { from: O.cid, nick: O.nick, emoji: emoji, ts: ts });
+    return true;
   }
   function onEmote(p) {
     if (!p || p.from === O.cid || EMOTES.indexOf(p.emoji) < 0) return;
-    showBubble('opp', p.emoji);
     O.lastEmote = { from: p.from, emoji: p.emoji, at: nowMs() };
     O.emotes.push({ dir: 'in', emoji: p.emoji, from: p.from, ts: nowMs() });
     if (O.emotes.length > 30) O.emotes.shift();
-    try { playSound('pop'); } catch (e) {}
+    /* 상대 화면의 적 킹 타워 옆 말풍선 + 팝 사운드 (index.html 표시 훅) */
+    try { if (window.__hcShowEmote) window.__hcShowEmote('opp', p.emoji, { sound: true }); } catch (e) {}
   }
 
   /* =====================================================================
@@ -1252,6 +1238,7 @@
     guestActive: function () { return !!(typeof G !== 'undefined' && G.onlineGuest && O.battle.active && O.battle.role === 'guest'); },
     guestTick: guestTick,
     guestPlace: guestPlace,
+    sendEmote: sendEmote,
     onHostDeploy: onHostDeploy,
     onEngineEnd: onEngineEnd,
     surrender: surrender,

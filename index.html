@@ -225,18 +225,22 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 #hcCountNum.pop{animation:countPop .55s cubic-bezier(.2,1.7,.4,1)}
 @keyframes countPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 #hcCountSub{font:700 17px/1.2 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #1c1440;text-align:center;padding:0 14px}
-#hcEmotes{position:absolute;left:4px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px;z-index:8}
-.hc-emote{width:38px;height:38px;border-radius:50%;background:rgba(16,12,40,.66);border:2px solid rgba(255,255,255,.32);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.4);transition:transform .08s}
-.hc-emote:active{transform:scale(.9)}
-.hc-bubble{position:absolute;z-index:9;min-width:52px;height:52px;padding:0 10px;border-radius:18px;background:#fffdf6;border:3px solid #1c1440;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;opacity:0;transform:scale(.4);pointer-events:none;box-shadow:0 4px 0 #1c1440}
+/* ================= v2.8 전투 이모트(감정표현) ================= */
+#hcEmotes{position:absolute;left:4px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#hcEmoteBtn{width:36px;height:36px;border-radius:50%;background:rgba(16,12,40,.74);border:2px solid rgba(255,255,255,.4);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.4);transition:transform .08s,opacity .18s,background .15s}
+#hcEmoteBtn:active{transform:scale(.9)}
+#hcEmoteBtn.open{background:linear-gradient(#ffe066,#ffb020);border-color:#fff}
+#hcEmoteBtn.cooling{opacity:.45}
+#hcEmotePop{display:flex;flex-direction:column;gap:4px;background:rgba(16,12,40,.88);border:2px solid rgba(255,255,255,.28);border-radius:14px;padding:4px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#hcEmotePop[hidden]{display:none}
+.hc-emote-opt{display:flex;align-items:center;gap:5px;height:34px;padding:0 9px 0 6px;border-radius:999px;background:rgba(255,253,246,.96);border:2px solid #1c1440;box-shadow:0 2px 0 #1c1440;white-space:nowrap}
+.hc-emote-opt b{font-size:17px;line-height:1}
+.hc-emote-opt small{font:700 10.5px/1 Jua,sans-serif;color:#1c1440}
+.hc-emote-opt:active{transform:translateY(1px);box-shadow:0 1px 0 #1c1440}
+.hc-bubble{position:absolute;left:0;top:0;z-index:9;min-width:54px;height:52px;padding:0 10px;border-radius:18px;background:#fffdf6;border:3px solid #1c1440;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;opacity:0;transform:scale(.4);pointer-events:none;box-shadow:0 4px 0 #1c1440}
 .hc-bubble::after{content:"";position:absolute;left:50%;margin-left:-8px;bottom:-12px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid #1c1440}
-.hc-bubble.show{animation:bubblePop 2.2s ease-out forwards}
+.hc-bubble.show{animation:bubblePop 2s ease-out forwards}
 @keyframes bubblePop{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.12)}18%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(.9)}}
-#hcBubbleOpp{left:50%;top:11%;margin-left:-26px}
-#hcBubbleOpp.show{animation:bubblePopOpp 2.2s ease-out forwards}
-@keyframes bubblePopOpp{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.12)}18%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(.9)}}
-#hcBubbleOpp::after{display:none}
-#hcBubbleMe{left:18%;bottom:13%}
 
 /* ================= v2.5 전적 요약 바 · 전적 모달 ================= */
 .stats-bar{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0;height:38px;padding:0 10px;border-radius:12px;border:2.5px solid #1c1440;background:linear-gradient(160deg,#fffdf6,#ece6ff);box-shadow:0 3px 0 #1c1440;font:700 11.5px/1 Jua,sans-serif;color:#1c1440;overflow:hidden;white-space:nowrap}
@@ -351,7 +355,11 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 .sm-log-pick{display:flex;gap:4px}
 .sm-log-tab{flex:1 1 0;min-width:0;height:30px;border-radius:9px;border:2px solid #1c1440;background:#f1edff;font:700 9.5px/1.1 Jua,sans-serif;color:#3a3360;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sm-log-tab.on{background:linear-gradient(#ffe066,#ffb020);color:#1c1440}
-.sm-log-head2{display:flex;align-items:center;gap:5px;background:#f6f2ff;border:1.5px solid #d8cff5;border-radius:9px;padding:5px 7px;min-width:0}
+.sm-log-headrow{display:flex;align-items:stretch;gap:4px;min-width:0}
+.sm-log-headrow[hidden]{display:none!important}
+.sm-log-head2{flex:1;display:flex;align-items:center;gap:5px;background:#f6f2ff;border:1.5px solid #d8cff5;border-radius:9px;padding:5px 7px;min-width:0}
+.sm-log-copy{flex:none;min-height:36px;padding:0 9px;border-radius:9px;border:1.5px solid #1c1440;background:linear-gradient(#ffe066,#ffb020);color:#1c1440;font:700 10.5px/1 Jua,sans-serif;box-shadow:0 2px 0 #1c1440;white-space:nowrap}
+.sm-log-copy:active{transform:translateY(1px);box-shadow:0 1px 0 #1c1440}
 .sm-log-head2 .lg-badge{flex:none;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font:700 11px/1 Jua,sans-serif;border:1.5px solid #1c1440}
 .sm-log-head2 .lg-badge.w{background:#7ee08a}.sm-log-head2 .lg-badge.l{background:#ff9aa5}.sm-log-head2 .lg-badge.d{background:#ffe066}
 .sm-log-head2 .lg-txt{flex:1;min-width:0;font:700 10.5px/1.25 Jua,sans-serif;color:#2a2350;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -365,6 +373,36 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 .sm-log-row .lr-ico{flex:none;width:14px;text-align:center;font-size:11px;line-height:1}
 .sm-log-row .lr-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sm-log-empty{text-align:center;font:600 11px/1.4 Jua,sans-serif;color:#6b6288;padding:8px 4px}
+
+/* ================= v2.8 덱 카드 상세 스탯 시트 · 카드 ⓘ 버튼 ================= */
+.gcard-info{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(28,20,64,.86);border:1.5px solid #fff;color:#ffe066;font:700 13px/21px Jua,sans-serif;text-align:center;z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.gcard-info:active{transform:scale(.9)}
+.gcard.in .in-flag{right:30px}
+#cardSheet{position:fixed;inset:0;z-index:59;display:none;align-items:center;justify-content:center;background:rgba(8,6,26,.86);padding:14px}
+#cardSheet.on{display:flex}
+.cs-panel{width:100%;max-width:340px;max-height:100%;overflow-y:auto;overflow-x:hidden;background:linear-gradient(165deg,#2a2060,#171039 62%,#0d0924);border:3px solid #1c1440;border-radius:20px;box-shadow:0 6px 0 #1c1440,inset 0 0 0 1.5px rgba(255,224,102,.32);padding:12px 12px 14px;color:#fff;display:flex;flex-direction:column;gap:9px}
+.cs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cs-title{font:700 13px/1 Jua,sans-serif;color:#ffe066;letter-spacing:.5px}
+.cs-close{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #1c1440;background:#fffdf6;color:#1c1440;font:700 13px/1 Jua,sans-serif;box-shadow:0 2px 0 #1c1440}
+#csBody{display:flex;flex-direction:column;gap:9px;min-width:0}
+.cs-top{display:flex;align-items:center;gap:10px;min-width:0}
+.cs-art{flex:none;width:78px;height:92px;border-radius:13px;border:2.5px solid var(--rar,#9fb3c8);background:linear-gradient(165deg,#fffef9,#dbe4f2);display:flex;align-items:center;justify-content:center;padding:2px;overflow:hidden}
+.cs-art svg{width:100%;height:100%}
+.cs-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cs-name{font:700 18px/1.15 Jua,sans-serif;color:#fff;word-break:keep-all}
+.cs-role{font:700 11px/1.3 Jua,sans-serif;color:#c9c2ff;word-break:keep-all}
+.cs-tags{display:flex;flex-wrap:wrap;gap:4px}
+.cs-tags span{font:700 10px/1 Jua,sans-serif;border-radius:999px;padding:4px 7px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);white-space:nowrap}
+.cs-tags .cs-cost{background:linear-gradient(#ffe066,#ffb020);color:#1c1440;border-color:#1c1440}
+.cs-tags .cs-rar{color:#ffe066}
+.cs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cs-stat{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);border-radius:11px;padding:6px 8px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cs-stat.wide{grid-column:1 / -1}
+.cs-stat span{font:700 9.5px/1.1 Jua,sans-serif;color:#b9c4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-stat b{font:700 14px/1.15 Jua,sans-serif;color:#fff;word-break:keep-all;overflow-wrap:anywhere}
+.cs-desc{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px}
+.cs-desc span{display:block;font:700 9.5px/1 Jua,sans-serif;color:#ffe066;margin-bottom:4px}
+.cs-desc p{margin:0;font:600 12px/1.5 Jua,sans-serif;color:#e6ecff;word-break:keep-all}
 
 @media (min-width:700px){
   .card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -387,7 +425,10 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
         </div>
         <div id="banner"></div>
         <button id="btnQuit" aria-label="항복">🏳️</button>
-        <div id="hcEmotes"></div>
+        <div id="hcEmotes">
+          <button id="hcEmoteBtn" type="button" aria-label="이모트" aria-expanded="false" aria-controls="hcEmotePop">😊</button>
+          <div id="hcEmotePop" hidden></div>
+        </div>
         <div id="hcBubbleOpp" class="hc-bubble"></div>
         <div id="hcBubbleMe" class="hc-bubble"></div>
       </div>
@@ -548,7 +589,10 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
         <button class="sm-logs-head" id="smLogsToggle" type="button" aria-expanded="false" aria-controls="smLogsBody"><span>📜 최근 전투 로그</span><span class="sl-meta" id="smLogsMeta">0판</span><i class="sl-arw" id="smLogsArw">▾</i></button>
         <div class="sm-logs-body" id="smLogsBody" hidden>
           <div class="sm-log-pick" id="smLogPick"></div>
-          <div class="sm-log-head2" id="smLogHead" hidden></div>
+          <div class="sm-log-headrow" id="smLogHeadRow" hidden>
+            <div class="sm-log-head2" id="smLogHead"></div>
+            <button class="sm-log-copy" id="smLogCopy" type="button" aria-label="전투 로그 요약 복사">📋 복사</button>
+          </div>
           <div class="sm-log-list" id="smLogList"></div>
         </div>
       </div>
@@ -567,6 +611,12 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
     </div>
   </div>
 
+  <div id="cardSheet" role="dialog" aria-modal="true" aria-label="카드 상세">
+    <div class="cs-panel">
+      <div class="cs-head"><span class="cs-title">🃏 카드 상세</span><button class="cs-close" id="csClose" type="button" aria-label="닫기">✕</button></div>
+      <div id="csBody"></div>
+    </div>
+  </div>
   <div id="achvToast" role="status" aria-live="polite"><span class="at-ico" id="achvToastIco">🏆</span><div class="at-txt"><small>업적 해금!</small><b id="achvToastName">첫 승리</b></div></div>
   <div id="toast"></div>
   <div id="hcCountdown">
@@ -1163,7 +1213,7 @@ const G = {
   uid: 1, player: null, enemy: null, pal: PALETTES[0],
   selected: -1, preview: null, drag: null, dragStart: null,
   aiTimer: 2, aiState: {}, stats: { played: 0 }, result: null, resultTimer: null, wakeTimer: 0,
-  turrets: {}
+  turrets: {}, gen: 0
 };
 
 /* ---------------- helpers ---------------- */
@@ -1208,6 +1258,8 @@ function startBattle(level) {
   G.uid = 1; G.selected = -1; G.preview = null; G.drag = null; G.dragStart = null;
   G.result = null; G.aiState = {}; G.aiStats = {}; G.aiLog = []; G.stats = { played: 0 };
   G.match = { cards: {}, summons: 0, towers: 0 };
+  G.gen = (G.gen || 0) + 1;
+  try { resetEmotesForBattle(); } catch (e) {}
   logStart();
   G.online = false; G.onlineSkipAI = false; G.onlineGuest = false;
   if (G.resultTimer) { clearTimeout(G.resultTimer); G.resultTimer = null; }
@@ -1439,6 +1491,8 @@ function destroyTower(tw) {
     const king = towerOf(tw.side, 'king');
     if (king && king.alive && !king.active) king.active = true;
     showBanner(other === 0 ? '👑 적 타워 파괴! +1 크라운' : '💥 아군 타워 파괴!', 'mini');
+    /* v2.8: AI 봇은 타워가 부서질 때 가끔 이모트로 반응한다 */
+    if (!G.online) { try { aiEmoteReact(other === 0 ? 'player_tower_down' : 'bot_tower_down'); } catch (e) {} }
     if (G.overtime) { endBattle(other, 'overtime'); return; }
   } else {
     G.crowns[other] = 3;
@@ -2312,6 +2366,8 @@ function endBattle(winner, reason) {
   SAVE.saveProg(); SAVE.saveRes();
   try { checkAchv(); } catch (e) {}
   playSound(winner === 0 ? 'win' : (winner === 1 ? 'lose' : 'draw'));
+  /* v2.8: AI 봇은 승패가 갈리면 가끔 이모트로 반응한다 (온라인은 상대가 직접 보냄) */
+  if (!G.online && winner !== -1) { try { aiEmoteReact(winner === 0 ? 'win' : 'lose'); } catch (e) {} }
   if (G.resultTimer) clearTimeout(G.resultTimer);
   G.resultTimer = setTimeout(() => { G.resultTimer = null; if (G.screen === 'battle') showResult(); }, 1150);
   if (G.online && window.HCOnline && HCOnline.onEngineEnd) { try { HCOnline.onEngineEnd(winner, reason); } catch (e) {} }
@@ -4082,7 +4138,7 @@ function logReasonText(rs) {
   }
   return '경기 종료';
 }
-function logEventRow(ev) {
+function logEventInfo(ev) {
   const t = fmtLogTime(ev[0]), k = ev[1], s = ev[2] | 0, v = ev[3];
   let ico = '•', tx = '', cls = '';
   if (k === 'c' && CARDS[v]) { ico = '🃏'; tx = (s === 0 ? '' : '상대 ') + CARDS[v].name + ' 배치'; cls = s === 0 ? 'me' : 'op'; }
@@ -4096,8 +4152,57 @@ function logEventRow(ev) {
   else if (k === 'd') { ico = '⚡'; tx = '2× 더블 엘릭서 시작'; cls = 'big'; }
   else if (k === 'o') { ico = '🔥'; tx = '서든 데스 연장전 돌입'; cls = 'big'; }
   else if (k === 'r') { ico = s === 0 ? '🏆' : (s === 1 ? '🥀' : '🤝'); tx = (s === 0 ? '승리! ' : (s === 1 ? '패배… ' : '무승부 ')) + '(' + logReasonText(v) + ')'; cls = 'big'; }
-  else return '';
-  return '<div class="sm-log-row ' + cls + '"><span class="lr-t">' + t + '</span><span class="lr-ico">' + ico + '</span><span class="lr-tx">' + tx + '</span></div>';
+  else return null;
+  return { t, ico, tx, cls };
+}
+function logEventRow(ev) {
+  const i = logEventInfo(ev); if (!i) return '';
+  return '<div class="sm-log-row ' + i.cls + '"><span class="lr-t">' + i.t + '</span><span class="lr-ico">' + i.ico + '</span><span class="lr-tx">' + i.tx + '</span></div>';
+}
+/* v2.8: 선택한 판의 전투 로그 요약 텍스트 — 결과·스코어·아레나·주요 타임라인(최대 6줄)·라이브 링크.
+   방문자 수는 절대 포함하지 않는다. */
+function logTimelineLines(b, max) {
+  const evs = ((b && b.e) || []).filter(e => Array.isArray(e) && e[1] !== 'r').map((e, idx) => {
+    const info = logEventInfo(e); if (!info) return null;
+    const k = e[1];
+    const pri = k === 't' ? 0 : ((k === 'o' || k === 'd') ? 1 : (k === 's' ? 2 : 3));
+    return { t: +e[0] || 0, pri, idx, line: info.t + ' ' + info.tx };
+  }).filter(Boolean);
+  evs.sort((x, y) => (x.pri - y.pri) || (x.t - y.t) || (x.idx - y.idx));
+  return evs.slice(0, max || 6).sort((x, y) => (x.t - y.t) || (x.idx - y.idx)).map(x => x.line);
+}
+function logSummaryText(b) {
+  if (!b) return '';
+  const word = b.r === 0 ? '승리' : (b.r === 1 ? '패배' : '무승부');
+  const icon = b.r === 0 ? '🏆' : (b.r === 1 ? '🥀' : '🤝');
+  const c = b.c || [0, 0];
+  const arena = (ARENAS[b.a] || ARENAS[0]).name;
+  const mode = b.m === 'online' ? '온라인 1:1 대전' : ((DIFF_NAME[b.lv] || '보통') + ' 난이도');
+  const lines = logTimelineLines(b, 6);
+  const out = [
+    icon + ' 히어로 클래시 전투 로그 요약',
+    word + ' · 스코어 ' + c[0] + ' : ' + c[1] + ' · ' + logReasonText(b.rs),
+    '🏟 ' + arena + ' · ' + mode,
+    '⏱ ' + fmtLogTime(b.d) + ' · ' + fmtHistDate(b.ts),
+    '',
+    '📜 주요 타임라인' + (lines.length ? '' : ' — 기록된 이벤트 없음')
+  ];
+  for (const ln of lines) out.push('· ' + ln);
+  out.push('', '🔗 ' + shareUrl());
+  return out.join('\n');
+}
+let lastLogCopy = null;
+async function copyLogSummary() {
+  const list = (SAVE.logs && SAVE.logs.list) ? SAVE.logs.list : [];
+  const n = list.length;
+  const i = (logSel >= 0 && logSel < n) ? logSel : (n - 1);
+  const b = n ? list[i] : null;
+  if (!b) { toast('⚠️ 복사할 전투 로그가 없어요'); return false; }
+  const text = logSummaryText(b);
+  const ok = await copyTextToClipboard(text);
+  lastLogCopy = { ok: !!ok, text, ts: Date.now() };
+  toast(ok ? '📋 전투 로그 요약을 복사했어요!' : '⚠️ 복사가 안 돼요 — 잠시 후 다시 시도해 주세요');
+  return !!ok;
 }
 let logOpen = false, logSel = -1;
 function renderLogsPanel() {
@@ -4122,7 +4227,8 @@ function renderLogsPanel() {
     });
   }
   if (!n) {
-    if (el.smLogHead) { el.smLogHead.hidden = true; el.smLogHead.innerHTML = ''; }
+    if (el.smLogHeadRow) el.smLogHeadRow.hidden = true;
+    if (el.smLogHead) el.smLogHead.innerHTML = '';
     if (el.smLogList) el.smLogList.innerHTML = '<div class="sm-log-empty">아직 전투 로그가 없어요.<br>전투를 마치면 여기에 기록돼요! 📜</div>';
     return;
   }
@@ -4131,8 +4237,8 @@ function renderLogsPanel() {
   const cls = b.r === 0 ? 'w' : (b.r === 1 ? 'l' : 'd');
   const mode = b.m === 'online' ? '온라인 1:1' : ((DIFF_NAME[b.lv] || '보통') + ' 난이도');
   const arena = (ARENAS[b.a] || ARENAS[0]).name;
+  if (el.smLogHeadRow) el.smLogHeadRow.hidden = false;
   if (el.smLogHead) {
-    el.smLogHead.hidden = false;
     const c = b.c || [0, 0];
     el.smLogHead.innerHTML = '<span class="lg-badge ' + cls + '">' + word + '</span>' +
       '<span class="lg-txt">' + c[0] + ' : ' + c[1] + ' · ' + mode + ' · ' + arena +
@@ -4276,6 +4382,7 @@ function playSound(name) {
     case 'charge': T(280, 0.42, 'sawtooth', 0.045, 0, 980); break;
     case 'cast2': T(540, 0.1, 'triangle', 0.05, 0, 800); break;
     case 'pop': T(260, 0.08, 'sine', 0.09, 0, 520); break;
+    case 'emote': T(360, 0.07, 'sine', 0.11, 0, 680); T(780, 0.06, 'triangle', 0.045, 0.035); break;
     case 'launch': N(0.14, 0.1, 1600); T(210, 0.14, 'sawtooth', 0.05, 0, 440); break;
     case 'web': T(1150, 0.07, 'triangle', 0.04, 0, 720); break;
     case 'towerDown': N(0.7, 0.3, 300); T(72, 0.7, 'sine', 0.18, 0, 36); N(0.3, 0.16, 1900, 0.06); break;
@@ -4334,7 +4441,8 @@ function cacheEls() {
    'statsBar','sbGames','sbRate','sbBest','sbCrowns','statsModal','smGrid','smSeason','smForm','smList','smClose',
    'resHl','btnShare','shareSheet','sharePreview','shareText','ssClose','ssCopy','ssSave','deckChips',
    'smAchv','smAchvCount','achvToast','achvToastIco','achvToastName',
-   'recDeckRow','elixTier','smLogs','smLogsToggle','smLogsMeta','smLogsArw','smLogsBody','smLogPick','smLogHead','smLogList'
+   'recDeckRow','elixTier','smLogs','smLogsToggle','smLogsMeta','smLogsArw','smLogsBody','smLogPick','smLogHead','smLogList',
+   'smLogHeadRow','smLogCopy','hcEmoteBtn','hcEmotePop','hcBubbleMe','hcBubbleOpp','cardSheet','csBody','csClose'
   ].forEach(id => { el[id] = document.getElementById(id); });
 }
 
@@ -4496,6 +4604,96 @@ function visibleCardIds() {
   }
   return ids;
 }
+/* ---------------- v2.8 덱 카드 상세 스탯 시트 ----------------
+   카드 목록의 작은 ⓘ 버튼 → HP·공격력·DPS·사거리·이동속도·공격대상·엘릭서 코스트·설명을 다크 시트로 표시. */
+function fmtStatNum(v, digits) {
+  if (v === undefined || v === null || !isFinite(v)) return null;
+  const n = +v;
+  return digits === undefined ? String(n) : String(Math.round(n * Math.pow(10, digits)) / Math.pow(10, digits));
+}
+function cardStatInfo(id) {
+  const c = CARDS[id]; if (!c) return null;
+  const isSpell = c.type === 'spell';
+  const isHeal = c.id === 'heal', isBuff = c.id === 'buff';
+  let hp = '—';
+  if (c.hp !== undefined) hp = String(c.hp) + (c.shield ? ' (+보호막 ' + c.shield + ')' : '') + (c.count > 1 ? ' ×' + c.count : '');
+  let dmg = '—', dps = '—';
+  if (isHeal) {
+    const ticks = Math.max(1, Math.round((c.healDur || 0) / (c.healEvery || 0.25)));
+    dmg = '회복 ' + c.healTick + ' × ' + ticks + '회';
+    dps = '회복/초 ' + (c.healTick / (c.healEvery || 0.25)).toFixed(0);
+  } else if (isBuff) {
+    dmg = '공격속도·이동속도 강화';
+    dps = '—';
+  } else if (c.dmgMax && c.dmgMax > (c.dmg || 0)) {
+    dmg = c.dmg + ' ~ ' + c.dmgMax;
+    dps = c.hitSpeed ? Math.round(c.dmg / c.hitSpeed) + ' ~ ' + Math.round(c.dmgMax / c.hitSpeed) : '—';
+  } else if (c.dmg > 0) {
+    dmg = String(c.dmg) + (c.towerDmg ? ' (타워 ' + c.towerDmg + ')' : '');
+    dps = (c.hitSpeed > 0 && c.dmg > 0) ? (c.dmg / c.hitSpeed).toFixed(1) : '—';
+  } else if (c.freeze) {
+    dmg = '동결 ' + c.freeze + '초';
+    dps = '—';
+  } else if (isSpell) {
+    dmg = '—';
+  } else if (c.spawner) {
+    dmg = '소환 건물 (' + c.spawnEvery + '초마다 최대 ' + c.maxSpawn + '마리)';
+    dps = '—';
+  }
+  let range = '—';
+  if (isSpell) {
+    if (c.width) range = '폭 ' + (+c.width).toFixed(1);
+    else if (c.radius) range = '반경 ' + (+c.radius).toFixed(1);
+  } else if (c.range !== undefined) {
+    range = c.range > 0 ? String(c.range) : (c.atk === 'none' ? '—' : '0 (건물)');
+  }
+  let speed = '—';
+  if (c.speed !== undefined) {
+    if (c.speed > 0) speed = String(c.speed);
+    else if (c.isBuilding) speed = '0 (건물·고정)';
+    else speed = '0';
+  }
+  let targets = '—';
+  if (isHeal || isBuff) targets = '아군 유닛 (반경 ' + c.radius + ') · 지속 ' + (c.healDur || c.buffDur || 0) + '초';
+  else if (isSpell) targets = '범위 내 적 (지상·공중)';
+  else if (c.atk === 'none' || c.spawner) targets = '소환 전용 (직접 공격 없음)';
+  else if (c.targets === 'any') targets = '지상·공중' + (c.flying ? ' · 비행' : '');
+  else if (c.targets === 'ground') targets = '지상만' + (c.flying ? ' · 비행' : '');
+  return { id: c.id, name: c.name, role: c.role, rarity: c.rarity, rarityName: RARITY[c.rarity].name, type: c.type, cost: c.cost, count: c.count || 1,
+    hp, dmg, dps, range, speed, targets, desc: c.desc || '' };
+}
+function cardInfoHTML(id) {
+  const c = CARDS[id], s = cardStatInfo(id); if (!c || !s) return '';
+  const stat = (ico, label, val, wide) => '<div class="cs-stat' + (wide ? ' wide' : '') + '"><span>' + ico + ' ' + label + '</span><b>' + val + '</b></div>';
+  return '<div class="cs-top">' +
+    '<div class="cs-art" style="--rar:' + RARITY[c.rarity].c + '">' + PORTRAIT[id] + '</div>' +
+    '<div class="cs-meta"><div class="cs-name">' + c.name + (c.count > 1 ? ' <small>×' + c.count + '</small>' : '') + '</div>' +
+      '<div class="cs-role">' + c.role + '</div>' +
+      '<div class="cs-tags"><span class="cs-rar">' + s.rarityName + '</span><span class="cs-cost">⚡ ' + c.cost + '</span>' + (c.flying ? '<span>🕊 비행</span>' : '') + (c.isBuilding ? '<span>🏰 건물</span>' : '') + (c.type === 'spell' ? '<span>✨ 스펠</span>' : '') + '</div>' +
+    '</div></div>' +
+    '<div class="cs-grid">' +
+      stat('❤️', '체력 (HP)', s.hp) +
+      stat('⚔️', '공격력', s.dmg) +
+      stat('💥', '초당 피해 (DPS)', s.dps) +
+      stat('🎯', '사거리', s.range) +
+      stat('👟', '이동속도', s.speed) +
+      stat('⚡', '엘릭서 코스트', String(c.cost)) +
+      stat('🛡', '공격 대상', s.targets, true) +
+    '</div>' +
+    '<div class="cs-desc"><span>📖 설명</span><p>' + (s.desc || '설명이 없어요.') + '</p></div>';
+}
+let cardInfoId = null;
+function openCardInfo(id) {
+  if (!CARDS[id]) return false;
+  cardInfoId = id;
+  if (el.csBody) el.csBody.innerHTML = cardInfoHTML(id);
+  if (el.cardSheet) el.cardSheet.classList.add('on');
+  return true;
+}
+function closeCardInfo() {
+  cardInfoId = null;
+  if (el.cardSheet) el.cardSheet.classList.remove('on');
+}
 function drawDeckChips() {
   if (!el.deckChips) return;
   const counts = {};
@@ -4581,6 +4779,7 @@ function drawDeckUI() {
     return '<button class="gcard' + (inn ? ' in' : '') + '" data-id="' + id + '" style="--rar:' + RARITY[c.rarity].c + '">' +
       '<div class="gcard-art">' + PORTRAIT[id] + '</div>' +
       '<span class="gcard-cost">' + c.cost + '</span>' +
+      '<span class="gcard-info" role="button" tabindex="0" data-info="' + id + '" aria-label="' + c.name + ' 상세 정보">ⓘ</span>' +
       '<span class="in-flag">✓</span>' +
       '<span class="gcard-name">' + c.name + '</span>' +
       '<span class="gcard-role">' + c.role + '</span>' +
@@ -4589,7 +4788,14 @@ function drawDeckUI() {
   }).join('');
   drawDeckChips();
   el.cardGrid.querySelectorAll('.gcard').forEach(b => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', (ev) => {
+      const infoBtn = ev.target && ev.target.closest ? ev.target.closest('.gcard-info') : null;
+      if (infoBtn) {
+        ev.preventDefault(); ev.stopPropagation();
+        Sound.play('click');
+        openCardInfo(b.dataset.id);
+        return;
+      }
       const id = b.dataset.id, c = CARDS[id];
       deckTouched = c.name + ' · ' + c.desc;
       if (deckWork.includes(id)) deckWork = deckWork.filter(x => x !== id);
@@ -4911,6 +5117,138 @@ async function doShare() {
   saveSharePng();
 }
 
+/* ---------------- v2.8 전투 이모트(감정표현) ----------------
+   전투 HUD의 😊 토글 → 4종(👍 멋져요 · 🔥 파이팅 · 😂 앗ㅋㅋ · 😅 땀). 2.5초 쿨타임.
+   내 킹 타워 옆 말풍선(2.0초 페이드) + 가벼운 WebAudio 팝(음소거 존중).
+   온라인 1:1은 HCOnline.sendEmote 브로드캐스트 → 상대 화면의 적 킹 타워 옆에 표시.
+   AI 대전은 상대 봇이 타워 파괴·승패 시 가끔 반응한다. */
+const EMOTE_DEFS = [
+  { emoji: '👍', label: '멋져요' },
+  { emoji: '🔥', label: '파이팅' },
+  { emoji: '😂', label: '앗ㅋㅋ' },
+  { emoji: '😅', label: '땀' }
+];
+const EMOTE_CD_MS = 2500, EMOTE_SHOW_MS = 2000;
+const emote = { cdUntil: 0, popOpen: false, lastMe: null, lastOpp: null, sends: 0, botCount: 0, log: [], cdTimer: 0, botNext: 0 };
+function buildEmotes() {
+  if (!el.hcEmotePop || el.hcEmotePop.dataset.built) return;
+  el.hcEmotePop.innerHTML = EMOTE_DEFS.map(d =>
+    '<button class="hc-emote-opt" type="button" data-em="' + d.emoji + '"><b>' + d.emoji + '</b><small>' + d.label + '</small></button>'
+  ).join('');
+  el.hcEmotePop.querySelectorAll('.hc-emote-opt').forEach(b => {
+    b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); emoteSend(b.dataset.em || b.textContent.trim()); });
+  });
+  el.hcEmotePop.dataset.built = '1';
+}
+function emotePop(open) {
+  emote.popOpen = (open === undefined) ? !emote.popOpen : !!open;
+  if (el.hcEmotePop) el.hcEmotePop.hidden = !emote.popOpen;
+  if (el.hcEmoteBtn) {
+    el.hcEmoteBtn.classList.toggle('open', emote.popOpen);
+    el.hcEmoteBtn.setAttribute('aria-expanded', emote.popOpen ? 'true' : 'false');
+  }
+  return emote.popOpen;
+}
+function resetEmotesForBattle() {
+  emote.cdUntil = 0; emote.botNext = 0;
+  emote.lastMe = null; emote.lastOpp = null;
+  clearTimeout(emote.cdTimer); emote.cdTimer = 0;
+  if (el.hcEmoteBtn) el.hcEmoteBtn.classList.remove('cooling', 'open');
+  emote.popOpen = false;
+  if (el.hcEmotePop) el.hcEmotePop.hidden = true;
+  if (el.hcBubbleMe) el.hcBubbleMe.classList.remove('show');
+  if (el.hcBubbleOpp) el.hcBubbleOpp.classList.remove('show');
+  buildEmotes();
+}
+function emoteBubblePos(who) {
+  const k = R.k || 1;
+  const cw = R.cw || Math.floor(FW * k), ch = R.ch || Math.floor(FH * k);
+  const side = who === 'me' ? 0 : 1;
+  const tx = 9 * k, ty = (side === 0 ? 26.4 : 5.6) * k;
+  const bw = 58, bh = 52, off = 1.35 * k + 9;
+  let left = tx + off, top = ty - bh * 0.62;
+  if (left + bw > cw - 3) left = tx - off - bw;
+  left = clamp(left, 3, Math.max(3, cw - bw - 3));
+  top = clamp(top, 3, Math.max(3, ch - bh - 3));
+  return { left: Math.round(left), top: Math.round(top) };
+}
+function showEmoteBubble(who, emoji, opts) {
+  opts = opts || {};
+  const side = who === 'me' ? 'me' : 'opp';
+  const node = side === 'me' ? el.hcBubbleMe : el.hcBubbleOpp;
+  const d = EMOTE_DEFS.find(x => x.emoji === emoji);
+  if (!node || !d) return false;
+  const pos = emoteBubblePos(side);
+  node.style.left = pos.left + 'px'; node.style.top = pos.top + 'px';
+  node.textContent = d.emoji;
+  node.setAttribute('data-em', d.emoji);
+  node.classList.remove('show'); void node.offsetWidth; node.classList.add('show');
+  clearTimeout(node._to);
+  node._to = setTimeout(() => { node.classList.remove('show'); }, EMOTE_SHOW_MS);
+  const rec = { who: side, emoji: d.emoji, label: d.label, ts: Date.now(), at: G.time !== undefined ? +(+G.time).toFixed(1) : 0, bot: !!opts.bot };
+  if (side === 'me') emote.lastMe = rec; else emote.lastOpp = rec;
+  emote.log.push(rec);
+  if (emote.log.length > 30) emote.log.shift();
+  if (opts.sound !== false) { try { playSound('emote'); } catch (e) {} }
+  return true;
+}
+function emoteSend(emoji) {
+  if (G.screen !== 'battle' || !G.active || G.ended) return false;
+  if (!EMOTE_DEFS.some(d => d.emoji === emoji)) return false;
+  const now = Date.now();
+  if (now < emote.cdUntil) { try { Sound.play('deny'); } catch (e) {} return false; }
+  emote.cdUntil = now + EMOTE_CD_MS;
+  emote.sends++;
+  emotePop(false);
+  if (el.hcEmoteBtn) {
+    el.hcEmoteBtn.classList.add('cooling');
+    clearTimeout(emote.cdTimer);
+    emote.cdTimer = setTimeout(() => { emote.cdTimer = 0; if (el.hcEmoteBtn) el.hcEmoteBtn.classList.remove('cooling'); }, EMOTE_CD_MS);
+  }
+  showEmoteBubble('me', emoji, { sound: true });
+  if (G.online && window.HCOnline && HCOnline.sendEmote) { try { HCOnline.sendEmote(emoji); } catch (e) {} }
+  return true;
+}
+function aiEmoteReact(kind, force) {
+  if (G.online) return false;
+  const now = Date.now();
+  if (!force && now < emote.botNext) return false;
+  let pool = null, chance = 0.6;
+  if (kind === 'player_tower_down') { pool = ['😅', '😂']; chance = 0.6; }
+  else if (kind === 'bot_tower_down') { pool = ['🔥', '😂']; chance = 0.6; }
+  else if (kind === 'win') { pool = ['😅', '😂']; chance = 0.75; }
+  else if (kind === 'lose') { pool = ['🔥', '😂']; chance = 0.75; }
+  if (!pool) return false;
+  if (!force && Math.random() > chance) return false;
+  emote.botNext = now + 4500;
+  const em = pool[Math.floor(Math.random() * pool.length)];
+  const delay = (kind === 'win' || kind === 'lose') ? (120 + Math.floor(Math.random() * 170)) : (320 + Math.floor(Math.random() * 320));
+  const gen = G.gen || 0;
+  setTimeout(() => {
+    if (G.screen !== 'battle' || (G.gen || 0) !== gen) return;
+    if (G.online) return;
+    if (showEmoteBubble('opp', em, { sound: true, bot: true })) emote.botCount++;
+  }, delay);
+  return true;
+}
+function emoteInfo() {
+  const now = Date.now();
+  return {
+    defs: EMOTE_DEFS.map(d => ({ emoji: d.emoji, label: d.label })), cooldownMs: EMOTE_CD_MS, showMs: EMOTE_SHOW_MS,
+    cdLeft: Math.max(0, emote.cdUntil - now), popOpen: emote.popOpen, lastMe: emote.lastMe, lastOpp: emote.lastOpp,
+    sends: emote.sends, botCount: emote.botCount, log: emote.log.slice(-12),
+    ui: {
+      btnText: el.hcEmoteBtn ? el.hcEmoteBtn.textContent : '', btnClasses: el.hcEmoteBtn ? el.hcEmoteBtn.className : '', btnExpanded: el.hcEmoteBtn ? el.hcEmoteBtn.getAttribute('aria-expanded') : '',
+      btnDisplay: el.hcEmoteBtn ? getComputedStyle(el.hcEmoteBtn).display : '', popHidden: el.hcEmotePop ? el.hcEmotePop.hidden : null,
+      opts: el.hcEmotePop ? Array.from(el.hcEmotePop.querySelectorAll('.hc-emote-opt')).map(b => ({ em: b.dataset.em, text: b.textContent.trim() })) : [],
+      bubbleMe: el.hcBubbleMe ? { text: el.hcBubbleMe.textContent, show: el.hcBubbleMe.classList.contains('show'), left: el.hcBubbleMe.style.left, top: el.hcBubbleMe.style.top } : null,
+      bubbleOpp: el.hcBubbleOpp ? { text: el.hcBubbleOpp.textContent, show: el.hcBubbleOpp.classList.contains('show'), left: el.hcBubbleOpp.style.left, top: el.hcBubbleOpp.style.top } : null
+    }
+  };
+}
+window.__hcShowEmote = function (who, emoji, opts) { return showEmoteBubble(who === 'me' ? 'me' : 'opp', emoji, opts || {}); };
+window.__hcBuildEmotes = buildEmotes;
+
 /* ---------------- HUD / hand ---------------- */
 function setCrowns(node, n) {
   const kids = node.children;
@@ -5171,6 +5509,12 @@ function init() {
   el.statsModal.addEventListener('click', (ev) => { if (ev.target === el.statsModal) closeStatsModal(); });
   /* v2.7 전투 로그 아코디언 */
   if (el.smLogsToggle) el.smLogsToggle.addEventListener('click', () => { logOpen = !logOpen; Sound.play('click'); renderLogsPanel(); });
+  /* v2.8 전투 로그 요약 복사 · 전투 이모트 · 카드 상세 시트 */
+  if (el.smLogCopy) el.smLogCopy.addEventListener('click', () => { Sound.play('click'); copyLogSummary(); });
+  if (el.hcEmoteBtn) el.hcEmoteBtn.addEventListener('click', () => { Sound.play('click'); emotePop(); });
+  if (el.csClose) el.csClose.addEventListener('click', () => { Sound.play('click'); closeCardInfo(); });
+  if (el.cardSheet) el.cardSheet.addEventListener('click', (ev) => { if (ev.target === el.cardSheet) closeCardInfo(); });
+  buildEmotes();
   /* v2.5 결과 공유 */
   el.btnShare.addEventListener('click', () => { Sound.play('click'); el.btnShare.textContent = '📤 공유 준비 중…'; doShare().then(() => { el.btnShare.textContent = '📤 결과 공유'; }).catch(() => { el.btnShare.textContent = '📤 결과 공유'; toast('⚠️ 공유에 실패했어요'); }); });
   el.ssClose.addEventListener('click', () => { Sound.play('click'); el.shareSheet.classList.remove('on'); });
@@ -5284,6 +5628,32 @@ function init() {
     },
     applyRec(i) { if (G.screen !== 'deck') showScreen('deck'); const p = RECOMMEND_DECKS[i]; if (!p) return null; deckWork = p.deck.slice(); deckTouched = p.name; return applyDeckWork() ? deckWork.slice() : null; },
     elixirTierInfo(v) { const a = (v === undefined) ? deckAvg(deckWork) : +v; const tr = a > 0 ? elixirTier(a) : null; return { avg: +(+a).toFixed(2), id: tr ? tr.id : null, name: tr ? tr.name : null, ui: el.elixTier ? el.elixTier.textContent : '', cls: el.elixTier ? el.elixTier.className : '' }; },
+    /* v2.8 검증용 API — 전투 로그 요약 복사 · 이모트 · 카드 상세 시트 */
+    logSummary(i) {
+      const l = (SAVE.logs && SAVE.logs.list) ? SAVE.logs.list : [];
+      const idx = (i === undefined) ? ((logSel >= 0 && logSel < l.length) ? logSel : l.length - 1) : (i | 0);
+      return l[idx] ? logSummaryText(l[idx]) : '';
+    },
+    logTimeline(b, max) { return logTimelineLines(b || ((SAVE.logs && SAVE.logs.list) || [])[logSel] || null, max || 6); },
+    copyLogSummary() { return copyLogSummary(); },
+    lastLogCopy() { return lastLogCopy ? { ok: lastLogCopy.ok, text: lastLogCopy.text, ts: lastLogCopy.ts } : null; },
+    emote() { return emoteInfo(); },
+    emoteSend(e) { return emoteSend(e); },
+    emotePop(on) { return emotePop(on); },
+    emoteResetCd() { emote.cdUntil = 0; clearTimeout(emote.cdTimer); emote.cdTimer = 0; if (el.hcEmoteBtn) el.hcEmoteBtn.classList.remove('cooling'); return true; },
+    emoteBot(kind) { emote.botNext = 0; return aiEmoteReact(kind || 'player_tower_down', true); },
+    cardInfo(id) { return cardStatInfo(id); },
+    cardInfoHTML(id) { return cardInfoHTML(id); },
+    openCardInfo(id) { return openCardInfo(id); },
+    closeCardInfo() { closeCardInfo(); return true; },
+    cardSheet() {
+      return { open: el.cardSheet ? el.cardSheet.classList.contains('on') : false, id: cardInfoId,
+        title: el.csBody && el.csBody.querySelector('.cs-name') ? el.csBody.querySelector('.cs-name').textContent : '',
+        bodyText: el.csBody ? el.csBody.innerText : '',
+        sw: el.cardSheet ? el.cardSheet.scrollWidth : 0, cw: el.cardSheet ? el.cardSheet.clientWidth : 0,
+        panelSW: el.cardSheet && el.cardSheet.querySelector('.cs-panel') ? el.cardSheet.querySelector('.cs-panel').scrollWidth : 0,
+        panelCW: el.cardSheet && el.cardSheet.querySelector('.cs-panel') ? el.cardSheet.querySelector('.cs-panel').clientWidth : 0 };
+    },
     highlight() { return highlightText(G.result && G.result.ms ? G.result.ms : matchSummary()); },
     shareInfo() {
       if (!G.result) return null;
@@ -5310,6 +5680,6 @@ function init() {
 
 init();
 </script>
-<script src="online.js?v=2.7"></script>
+<script src="online.js?v=2.8"></script>
 </body>
 </html>
